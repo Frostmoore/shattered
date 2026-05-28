@@ -59,6 +59,7 @@ FactionDisplay="*res://scripts/core/FactionDisplay.gd"
 FactionEffects="*res://scripts/core/FactionEffects.gd"
 FactionEconomy="*res://scripts/core/FactionEconomy.gd"
 WorldState="*res://scripts/core/WorldState.gd"
+WorldData="*res://scripts/world/WorldData.gd"
 FactionActionsService="*res://scripts/core/FactionActionsService.gd"
 CrimeSystem="*res://scripts/core/CrimeSystem.gd"
 

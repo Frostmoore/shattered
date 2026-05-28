@@ -11,11 +11,16 @@ extends RefCounted
 #   SNOW_ALLOWED_ECOREGIONS, IMPASSABLE_ECOREGIONS,
 #   is_impassable/mount_allowed_in/effective_mount_mult/is_dangerous_night_eco/snow_allowed_in.
 
-# ── Scala mondo (placeholder pre-Fase 6) ─────────────────────────────────────
+# ── Scala mondo ──────────────────────────────────────────────────────────────
 const OVERWORLD_TILE_SIZE_M : int = 100   # metri per tile (cosmetico)
-const CHUNK_SIZE_TILES      : int = 128   # legacy, da rimuovere quando chunk system non esiste
-# [redesign-v2 Fase 4] WORLD_*_TILES mantenuti come legacy per GameState FOW bitmask.
-# Saranno sostituiti in Fase 6 con WORLD_SIZE_TILES = 300 (FOW = 11.25 KB invece di 18 MB).
+
+# [redesign-v2 Fase 6] Overworld v2 = 300×300 tile (90.000 tile, tutto in RAM).
+const WORLD_SIZE_TILES   : int = 300
+const WORLD_TOTAL_TILES  : int = 90_000   # WORLD_SIZE_TILES * WORLD_SIZE_TILES
+# FOW bitmask: 1 bit/tile = WORLD_TOTAL_TILES / 8 = 11.250 byte
+const FOW_BYTES          : int = 11_250
+
+# Legacy WORLD_*_TILES per FOW bitmask GameState (verrà sostituito in Fase 8 con WORLD_SIZE_TILES).
 const WORLD_WIDTH_TILES  : int = 12000
 const WORLD_HEIGHT_TILES : int = 12000
 

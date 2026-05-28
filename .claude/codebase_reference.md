@@ -59,6 +59,16 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 6 ✅ — WorldData autoload (300×300)**:
+- `scripts/world/WorldData.gd` — autoload registrato in `project.godot` dopo `WorldState`. Storage piatto: `ecoregion: PackedByteArray`, `elevation: PackedFloat32Array`, `flags: PackedByteArray`, `power_id: PackedByteArray` (tutti 90.000 entries), `sites: Array[Site]`, `world_revealed_tiles: PackedByteArray` (FOW bitmask 11.250 byte).
+- API: `initialize(seed)`, `reset()`, `get_tile(x, y) -> Dictionary`, `is_walkable(x, y)`, `add_site/get_site_by_id/get_site_at`, `is_tile_revealed/set_tile_revealed/reveal_around(cx, cy, r)`, `save_to_file/load_from_file`.
+- Flag bits: `FLAG_RIVER=1`, `FLAG_COAST=2`, `FLAG_ROAD=4`, `FLAG_LAKE=8`.
+- `scripts/world/Site.gd` — `class_name Site extends Resource`. Campi: id, position (Vector2i), site_type, local_map_template, faction_id, display_name, discovered, local_map_state. Tipi: TYPE_CITY/TYPE_SETTLEMENT/TYPE_DUNGEON_ENTRANCE/TYPE_WILD. Helper `to_dict()` + static `from_dict()` per JSON-safe Vector2i.
+- `OverworldConstants`: aggiunti `WORLD_SIZE_TILES = 300`, `WORLD_TOTAL_TILES = 90_000`, `FOW_BYTES = 11_250`.
+- Save: file binario separato `user://saves/<world>/world_data.bin` (magic "WDAT" + version u32 + seed i64 + 4 array piatti + FOW + sites JSON con length prefix).
+- `WorldSaveManager.generate_new_world` chiama `WorldData.initialize(seed)`. `save_world` salva il bin se `is_initialized`. `load_world` carica il bin se esiste, altrimenti `WorldData.reset()`.
+- **Nessuna generation ancora** (Fase 7): dopo `generate_new_world` gli array sono pieni di zeri (sea/0/0/0) e `sites = []`.
+
 ---
 
 ## Autoload / Singleton

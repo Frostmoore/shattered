@@ -7,11 +7,20 @@ func get_world_path(world_name: String) -> String:
 	return SAVE_DIR + world_name + "/world.json"
 
 
+# [redesign-v2 Fase 6] Path al file binario WorldData (overworld v2).
+func get_world_data_path(world_name: String) -> String:
+	return SAVE_DIR + world_name + "/world_data.bin"
+
+
 func generate_new_world(world_name: String, world_seed: int = -1) -> void:
 	LocationRegistry.clear()
 	GameState.world_name = world_name
 	var seed: int = world_seed if world_seed >= 0 else randi()
 	GameState.world_seed = seed
+
+	# [redesign-v2 Fase 6] Inizializza WorldData (storage piatto 300×300).
+	# La generation procedurale verrà chiamata in Fase 7 (WorldGenerator).
+	WorldData.initialize(seed)
 
 	# ── Generate procedural dungeon (all floors) before registering overworld,
 	#    so we know where floor 1's entrance is (needed for overworld transition target).
@@ -183,6 +192,11 @@ func save_world(world_name: String) -> void:
 	else:
 		push_error("WorldSaveManager: cannot write: " + path)
 
+	# [redesign-v2 Fase 6] Salva WorldData in binario separato (~720 KB).
+	if WorldData.is_initialized:
+		var wd_path: String = get_world_data_path(world_name)
+		WorldData.save_to_file(wd_path)
+
 
 func load_world(world_name: String) -> bool:
 	var path: String = get_world_path(world_name)
@@ -219,6 +233,14 @@ func load_world(world_name: String) -> bool:
 		WorldState.deserialize(raw_ws as Dictionary)
 	else:
 		WorldState.reset()
+
+	# [redesign-v2 Fase 6] Carica WorldData se presente; altrimenti reset.
+	# Save vecchi pre-Fase 6 non hanno world_data.bin: WorldData resta non-inizializzato.
+	var wd_path: String = get_world_data_path(world_name)
+	if FileAccess.file_exists(wd_path):
+		WorldData.load_from_file(wd_path)
+	else:
+		WorldData.reset()
 
 	print("World loaded from ", path)
 	return true
