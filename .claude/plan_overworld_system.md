@@ -184,17 +184,21 @@ class_name Site extends Resource
 - [x] `WorldData` autoload con storage piatto (Fase 6 redesign)
 - [x] Test viewer `scripts/debug/WorldViewer.gd` (300×300 → ImageTexture, 4 modi)
 
-### Fase 3 — Rendering overworld
-- [ ] `OverworldMap.gd` legge da `WorldData` (no più ChunkStreaming)
-- [ ] `MapRenderer._draw_overworld()` disegna viewport visibile
-- [ ] FOW bitmask globale, FOV circolare semplice
-- [ ] MinimapPanel su `world_revealed_tiles`
+### Fase 3 — Rendering overworld (Fase 8 redesign ✅)
+- [x] `OverworldMap.gd` legge da `WorldData` (no più ChunkStreaming)
+- [x] `MapRenderer._draw_overworld()` disegna viewport visibile dai dati piatti
+- [x] FOW bitmask globale (`WorldData.world_revealed_tiles` 11.25 KB), FOV circolare semplice raggio 12
+- [x] MinimapPanel su `world_revealed_tiles`
+- [x] Fast-travel UI (tasto T → lista siti scoperti → click teleport)
+- [x] Site overlay: simboli dedicati per type (□ settlement, ▼ dungeon, ★ city, ? wild)
+- [x] River overlay `~`, road overlay `=`
+- [x] Aggiorna `current_ecoregion` + `current_signoria_id` su player move
 
 ### Fase 4 — Siti + ingresso local map
-- [ ] Site placement nel WorldGenerator
-- [ ] Player su tile sito → premi E → carica local map del sito
-- [ ] Salvataggio `local_map_state` del sito al ritorno sull'overworld
-- [ ] Fast-travel UI (lista siti scoperti)
+- [x] Site placement nel WorldGenerator (Fase 7 redesign)
+- [ ] Player su tile sito → premi E → carica local map del sito (Fase 9 redesign)
+- [ ] Salvataggio `local_map_state` del sito al ritorno sull'overworld (Fase 9 redesign)
+- [ ] Fast-travel UI → spostato in Fase 8 redesign (parte del rendering overworld)
 
 ### Fase 5 — Save/load
 - [ ] Salva `WorldData` interamente (è piccolo, niente streaming)

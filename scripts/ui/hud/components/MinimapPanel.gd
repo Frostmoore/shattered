@@ -10,6 +10,12 @@ const C_PLAYER   := Color(1.0, 1.0, 1.0)
 const C_EXPLORED := Color(0.22, 0.22, 0.22)
 const C_EMPTY    := Color(0.0,  0.0,  0.0)
 
+# [redesign-v2 Fase 8] Overworld: usa ECOREGION_COLORS da WorldData
+const _OvConsts = preload("res://scripts/world/OverworldConstants.gd")
+const _SiteCls  = preload("res://scripts/world/Site.gd")
+const _C_SITE_DISCOVERED := Color(1.0, 0.85, 0.20)
+const _DIM_FACTOR        := 0.55
+
 const _FONT_REG: String = "res://assets/fonts/Roboto-Regular.ttf"
 
 var _header_lbl:  Label       = null
@@ -67,6 +73,11 @@ func load_position(pos: Vector2) -> void:
 
 
 func mark_explored(tile: Vector2i) -> void:
+	# [redesign-v2 Fase 8] Overworld: WorldData ha già la FOW bitmask
+	# popolata da OverworldMap._on_player_moved → WorldData.reveal_around.
+	# Le altre mappe (dungeon/village/city) usano il legacy GameState.set_tile_explored.
+	if GameState.current_map_id == "overworld":
+		return
 	GameState.set_tile_explored(tile.x, tile.y)
 
 
@@ -83,21 +94,65 @@ func refresh_header() -> void:
 
 
 func refresh_image() -> void:
-	_image.fill(C_EMPTY)
+	# [redesign-v2 Fase 8] Branch overworld: rendering colorato da WorldData.
+	if GameState.current_map_id == "overworld":
+		_refresh_image_overworld()
+	else:
+		_refresh_image_legacy()
 
+
+func _refresh_image_legacy() -> void:
+	_image.fill(C_EMPTY)
 	var center: Vector2i = GameState.player_position
 	var half:   int      = TILE_RADIUS
-
 	for py: int in range(MAP_SIZE.y):
 		for px: int in range(MAP_SIZE.x):
 			var tx: int = center.x + px - half
 			var ty: int = center.y + py - half
 			if GameState.is_tile_explored(tx, ty):
 				_image.set_pixel(px, py, C_EXPLORED)
-
-	# Pixel del giocatore — centro esatto
 	_image.set_pixel(half, half, C_PLAYER)
+	_texture.update(_image)
 
+
+func _refresh_image_overworld() -> void:
+	_image.fill(C_EMPTY)
+	if not WorldData.is_initialized:
+		_texture.update(_image)
+		return
+	var center: Vector2i = GameState.player_position
+	var half:   int      = TILE_RADIUS
+	var w: int = _OvConsts.WORLD_SIZE_TILES
+	for py: int in range(MAP_SIZE.y):
+		var ty: int = center.y + py - half
+		if ty < 0 or ty >= w:
+			continue
+		for px: int in range(MAP_SIZE.x):
+			var tx: int = center.x + px - half
+			if tx < 0 or tx >= w:
+				continue
+			if not WorldData.is_tile_revealed(tx, ty):
+				continue
+			var idx: int = ty * w + tx
+			var eco: int = WorldData.ecoregion[idx]
+			var eco_name: String = _OvConsts.ECOREGION_NAMES[eco]
+			var col: Color = _OvConsts.ECOREGION_COLORS.get(eco_name, C_EXPLORED) as Color
+			# Dimmed: la minimap mostra tutto esplorato come "memoria"
+			col = col * _DIM_FACTOR
+			col.a = 1.0
+			_image.set_pixel(px, py, col)
+	# Site marker (solo scoperti)
+	for s_v in WorldData.sites:
+		var s: Site = s_v as Site
+		if not s.discovered:
+			continue
+		var px: int = s.position.x - center.x + half
+		var py: int = s.position.y - center.y + half
+		if px < 0 or px >= MAP_SIZE.x or py < 0 or py >= MAP_SIZE.y:
+			continue
+		_image.set_pixel(px, py, _C_SITE_DISCOVERED)
+	# Player
+	_image.set_pixel(half, half, C_PLAYER)
 	_texture.update(_image)
 
 

@@ -59,6 +59,15 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 8 ✅ — OverworldMap v2 + rendering + FOW + FOV + fast-travel**:
+- `scripts/world/OverworldMap.gd` — riscritto da empty stub. Override `populate(_data, _state)` legge `WorldData`, ignora MapData entity_defs/walls. `is_blocked_tile(pos)` query `WorldData.is_walkable`. `is_tile_seen(pos)` query `WorldData.is_tile_revealed`. `is_tile_visible(pos)` check radius `FOV_RADIUS_OW = 12` da player. Override `_compute_fov` (no-op), `_on_day_slot_changed` (no light sources), `_get_player_fov_radius`. `_find_initial_spawn` → cattedra > prima city > centro mappa.
+- `_on_player_moved(pos)` su overworld: `WorldData.reveal_around(x, y, 12)` (FOW bit), aggiorna `current_ecoregion` + `current_signoria_id` (lookup via `city_<pid>` site), emette `EventBus.ecoregion_changed` / `signoria_changed` / `location_revealed` su discovery sito.
+- `MapRenderer._draw_overworld(map)` — branch dedicato in `_draw()`. Calcola viewport visible rect dal `get_canvas_transform()`, itera solo tile visibili (max ~few hundreds). Per tile: char + color da `ECOREGION_CHARS/COLORS`. Road overlay `=` ocra, river overlay `~` blu chiaro. Sea solid `Color(0.15, 0.35, 0.70)`. FOW skip non-revealed. Dim ×0.55 su tile seen ma fuori FOV corrente. Site overlay: `★` city giallo / `□` settlement bianco / `▼` dungeon rosso / `?` wild viola (solo `discovered`).
+- `MinimapPanel.refresh_image()` — branch su `GameState.current_map_id == "overworld"` → `_refresh_image_overworld()` legge `WorldData.world_revealed_tiles` + `ECOREGION_COLORS` (dimmed ×0.55) + site markers gialli per scoperti. Legacy `_refresh_image_legacy()` per altre mappe.
+- `scripts/ui/FastTravelMenu.gd` — CanvasLayer panel modale. Lista sites scoperti ordinati per distanza dal player. Click → teleport `GameState.player_position = site.position`, `WorldData.reveal_around(12)`, `TimeManager.advance(360)` (+6h cosmetiche), emit `player_moved`. Color-coded buttons per type.
+- `Main.gd`: tasto `T` su overworld → `_open_fast_travel_menu()`. ESC/T richiude.
+- Constanti: `OverworldMap.FOV_RADIUS_OW = 12`, `MapRenderer._OW_FOV_RADIUS = 12` (replica per evitare cross-class reference).
+
 **Fase 7 ✅ — WorldGenerator pipeline completa**:
 - `scripts/world/generators/WorldGenerator.gd` — `class_name WorldGenerator extends RefCounted`. Entry point statico `generate(seed)`. Pipeline 8-step deterministica:
   1. **Shape mask** — noise + bias direzionale (terra a nord, mare a sud) + smoothing 3×3 majority × 2 pass. Mark coast cells (FLAG_COAST).

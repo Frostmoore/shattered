@@ -50,6 +50,11 @@ func _draw() -> void:
 	if map == null or _font == null:
 		return
 
+	# [redesign-v2 Fase 8] Overworld v2: branch dedicato.
+	if map.map_type == "overworld":
+		_draw_overworld(map)
+		return
+
 	var theme: Dictionary = _get_theme(map.map_type)
 	draw_rect(Rect2(0, 0, map.map_width * _cell, map.map_height * _cell), theme["bg"])
 
@@ -216,6 +221,109 @@ func _draw_entities(map: BaseMap, use_fov: bool, tile_overlay: Dictionary) -> vo
 			# Giorno in villaggio/città/edificio: sempre visibile
 			entity.visible = true
 			entity.modulate = Color.WHITE
+
+
+# ── [redesign-v2 Fase 8] Overworld v2 rendering ─────────────────────────────
+# Itera solo viewport visible rect (non tutti i 90k tile).
+# Tile da WorldData, FOW da WorldData.world_revealed_tiles bitmask.
+
+const _OvConstsR = preload("res://scripts/world/OverworldConstants.gd")
+const _SiteCls   = preload("res://scripts/world/Site.gd")
+
+# Simboli sito per type
+const _SITE_GLYPHS: Dictionary = {
+	"city":             "★",
+	"settlement":       "□",
+	"dungeon_entrance": "▼",
+	"wild":             "?",
+}
+const _SITE_COLORS: Dictionary = {
+	"city":             Color(1.00, 0.85, 0.20),
+	"settlement":       Color(0.92, 0.92, 0.92),
+	"dungeon_entrance": Color(0.95, 0.30, 0.30),
+	"wild":             Color(0.70, 0.50, 0.95),
+}
+
+# Bg colore overworld
+const _OW_BG: Color = Color(0.04, 0.07, 0.10, 1.0)
+const _OW_SEA: Color = Color(0.15, 0.35, 0.70, 1.0)
+# Replica del FOV_RADIUS_OW di OverworldMap per evitare cross-class reference
+# (LSP cache su class_name può ritardare). Tenere sincronizzato.
+const _OW_FOV_RADIUS: int = 12
+
+
+func _draw_overworld(map: BaseMap) -> void:
+	draw_rect(Rect2(0, 0, map.map_width * _cell, map.map_height * _cell), _OW_BG)
+
+	# Compute viewport visible rect in tile coords
+	var canvas_xf: Transform2D = get_canvas_transform()
+	var view_size: Vector2 = get_viewport_rect().size / canvas_xf.get_scale()
+	var view_origin: Vector2 = -canvas_xf.origin / canvas_xf.get_scale()
+	var x0: int = max(0, int(floor(view_origin.x / float(_cell))) - 1)
+	var y0: int = max(0, int(floor(view_origin.y / float(_cell))) - 1)
+	var x1: int = min(map.map_width - 1, int(ceil((view_origin.x + view_size.x) / float(_cell))) + 1)
+	var y1: int = min(map.map_height - 1, int(ceil((view_origin.y + view_size.y) / float(_cell))) + 1)
+
+	var p: Vector2i = GameState.player_position
+	var fov2: int = _OW_FOV_RADIUS * _OW_FOV_RADIUS
+
+	for y in range(y0, y1 + 1):
+		var row_off: int = y * map.map_width
+		for x in range(x0, x1 + 1):
+			var i: int = row_off + x
+			# FOW: skip se mai esplorato
+			if not WorldData.is_tile_revealed(x, y):
+				continue
+			var eco: int = WorldData.ecoregion[i]
+			var f: int   = WorldData.flags[i]
+			var ch: String
+			var col: Color
+
+			# Sea → bg blu solido (no char)
+			if eco == _OvConstsR.Ecoregion.SEA:
+				draw_rect(Rect2(x * _cell, y * _cell, _cell, _cell), _OW_SEA)
+				continue
+
+			# Road overlay (priorità sopra eco)
+			if (f & WorldData.FLAG_ROAD) != 0:
+				ch  = _OvConstsR.ROAD_CHAR
+				col = _OvConstsR.ROAD_COLOR
+			# River overlay
+			elif (f & WorldData.FLAG_RIVER) != 0:
+				ch  = _OvConstsR.RIVER_CHAR
+				col = _OvConstsR.RIVER_COLOR
+			else:
+				var eco_name: String = _OvConstsR.ECOREGION_NAMES[eco]
+				ch  = str(_OvConstsR.ECOREGION_CHARS.get(eco_name, "."))
+				col = _OvConstsR.ECOREGION_COLORS.get(eco_name, Color.MAGENTA) as Color
+
+			# Dim se fuori dal FOV corrente (memoria FOW)
+			var dx: int = x - p.x
+			var dy: int = y - p.y
+			if dx * dx + dy * dy > fov2:
+				col = col * 0.55
+				col.a = 1.0
+
+			draw_string(_font, Vector2(x * _cell, y * _cell + _baseline_y),
+					ch, HORIZONTAL_ALIGNMENT_CENTER, _cell, _font_size, col)
+
+	# Site overlay (solo scoperti)
+	for s_v in WorldData.sites:
+		var site: Site = s_v as Site
+		if not site.discovered:
+			continue
+		var sp: Vector2i = site.position
+		if sp.x < x0 or sp.x > x1 or sp.y < y0 or sp.y > y1:
+			continue
+		var glyph: String = str(_SITE_GLYPHS.get(site.site_type, "*"))
+		var scol: Color = _SITE_COLORS.get(site.site_type, Color.MAGENTA) as Color
+		var dx: int = sp.x - p.x
+		var dy: int = sp.y - p.y
+		if dx * dx + dy * dy > fov2:
+			scol = scol * 0.65
+			scol.a = 1.0
+		draw_string(_font, Vector2(sp.x * _cell, sp.y * _cell + _baseline_y),
+				glyph, HORIZONTAL_ALIGNMENT_CENTER, _cell, _font_size, scol)
 
 
 func _get_theme(map_type: String) -> Dictionary:

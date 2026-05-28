@@ -18,6 +18,8 @@ var _class_picker:    Node = null
 var _respec_screen:   Node = null
 var _faction_screen:  Node = null
 # [redesign-v2 Fase 4] _quick_food_menu rimosso (needs system eliminato)
+# [redesign-v2 Fase 8] Fast travel UI (overworld v2)
+var _fast_travel_menu: CanvasLayer = null
 var _pending_world: String = ""
 var _pending_char: String  = ""
 var _pending_pd: bool      = false
@@ -70,6 +72,16 @@ func _open_faction_screen() -> void:
 
 # [redesign-v2 Fase 4] _setup_quick_food_menu, _connect_needs_signals e tutti
 # gli handler needs/disease/meal_hint/player_collapsed rimossi.
+
+
+# [redesign-v2 Fase 8] Fast Travel Menu (apertura su tasto T sull'overworld)
+func _open_fast_travel_menu() -> void:
+	if _fast_travel_menu == null or not is_instance_valid(_fast_travel_menu):
+		var script: GDScript = load("res://scripts/ui/FastTravelMenu.gd") as GDScript
+		_fast_travel_menu = script.new()
+		_fast_travel_menu.name = "FastTravelMenu"
+		add_child(_fast_travel_menu)
+	_fast_travel_menu.call("open")
 
 
 func _setup_targeting_overlay() -> void:
@@ -144,6 +156,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				_open_quest_journal()
 			get_viewport().set_input_as_handled()
 		# [redesign-v2 Fase 4] Hotkey F (QuickFoodMenu) rimosso
+		# [redesign-v2 Fase 8] Hotkey T → Fast Travel Menu (solo overworld)
+		if ke.keycode == KEY_T and ke.is_pressed() and not ke.is_echo():
+			if GameState.current_map_id == "overworld":
+				if _fast_travel_menu and _fast_travel_menu.visible:
+					_fast_travel_menu.call("close")
+				else:
+					_open_fast_travel_menu()
+				get_viewport().set_input_as_handled()
 		if ke.keycode == KEY_G and ke.is_pressed() and not ke.is_echo():
 			if _faction_screen and _faction_screen.visible:
 				_faction_screen.close()
