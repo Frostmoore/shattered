@@ -1,227 +1,224 @@
-# Piano: Local Map System (Mappe Locali)
+# Piano: Local Map System (v2)
 
-**Stato**: Bozza — da implementare dopo Overworld System (che espone biomi e tile events).
+**Stato**: **PROMOSSO A CENTRALE** post-redesign (`redesign_system.md`). Tutta la varietà di gameplay (combat, NPC, loot, quest, dungeon entry) vive qui.
 
-**Dipendenze**: Overworld System (trigger spawn e tile tipo), Time System ✓, Enemy System ✓, Loot System ✓
+**Dipendenze**: Overworld System v2 (espone siti) · Enemy System ✓ · Loot System ✓ · NPC System · Item System
 
 ---
 
 ## Obiettivo
 
-Generare piccole mappe procedurali contestuali quando il player:
-1. **Entra in un'area visibile** sull'overworld (accampamento bandit, tana, rovine)
-2. **Subisce un incontro casuale** durante il viaggio (imboscata, pattuglia, creatura)
+Le **local map** sono il **vero spazio di gioco**. L'overworld 300×300 è solo un hub di navigazione: il player non combatte mai lì sopra. Quando arriva su un **sito** dell'overworld preme un tasto (`E`) ed entra nella local map associata.
 
-Queste mappe usano la stessa infrastruttura di `BaseMap` / `MapData` / `LocationRegistry` ma hanno ciclo di vita e generazione propri.
+Una local map è una **scena di gioco** (BaseMap-based) con:
+- NPC interagibili
+- Nemici (quando applicabile)
+- Loot
+- Eventuali ingressi a sub-location (taverna, magazzino, tempio) o **ingresso a un dungeon**
+- Transizione di uscita verso l'overworld
 
 ---
 
-## Tipi di mappa locale
+## Tipi di local map
 
-| Tipo | ID pattern | Dimensione | Contenuto | Visibile sull'overworld |
-|------|-----------|-----------|-----------|------------------------|
-| `clearing` | `enc_clearing_<seed>` | 20×15 | 1–3 nemici, loot sparso | No — incontro casuale |
-| `bandit_camp` | `enc_camp_<x>_<y>` | 30×20 | Tende/fuoco, 4–8 bandit + leader | Sì — tile `C` |
-| `creature_lair` | `enc_lair_<x>_<y>` | 25×18 | Grotta, 3–6 bestie/non-morti | Sì — tile `L` |
-| `caravan_ruins` | `enc_ruins_<x>_<y>` | 20×12 | Pochi o nessun nemico, loot abbondante | Sì — tile `R` |
-| `wilderness_camp` | `enc_wcamp_<x>_<y>` | 15×10 | Save point temporaneo (Camping System) | No — piazzato dal player |
+| Tipo | Site su overworld | Dimensione | Contenuto | Persistenza |
+|------|---|------------|-----------|--------------|
+| `city` | ✓ | ~100×100 | NPC, vendor, quest giver, vie, edifici, ingressi sub-location | ✓ persistente (NPC, edifici) |
+| `settlement` | ✓ | ~70×70 | NPC ridotti, 1-2 vendor, no servizi avanzati | ✓ persistente |
+| `dungeon_entrance` | ✓ | ~50×50 | Mini-mappa di superficie (es. ingresso grotta, rovina di superficie, scala). Pochi/zero NPC. Una "scala/porta" verso il dungeon vero. | ✓ persistente |
+| `wild_site` | ✓ | ~40×60 | Accampamento bandit, tana bestie, rovina minore. Combat + loot. | ✓ persistente (clear state) |
+| **`encounter` (?)** | ✗ | piccola | **DA DECIDERE**: in v2 niente random encounter sull'overworld. Se servono encounter narrativi (forced quest), si usano comunque local map ma triggerate da quest, non da movimento. | varia |
+
+**Niente più**: `clearing` random, `wilderness_camp` (camping rimosso), incontri durante fast-travel.
+
+---
+
+## Workflow
+
+```
+Player su tile sito overworld → preme E → BaseMap si carica
+                                             ↓
+                              ┌────────────────────────────────┐
+                              │  LocationRegistry.get_or_      │
+                              │  generate(site.local_map_id)   │
+                              └────────────┬───────────────────┘
+                                           ↓
+                            Hand-crafted template?           Procedural?
+                                   ↓                              ↓
+                            Carica MapData              EncounterGenerator
+                            dal template                .generate(site_type, rng)
+                                           ↓
+                                     player spawnato sul tile entry
+                                           ↓
+                                Esplori, parli, combatti, looti
+                                           ↓
+                          Premi E sulla transition exit → torni overworld
+                          (lo stato della local map è salvato in LocationRegistry)
+```
+
+---
+
+## Templates handcrafted
+
+Le **city**, **settlement**, **dungeon_entrance** e alcuni **wild_site** sono **template handcrafted** piazzati proceduralmente sull'overworld:
+
+- I template vivono in `data/local_maps/<tipo>/<nome>.json` o come `.tscn` con MapData embedded
+- Esempio: `data/local_maps/settlement/village_alpine.tscn` = layout di un villaggio di montagna
+- Per ogni tipo di sito ci sono **5-8 template** variati per stile (montano, costiero, fluviale, boscoso, ecc.)
+- WorldGenerator pesca il template appropriato per ecoregione + signoria + tipo di sito
+- Il template ha **slot di personalizzazione** procedurale: NPC sostituibili, oggetti randomizzati, faction-coloring
+
+I **wild_site** procedurali (campi banditi non specifici di una quest) restano generati da `EncounterGenerator` (vedi sotto).
+
+---
+
+## EncounterGenerator (resta utile)
+
+Per i **wild_site** procedurali (foreste, grotte esterne, accampamenti banditi minori) si riusa il generatore:
+
+```gdscript
+# scripts/world/generators/EncounterGenerator.gd
+static func generate(type: String, rng: RandomNumberGenerator,
+        player_level: int, params: Dictionary) -> MapData:
+    match type:
+        "bandit_camp":   return _gen_camp(rng, player_level, params)
+        "creature_lair": return _gen_lair(rng, player_level, params)
+        "surface_ruins": return _gen_ruins(rng, player_level, params)
+    push_error("EncounterGenerator: tipo sconosciuto: " + type)
+    return MapData.new()
+```
+
+Sub-tipi `clearing` e `wilderness_camp` **rimossi** (no encounter random, no camping).
 
 ---
 
 ## Persistenza
 
-| Tipo | Persistenza | Logica |
-|------|------------|--------|
-| Incontri casuali (`clearing`) | **Non persistente** — esiste solo per la durata dell'incontro; non salvato in LocationRegistry | Dopo l'uscita viene scartato |
-| Aree visibili sull'overworld (camp, lair, ruins) | **Persistente** — registrata in LocationRegistry con ID stabile `enc_<tipo>_<x>_<y>` | Rimane fino alla fine della partita; nemici morti restano morti (LocationState) |
-| Accampamento player (`wilderness_camp`) | **Temporaneo** — persiste finché il player non parte; può essere rimontato | Scartato quando il player lascia l'overworld tile |
+| Tipo | Persistenza |
+|------|-------------|
+| `city`, `settlement`, `dungeon_entrance`, `wild_site` | **Tutti persistenti** — registrati in `LocationRegistry` con stable ID (es. `site_<seed>_<x>_<y>`). Stato (nemici morti, loot prelevato, NPC morti, quest flags) salvato in `LocationState`. |
+| **wild_site clear**: una volta sconfitti i nemici, il sito può cambiare aspetto sull'overworld (glyph diverso) o restare visitabile per loot residuo. |
+| Niente più local map "throwaway" (no random encounter, no clearing). |
 
 ---
 
-## Trigger sull'overworld
+## Rendering local map
 
-### Aree visibili (Fase 1)
-Tile speciali dell'overworld mostrano un glyph:
-- `C` (arancio scuro) — bandit_camp
-- `L` (rosso scuro) — creature_lair
-- `R` (grigio chiaro) — caravan_ruins
+Stesso `MapRenderer` esistente. `map_type` accettati:
+- `"city"` (palette city già esiste)
+- `"village"` o `"settlement"` (palette village)
+- `"building"` (palette interno, per sub-location dentro città)
+- `"encounter"` o `"wild_site"` (palette outdoor wild)
+- `"dungeon_entrance"` = `"village"` palette se è una piccola comunità sul posto, o `"encounter"` se è solo una bocca di grotta
 
-Il player ci si muove sopra e preme Interazione → transizione nella mappa locale (come per villaggi/dungeon).
-
-Spawn di queste tile: `WorldSaveManager.generate_new_world()` le piazza proceduralmente in base a bioma e seed. Ogni area ha coordinate overworld fisse per la durata del world.
-
-### Incontri casuali (Fase 2)
-Durante ogni movimento overworld, c'è una chance di incontro (dipende da bioma e ora del giorno):
-
-```gdscript
-# In Player._try_move() dopo move_to() su overworld:
-if _should_trigger_encounter():
-    var enc_id: String = "enc_clearing_" + str(randi())
-    WorldManager.change_map(enc_id, Vector2i(10, 7))  # spawn centrato
-```
-
-`_should_trigger_encounter()`:
-- Base chance: 5% per tile
-- Modificatori: bioma (foresta 10%, strada 2%), ora (notte +5%), fazione attiva (fuorilegge +3%)
-- Cooldown: mai due volte di fila sullo stesso tile
+Day phase tint funziona normalmente (giorno/sera/notte) — è solo flavor visivo (vedi `plan_time_system.md`).
 
 ---
 
-## Generatore — `EncounterGenerator.gd`
+## Time avanzamento entrando in local map
 
-`scripts/world/generators/EncounterGenerator.gd`
-
-```gdscript
-static func generate(type: String, rng: RandomNumberGenerator,
-        player_level: int, params: Dictionary) -> MapData:
-    match type:
-        "clearing":      return _gen_clearing(rng, player_level, params)
-        "bandit_camp":   return _gen_camp(rng, player_level, params)
-        "creature_lair": return _gen_lair(rng, player_level, params)
-        "caravan_ruins": return _gen_ruins(rng, player_level, params)
-    push_error("EncounterGenerator: tipo sconosciuto: " + type)
-    return MapData.new()
-```
-
-### Struttura comune a tutti i tipi
-
-- `map_type = "encounter"` — nuovo tipo mappa (aggiunto a BaseMap e MapRenderer)
-- Almeno una `transition` verso overworld (uscita)
-- Spawn player vicino all'uscita (lato sud o est)
-- Nessun save point (eccetto `wilderness_camp`)
-- `MapData.metadata["encounter_type"] = type`
-- `MapData.metadata["overworld_pos"] = Vector2i(x, y)` — per aree persistenti
-
-### Rendering `encounter`
-
-`MapRenderer._get_theme("encounter")`: stessa palette di `dungeon` ma con floor_char variabile per tipo (`"·"` clearing, `"."` lair, `","` camp).
-
-Visibilità entità: **sempre visibili di giorno** (come village), **FOV di notte** (come village).
+- Entrare in un sito da overworld: **costo time TBD** (probabilmente piccolo, es. 15 min) — solo per far avanzare day phase
+- Niente needs decay (sistema needs rimosso)
+- Combattere / esplorare dentro la local map: avanza time normale come nei dungeon (1 turno = N minuti dipende dal contesto)
+- Uscire: torni sul tile overworld di origine
 
 ---
 
-## Integrazione LocationRegistry
+## Uscita
 
-```gdscript
-# In LocationRegistry.get_or_generate(map_id):
-if map_id.begins_with("enc_"):
-    var parts = map_id.split("_")
-    var type  = parts[1]           # "clearing", "camp", "lair", "ruins", "wcamp"
-    var rng   = RandomNumberGenerator.new()
-    rng.seed  = map_id.hash()
-    var data  = EncounterGenerator.generate(type, rng, GameState.level, {})
-    data.id   = map_id
-    return data
-```
+Ogni local map ha **almeno una** transition verso `target_id = "overworld"` `target_position = <tile overworld del sito>`. Player la usa come una scala normale.
 
-Gli incontri non-persistenti (`clearing`) non vengono mai salvati su disco: la `LocationState` viene scartata quando il player esce. La `LocationRegistry` non tiene `definition` per questi ID — li rigenera ogni volta (uguale al seed).
-
-Le aree persistenti (`camp`, `lair`, `ruins`) vengono salvate in `LocationRegistry` come qualsiasi altra mappa: `LocationState` registra i nemici morti e il loot prelevato.
+Dentro `city`/`settlement` ci possono essere **multiple uscite verso overworld** (porte cittadine), opzionalmente.
 
 ---
 
-## Uscita dalla mappa locale
+## NPC nelle local map
 
-Ogni mappa locale ha una o più transizioni di tipo `"overworld"`:
-
-```gdscript
-data.add_transition({
-    "position":        exit_tile,
-    "target_id":       "overworld",
-    "target_type":     "overworld",
-    "target_position": params.get("overworld_pos", Vector2i(5, 5)),
-    "stair_type":      "up"
-})
-```
-
-Il player usa la transizione come una qualsiasi scala — esce sul tile overworld di origine.
-
-Per gli incontri casuali che iniziano "nel mezzo" del combattimento: il player può uscire dalla transizione anche durante il combat (come in un dungeon — `WorldManager.change_map` non è bloccato dal TurnManager).
+- NPC interactabili come oggi (dialogo, vendor, quest giver)
+- Vendor crafter (`blacksmith`/`armorer`) interagiscono → apre `CraftingMenu` (vedi `plan_crafting_system.md`)
+- Vendor normali → apre `VendorMenu`
+- Quest giver → apre dialogo + offre quest
+- Crime system attivo dentro city/settlement con NPC civili → vedi `plan_crime_system.md`
 
 ---
 
-## Tempo
+## Sub-location (taverne, templi, magazzini)
 
-- Entrare in un'area locale costa `TimeManager.advance(15)` — 15 minuti (breve esplorazione in loco)
-- Il tempo avanza normalmente durante l'esplorazione (3 min/tile, come dungeon)
-- Un incontro casuale breve (3–4 turni) costa ~30–40 minuti totali
-- Per aree grandi (camp, lair): costo proporzionale alle tile attraversate
+Dentro una `city` o `settlement` ci possono essere **edifici interagibili** che sono **mini-local-map separate**:
+- Tile speciale con glyph (es. `T` per taverna, `+` per tempio, `$` per banco)
+- Player preme E → carica `data/local_maps/building/<nome>.tscn`
+- Esempio: taverna ha proprio NPC, eventuali quest giver dedicati
+- Uscita ritorna nella city/settlement parent
 
----
-
-## Nemici nelle mappe locali
-
-I nemici sono definiti in `entity_defs` di `MapData` con `kind = "enemy"` come per i dungeon. `EncounterGenerator` usa `EnemyRegistry` + i biomi/fazione per scegliere il pool appropriato:
-
-- `clearing`: nemici generici del bioma (bestie o fuorilegge)
-- `bandit_camp`: `faction_id = "fuorilegge"`, famiglia `humanoid`
-- `creature_lair`: familia `beast` o `undead` in base al bioma
-- `caravan_ruins`: facoltativi (1–2 predatori o nessuno)
-
-Il livello dei nemici segue la stessa formula del dungeon: `clamp(GameState.level + bioma_bonus, zone_min, zone_max)`.
+Queste sono **`map_type = "building"`**.
 
 ---
 
-## Loot
+## Dungeon entrance
 
-Stesso meccanismo del dungeon: `LootResolver.resolve(ctx)` con `source_type = "ground"` o `"chest"` per casse/sacchi. Il `EncounterGenerator` piazza entity `"item"` o `"chest"` con il profilo loot appropriato.
+Il `dungeon_entrance` è un caso speciale: una local map di superficie piccola (~50×50) che contiene **un solo elemento chiave**: l'ingresso al dungeon (una scala, una porta, un portale).
 
----
+- Il player entra dal site sull'overworld
+- Esplora la local map (può esserci qualche nemico di scorta o NPC tipo "guardiano della rovina")
+- Trova l'ingresso → preme E → entra nel **dungeon vero** (multi-piano persistenti)
+- Uscita dal piano 1 del dungeon ritorna nel `dungeon_entrance`, non sull'overworld
+- Solo uscendo dal `dungeon_entrance` torni all'overworld
 
-## EventBus — nuovi segnali
-
-```gdscript
-encounter_triggered(enc_type: String)   # quando si entra in un incontro casuale
-encounter_cleared(enc_type: String)     # quando tutti i nemici sono morti e il player esce
-```
-
----
-
-## Integrazione con sistemi futuri
-
-| Sistema | Hook |
-|---------|------|
-| **Overworld System** | Espone bioma del tile → EncounterGenerator usa bioma per pool nemici e chance incontro |
-| **Camping System** | Usa `wilderness_camp` come mappa locale temporanea con save point |
-| **Travel System** | Incontri casuali durante viaggio fast-travel → `clearing` obbligatorio prima di arrivare |
-| **Needs System** | Clearing/camp possono contenere cibo/acqua come loot ground |
+Questa struttura a **3 livelli** (overworld → dungeon entrance → dungeon piani) garantisce che **gli ingressi dungeon non siano mai sull'overworld** come voluto dal redesign.
 
 ---
 
-## Questioni aperte (da decidere all'implementazione)
+## Fasi di implementazione
 
-- **Glyph overworld per camp/lair**: `C`, `L`, `R` o qualcosa di più evocativo?
-- **Quante aree persistenti per mondo?**: 3–5 camp + 2–3 lair + 1–2 ruins sembra ragionevole
-- **Incontri nel dungeon**: i dungeon hanno già i nemici nelle stanze — gli incontri casuali esistono solo sull'overworld?
-- **Ricompensa clearing**: solo loot, o anche XP/rep per aver "ripulito" un'area?
-- **Leader del campo**: il leader bandit è sempre un nemico elite o boss mini?
-- **Cooldown incontri**: dopo aver liberato un camp, il tile overworld cambia glyph o sparisce?
+### Fase 1 — Infrastruttura base
+- [ ] Definire i `site_type` nel Site struct (vedi `plan_overworld_system.md`)
+- [ ] Estendere `LocationRegistry.get_or_generate` per riconoscere ID di tipo `site_<...>` e caricare template / generare procedurale
+- [ ] Aggiungere `local_map_state` Dictionary al Site (salvato in WorldData)
+- [ ] Hook in WorldManager: tile overworld con sito → premi E → `change_map(site.local_map_id)`
+
+### Fase 2 — Wild site procedurali
+- [ ] Riusare `EncounterGenerator` rimuovendo `clearing` e `wilderness_camp`
+- [ ] Sub-tipi: `bandit_camp`, `creature_lair`, `surface_ruins`
+- [ ] Pool nemici per ecoregione/faction (default: `fuorilegge` per camp, `bestie` per lair, vario per ruins)
+
+### Fase 3 — Template handcrafted
+- [ ] Creare cartella `data/local_maps/<tipo>/`
+- [ ] 1-2 template di prova per `city` e `settlement`
+- [ ] Sistema di slot personalizzazione (NPC pool, faction tinting)
+- [ ] Loader nel WorldGenerator: scegli template per ecoregione + faction
+
+### Fase 4 — Sub-location (building)
+- [ ] Tile glyph per edifici (T, +, $)
+- [ ] Transizione city → building
+- [ ] Almeno una taverna template + un tempio template
+
+### Fase 5 — Dungeon entrance
+- [ ] Template `dungeon_entrance` outdoor
+- [ ] Transizione `dungeon_entrance` → dungeon piano 1 (riusa sistema dungeon esistente)
+- [ ] Transizione di ritorno: piano 1 esce nel dungeon_entrance, non sull'overworld
+
+### Fase 6 — Verifica
+- [ ] Camminare overworld → premere E su site → caricare local map corretta
+- [ ] Uscire dalla local map → tornare sul tile overworld di origine
+- [ ] Stato persistente: nemici uccisi restano morti, loot prelevato resta prelevato
+- [ ] Combat dentro local map funziona come oggi nei dungeon
+- [ ] Dungeon entrance → dungeon piano 1 → uscita ritorna in dungeon entrance
 
 ---
 
-## Lista task
+## Sistemi rimossi rispetto al v1
 
-### FASE 1 — Aree visibili sull'overworld
+- ❌ Random encounter durante movimento overworld → no, zero combat su overworld
+- ❌ `clearing` encounter type → rimosso
+- ❌ `wilderness_camp` (camping) → rimosso
+- ❌ Hook needs system (food/water/temperature in clearing) → rimosso
+- ❌ Hook travel system → rimosso
 
-- [ ] Aggiungere `map_type = "encounter"` a `BaseMap` e `MapRenderer._get_theme()`
-- [ ] `EncounterGenerator.gd`: schema base + generatori `bandit_camp`, `creature_lair`, `caravan_ruins`
-- [ ] `LocationRegistry.get_or_generate()`: riconoscere prefisso `enc_` e chiamare `EncounterGenerator`
-- [ ] `WorldSaveManager.generate_new_world()`: spawn di 3–5 aree persistenti con coordinate fisse
-- [ ] `MapRenderer`: glyph `C`/`L`/`R` sull'overworld per le aree
-- [ ] `OverworldMap`: transizioni verso le aree locali (come village_01 → overworld)
-- [ ] Verifica: entrare in un camp → combattere → uscire → camp è svuotato (LocationState)
+---
 
-### FASE 2 — Incontri casuali
+## Questioni aperte
 
-- [ ] `Player._try_move()` overworld: chiamare `_should_trigger_encounter()` dopo ogni move
-- [ ] `EncounterGenerator.generate("clearing", ...)`: mappa piccola con 1–3 nemici
-- [ ] Incontri non-persistenti: skip della serializzazione in `LocationRegistry`
-- [ ] `EventBus.encounter_triggered` / `encounter_cleared`
-- [ ] Verifica: trigger casuale → clearing → kill → exit → back to overworld
-
-### FASE 3 — Bilanciamento e integrazione
-
-- [ ] Chance incontro modulata per bioma (dipende da Overworld System)
-- [ ] Pool nemici per bioma (dipende da Overworld System)
-- [ ] Cooldown incontri (flag su tile o su timer)
-- [ ] `encounter_cleared`: aggiorna il glyph overworld se area persistente è pulita
+- **Dimensioni esatte per ogni tipo** (city 100×100? Vediamo se basta)
+- **Quanti template per tipo** (proposta: 5-8 per `city`/`settlement`, 3-5 per `dungeon_entrance`)
+- **Wild site post-clear**: il glyph sull'overworld cambia? Si possono respawnare i nemici dopo X giorni? Default: no respawn, sito resta visitabile per loot residuo finché non si esce dal mondo
+- **Locked sites**: alcuni site possono richiedere una quest per essere accessibili? (Es. un monastero accessibile solo dopo aver ricevuto invito)

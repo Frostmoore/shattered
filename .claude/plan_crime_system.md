@@ -6,6 +6,29 @@
 
 ---
 
+## POST-REDESIGN v2 (2026-05-28)
+
+Il sistema è **già allineato** allo scope v2: **unico crimine = omicidio/aggressione di NPC**. Niente furto (non si può rubare nulla), niente trespass, niente smuggling. Stato attuale: **principalmente implementato** (Fasi 1-7 ✓).
+
+**Modifiche da applicare per il redesign v2:**
+
+1. **`tavola_senza_nome` ELIMINATA** → il path "Riduci taglia via TSN" è da rivedere:
+   - Opzione A: rimuovere il `try_reduce_bounty_tsn()` interamente, l'unico modo per cancellare il crimine è l'arresto.
+   - Opzione B: spostare la riduzione taglia a un NPC corrotto della `milizia_campane`/signoria locale (bribery diretto, no underworld).
+   - Decisione: **A** (semplicità, niente underworld). Eventualmente si reintroduce dopo.
+
+2. **`milizia_campane` riassegnata**: nel v2 la milizia non è più una fazione joinable separata. Diventa **NPC-flag** ("è una guardia della signoria/Canone locale") senza rep tracking dedicato. Le penalità rep vanno applicate alla **signoria locale** (`signoria_X.rep -= N`) o alla **`cattedra_canone`** se siamo in un suo santuario.
+
+3. **`current_city_id`** resta come riferimento city/signoria attiva ma scope cambia: ora copre anche i "siti minori" (insediamenti) come city_id distinti, non solo le città grandi.
+
+4. **Amuleto del Sangue**: meccanismo gate resta valido. La fonte narrativa (era "TSN ti dà l'amuleto") va sostituita — nuova proposta: drop unico da un dungeon a tema oscuro, oppure ricompensa di una quest oscura della `corporazione_camere` o del `cattedra_canone` ribelle.
+
+5. **Map type check** (`village`/`city`/`building`): resta valido. In v2 si aggiunge **`local_map`** come tipo equivalente a `village`/`city` se l'insediamento ha NPC civili.
+
+> Le costanti, gli hook in CombatManager, lo spawn guardie e l'UI fedina **restano invariati**. Solo la rep target post-arresto cambia (`signoria_X` invece di `milizia_campane` come faction principale).
+
+---
+
 ## Decisioni di design
 
 ### Amuleto del Sangue

@@ -4,6 +4,60 @@ Godot 4.4 · GDScript · roguelike ASCII turn-based · CELL = 16 px
 
 ---
 
+## ⚠ POST-REDESIGN v2 (2026-05-28) — Feature Rimosse
+
+**Branch corrente**: `project-redesign`. Vedi `redesign_system.md` per il contesto completo.
+
+I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste ancora nel repo ma **non va più esteso** e verrà demolito nella fase di "demolition" del redesign. Tutte le tabelle, sezioni e descrizioni che li menzionano sotto sono **legacy reference**.
+
+| Sistema / Autoload | Status | Note |
+|--------------------|--------|------|
+| `NeedsManager` | **Feature rimossa (soft-disabled in Fase 1 ✅)** | `scripts/core/NeedsManager.gd` riscritto come stub: tutte le public API (tick/consume/rest/add_disease/cure_*/rebuild_modifiers) restano ma sono **no-op**. Niente più decay, niente più modificatori. Call site invariati (lasciati per compat). `_needs_box` nel HUD nascosto (`visible=false`). `TimeManager.advance()` non chiama più `NeedsManager.tick()`. Hard removal in Fase 4. |
+| `WeatherManager` | **Feature rimossa (parziale)** | Meccaniche rimosse (no più moltiplicatori). Può restare solo come display visivo opzionale, o rimosso del tutto. Da valutare. |
+| `WorldSkeleton`, `WorldSkeletonGenerator`, `WorldSkeletonViewer` | **Feature rimossa** | Mappa 1200×1200 km demolita. Sostituita da overworld 300×300 tile semplice. Vedi `plan_overworld_system.md` v2. |
+| `ChunkStreamingSystem`, `ChunkData`, `ChunkGenerator` | **Feature rimossa** | Mai stati creati in pratica. La nuova mappa 300×300 sta in RAM, no streaming. |
+| `OverworldConstants.OVERWORLD_TILE_COST` (tile cost per ecoregion) | **Feature rimossa** | Tutti i tile uniformi. Resta solo `ECOREGION_CHARS/COLORS` per rendering. |
+| `OverworldConstants.MOUNT_MULT` / `MOUNT_ALLOWED_ECOS` | **Feature rimossa** | Mount system eliminato. |
+| `OverworldConstants.ECOREGION_TEMP_TARGETS` / `ECOREGION_APPROACH_RATE` | **Feature rimossa** | Temperatura corporea eliminata con NeedsManager. |
+| `OverworldConstants.ENCOUNTER_CHANCES` | **Feature rimossa** | Niente encounter random sull'overworld. |
+| `OverworldConstants.ECOREGION_FOW_MOD` | **Feature rimossa** | FOV raggio costante (no più mod per ecoregione/weather/classe). |
+| `GameState.temperature` | **Feature rimossa** | |
+| `GameState.active_diseases` | **Feature rimossa** | Sistema malattie legato a needs/disease cures, eliminato. |
+| `GameState.needs_modifiers` | **Feature rimossa** | |
+| `GameState.current_mount` / `parked_mounts` | **Feature rimossa** | |
+| `DiseaseRegistry` | **Feature rimossa** | Tutte le 32 malattie in `data/diseases/` sono lore-only ora, niente runtime. |
+| `EventBus.needs_changed` / `player_took_needs_damage` | **Feature rimossa** | |
+| `EventBus.weather_changed` | **Feature rimossa parziale** | Solo se WeatherManager viene mantenuto come display. |
+| `EventBus.chunk_loaded/unloaded` | **Feature rimossa** | |
+| `EventBus.mount_acquired/parked/retrieved` | **Feature rimossa** | |
+| `EventBus.gabella_paid` | **Feature rimossa** | Niente gabelle. |
+| `EventBus.carovana_event` | **Feature rimossa** | Niente travel/carovane. |
+| `Player._get_move_cost_overworld()` (formula `240 × terrain × mount`) | **Da semplificare** | Diventa "1 turno per tile, time advance = 5 min costante". |
+| `TimeManager.get_encounter_modifier()` | **Feature rimossa** | |
+| `TimeManager.get_season_temperature_offset()` | **Feature rimossa** | |
+| `Inventory.use_item()` dispatch `"needs"` | **Feature rimossa** | |
+| `CombatManager._check_disease_on_hit()` | **Feature rimossa** | |
+| Faction system — propagazione gerarchica + matrice laterale completa | **Drasticamente ridotta** | Vedi `plan_factions_system.md` post-redesign: solo ~14 fazioni attive (Canone + 3 signorie + 2-3 joinable + 7 nemiche). Le altre fazioni nei JSON restano come lore-only. |
+| `FactionActionsService.try_reduce_bounty_tsn()` | **Feature rimossa** | TSN eliminata. L'unico modo di "cancellare" un crimine attivo è l'arresto. |
+| `FactionEconomy` periodic tax | **Da valutare** | Probabilmente rimossa per semplicità. |
+
+**Cosa RIMANE attivo invariato:**
+- Class system (espansione 22→60 in corso, vedi `plan_class_system.md`)
+- Item system (Diablo-like affissi) — `plan_item_system.md`
+- Combat system as-is
+- Dungeon system (multi-piano persistenti, procedural)
+- Crime system (semplificato a solo murder, vedi `plan_crime_system.md`)
+- TimeManager (solo flavor, no needs hook)
+- NPC + Vendor system (vendor crafter aggiunto per nuovo Crafting System)
+- Quest system
+
+**Cosa è NUOVO:**
+- Crafting system semplice (`plan_crafting_system.md`)
+- Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
+- Local map promosso a centrale (`plan_local_map_system.md`)
+
+---
+
 ## Autoload / Singleton
 
 | Nome | File | Ruolo |
@@ -19,7 +73,8 @@ Godot 4.4 · GDScript · roguelike ASCII turn-based · CELL = 16 px
 | `FactionDisplay` | `scripts/core/FactionDisplay.gd` | Helper i18n per fazioni: `get_display_name/desc/state/rank/passive_name/passive_desc/crime()` via `LocaleManager.t_or()` |
 | `FactionEffects` | `scripts/core/FactionEffects.gd` | `apply_join_passive(id)` / `remove_join_passive(id)` — dispatch per 7 fazioni; `get_xp_multiplier(context)` — bonus XP Corporazione; `get_gold_multiplier(context)` — +25% oro Corrieri; `get_attack_mult(defender)` — moltiplicatore ATK Cacciatori; `has_active_passive(id)` — legge `faction_passive_flags` |
 | `FactionEconomy` | `scripts/core/FactionEconomy.gd` | `get_price_multiplier(context)` — discount/rep/sign logic. `on_rest()` — deducte tasse periodiche per ogni fazione joined (chiamata da `Player._use_save_point()` prima del save). `collect_deposit_tax(base_reward)` — 20% sul reward deposito cartografi. `has_tax_restrictions(faction_id) -> bool` — true se `tax_debt >= 1`. Tasse per-fazione: camere 25g, rogna 10g, cartografi 20% deposito, ponti 15g (solo con stazioni), corrieri 10g, officine 10g, tavola 20g. |
-| `TimeManager` | `scripts/core/TimeManager.gd` | Tempo di gioco. `advance(min)` — avanza `GameState.total_minutes`, emette i 4 segnali time. `get_slot()` → `"alba/mattina/pomeriggio/sera/notte"`. `format_time()` / `format_date()` / `format_date_from(min)` / `format_time_from(min)` — tutte via `LocaleManager.t()`. `get_action_cost(map_type, action_int)`. `get_vision_modifier(map_type)`. Registrato **dopo** `EventBus` e **prima** di `WorldManager`. |
+| `TimeManager` | `scripts/core/TimeManager.gd` | Tempo di gioco. `advance(min)` — avanza `GameState.total_minutes`, emette i 4 segnali time. `get_slot()` → `"alba/mattina/pomeriggio/sera/notte"`. `format_time()` / `format_date()` / `format_date_from(min)` / `format_time_from(min)` — tutte via `LocaleManager.t()`. `get_action_cost(map_type, action_int)`. `get_vision_modifier(map_type)`. **Overworld (Fase 0)**: `get_current_season()` 0–3 (90 giorni/stagione), `get_season_name()`, `get_season_temperature_offset()` (offset T° per `NeedsManager`), `get_day_phase()` (DAY/SUNSET/NIGHT), `get_encounter_modifier(ecoregion)`. `advance()` passa `{ecoregion, weather, season}` nel context a `NeedsManager.tick()` e chiama `WeatherManager.maybe_update_weather()` al cambio giorno. Registrato **dopo** `EventBus` e **prima** di `WorldManager`. |
+| `WeatherManager` | `scripts/core/WeatherManager.gd` | Autoload Fase 0. Gestisce condizione meteo (`GameState.current_weather`). `maybe_update_weather()` chiamato da `TimeManager.advance()` al cambio giorno; persistenza 70%, altrimenti roll pesato dalle probabilità stagionali (`WEATHER_WEIGHTS_BY_SEASON` in `OverworldConstants`). Neve scalata a Pioggia se ecoregione corrente non è in `SNOW_ALLOWED_ECOREGIONS`. API debug: `force_weather(id)`. Registrato dopo `TimeManager`. |
 | `DiseaseRegistry` | `scripts/core/DiseaseRegistry.gd` | Carica tutti i `data/diseases/*.json` in `_ready()` via `DirAccess`. `get_def(id) → Dictionary` (empty dict se non trovato). `get_all_defs() → Array`. 32 malattie definite in `data/diseases/`. |
 | `NeedsManager` | `scripts/core/NeedsManager.gd` | Bisogni sopravvivenza (FASE 1-5). `tick(minutes, ctx)` — avanzamento bisogni, segmentato in passi ≤60 min. `consume(changes)` — modifiche istantanee. `rest(type)` — "save_point" (exh −30), "inn" (exh=0 temp=0), "camp" (exh −50 temp=0); chiama `_check_rest_cures(type)`. `add_disease(id)` / `cure_disease(id)` / `cure_all_diseases()` / `cure_diseases_matching_item(item_id)` (controlla cure_triggers item_use+item_tag) / `rebuild_modifiers()`. Cure automatiche: `_check_time_cure_triggers` (accumula `_cure_time_acc`), `_check_need_cure_triggers` (need_above), `_check_rest_cures` (rest_type), `_check_natural_recovery` (riduce stage_index, accumula `_nat_recovery_acc`). |
 | `WorldManager` | `scripts/core/WorldManager.gd` | Mappa attiva, cambio mappa; `change_map()` aggiorna `GameState.current_location_faction_id` dalla signoria + `current_city_id`; applica flee penalty (`CrimeSystem.apply_post_crime_rep_on_flee()`) quando si esce da una città con crimine attivo; spawna guardie di pattuglia al rientro |
@@ -253,7 +308,14 @@ GameState.current_class               # String, es. "warrior"
 GameState.inventory                   # Array di item dict
 GameState.equipped                    # {head, body, left_hand, right_hand, ring_1, ring_2, neck, feet, cloak, trinket, hands}
 GameState.quick_slots                 # Array[String] di 5 item_id (slot rapidi consumabili); pad a "" su save vecchi a 3
-GameState.explored_tiles              # Dictionary "x,y"→true; tile esplorate nell'overworld; usato da MinimapPanel
+GameState.explored_tiles              # PackedByteArray bitmask 18 MB (lazy alloc al primo set_tile_explored); 12000×12000 = 144 M bit
+# Helper FOW: GameState.is_tile_explored(x,y) / set_tile_explored(x,y) / clear_fow() / _ensure_fow_allocated()
+GameState.current_weather             # int 0–3 (Sereno/Pioggia/Tempesta/Neve) — Fase 0 Overworld
+GameState.weather_day                 # int giorno (total_minutes/1440) dell'ultimo update meteo
+GameState.current_ecoregion           # String "plains"|"forest"|... — ecoregione corrente, "" fuori da overworld
+GameState.current_mount               # String "mulo"|"cavallo"|"carretto"|"" (piedi)
+GameState.parked_mounts               # Dictionary location_id → mount_type
+GameState.current_signoria_id         # String signoria del tile overworld corrente (per gabelle)
 GameState.world_flags                 # {intro_completed, dungeon_boss_defeated, …}
 GameState.run_milestones              # {kills, deaths, save_points_used, …}
 GameState.character_faction_rep       # Dictionary faction_id → int; fallback lazy a default_rep JSON
@@ -1039,6 +1101,17 @@ needs_changed                              # emesso da NeedsManager.tick() ad og
 player_took_needs_damage(source: String, amount: int)  # fame/sete/malattia → Player.take_damage()
 player_collapsed                           # esaurimento 100 → collasso; Main gestisce fade + penalità HP
 
+# Overworld (Fase 0)
+weather_changed(new_weather: int)          # 0–3 (Sereno/Pioggia/Tempesta/Neve) — emesso da WeatherManager
+season_changed(new_season: int)            # 0–3 (Primavera/Estate/Autunno/Inverno) — emesso da TimeManager.advance()
+ecoregion_changed(from_eco, to_eco)        # quando il player cambia ecoregione sull'overworld
+signoria_changed(from_id, to_id)           # attraversamento confine signoria
+chunk_loaded(cx, cy) / chunk_unloaded(cx, cy)  # ChunkStreamingSystem (Fase 2)
+location_revealed(location_id)             # ProximityRevealSystem (Fase 5)
+mount_acquired/mount_parked/mount_retrieved
+gabella_paid(signoria_id, amount)          # Fase 9
+carovana_event(event_type, data)           # Fase 7 — encounter|destination|weather_stop|...
+
 # Fazioni (Fase 2–4)
 faction_rep_changed(faction_id: String, old_val: int, new_val: int)
 faction_state_changed(faction_id: String, old_state: String, new_state: String)
@@ -1286,6 +1359,267 @@ EventBus.crime_cleared(city_id: String)
 - NPC: `node.get("npc_id") != null`
 - Enemy (incluse guardie): `node.get("enemy_data_id") != null`
 - Guard specifica: `node.get("is_guard") == true`
+
+---
+
+## Sistema Overworld (Fase 0 — Prerequisiti)
+
+### OverworldConstants — `scripts/world/OverworldConstants.gd`
+
+`class_name OverworldConstants` extends `RefCounted`. Tabelle e helper centralizzati per tutto il sistema overworld. Tutti i sistemi che lo usano fanno `const _OvConsts = preload("res://scripts/world/OverworldConstants.gd")` (autoload usano preload perché class_name può non essere ancora indicizzato).
+
+**Scala**: `OVERWORLD_TILE_SIZE_M=100`, `CHUNK_SIZE_TILES=128`, `SKELETON_CELL_TO_TILE=10`, `WORLD_WIDTH_TILES=12000`, `WORLD_HEIGHT_TILES=12000`, `SKELETON_WIDTH_CELLS=1200`, `MIN_MAJOR_PLACE_TILES=300`.
+
+**Enum**:
+- `Season {PRIMAVERA=0, ESTATE=1, AUTUNNO=2, INVERNO=3}`
+- `Weather {SERENO=0, PIOGGIA=1, TEMPESTA=2, NEVE=3}`
+- `Ecoregion {SEA, COAST, PLAINS, RIVERLAND, HILLS, FOREST, DENSE_FOREST, WETLANDS, HIGHLANDS, MOUNTAIN, MOUNTAIN_PEAK, DRY_HILLS}`
+- `DayPhase {DAY, SUNSET, NIGHT}`
+
+**Tabelle principali**:
+- `OVERWORLD_TILE_COST`: minuti per tile per ecoregione (plains 5, mountain 15, wetlands 12, ecc.); impassabili escluse.
+- `WEATHER_MOVE_MULT`: [1.0, 1.2, 1.5, 1.4]
+- `WEATHER_TEMP_OFFSETS`: [0, -5, -15, -20]
+- `WEATHER_FOW_PENALTY`: [0, 0, 5, 3]
+- `WEATHER_STOPS_AUTOTRAVEL`: [false, false, true, true]
+- `WEATHER_WEIGHTS_BY_SEASON`: matrice 4×4 (stagione × condizione)
+- `SEASON_TEMP_OFFSETS`: [0, +20, -5, -25]
+- `ECOREGION_TEMP_TARGETS`: dict ecoregione → temperatura target NeedsManager
+- `ECOREGION_APPROACH_RATE`: k per `lerpf` temperatura
+- `ECOREGION_FOW_MOD`: modificatore raggio FOW per ecoregione (-8 dense_forest … +8 mountain_peak)
+- `ECOREGION_CHARS` / `ECOREGION_COLORS`: rendering
+- `ENCOUNTER_CHANCES`: chance per tile per ecoregione (3% plains, 12% mountain, ecc.)
+- `MOUNT_MULT` / `MOUNT_ALLOWED_ECOS`: tabella mount
+
+**Helper statici**:
+- `ecoregion_index(name)` / `ecoregion_name(idx)`: enum ↔ string
+- `is_impassable(eco)`: per sea, dense_forest, mountain_peak
+- `mount_allowed_in(mount, eco)`: check restrizioni
+- `effective_mount_mult(mount, eco)`: 1.0 se non compatibile (fallback piedi)
+- `is_dangerous_night_eco(eco)`: per moltiplicatore encounter notte ×2
+- `snow_allowed_in(eco)`: per WeatherManager (neve solo in mountain/highlands/forest)
+
+### FOW bitmask — `GameState.explored_tiles`
+
+Migrato da `Dictionary` ("x,y" → true) a `PackedByteArray` bitmask 18 MB.
+- Lazy allocation: `_ensure_fow_allocated()` chiamato al primo `set_tile_explored()`.
+- Indexing: `bit_idx = y * WORLD_WIDTH_TILES + x; byte_idx = bit_idx >> 3; mask = 1 << (bit_idx & 7)`.
+- API: `GameState.is_tile_explored(x, y) -> bool`, `set_tile_explored(x, y)`, `clear_fow()`.
+- SaveManager serializza come Base64 con `Marshalls.raw_to_base64()` / `base64_to_raw()`. Backward compat: legge ancora Dictionary vecchio formato e migra a bitmask.
+- `MinimapPanel.refresh_image()` legge da `GameState.is_tile_explored()`; `mark_explored(tile)` → `set_tile_explored()`.
+
+### WeatherManager — `scripts/core/WeatherManager.gd`
+
+Autoload Fase 0. Aggiorna `GameState.current_weather` al cambio giorno (chiamato da `TimeManager.advance()`).
+- 70% persistenza meteo giorno → giorno (`WEATHER_PERSISTENCE`).
+- Roll pesato per stagione da `WEATHER_WEIGHTS_BY_SEASON`.
+- Neve scalata a Pioggia se `current_ecoregion` non in `SNOW_ALLOWED_ECOREGIONS`.
+- `force_weather(id)` per debug.
+
+### City Builder — `biome_tags`
+
+Aggiunto campo `_cbiome_tags: Array[String]` nello stato city. UI: riga "Biome tags" con label sommario + bottone "Modifica…" che apre PopupMenu multi-check con 12 ecoregioni.
+- Costanti: `BIOME_TAG_IDS` (kebab-case), `BIOME_TAG_NAMES` (display IT).
+- Funzioni: `_open_biome_menu(btn)`, `_on_biome_menu_pressed(id)`, `_update_biome_summary()`.
+- Save in JSON: `data["biome_tags"] = _cbiome_tags.duplicate()` (assente se vuoto).
+- `CityGenerator._from_json()`: `biome_tags` → `MapData.metadata["biome_tags"]`.
+
+### Enemy data — `overworld_ecoregions`
+
+Aggiunto campo opzionale `overworld_ecoregions: Array[String]` ai JSON nemici overworld-compatibili. Campo separato da `biomes` (che resta per i dungeon).
+- 7 nemici popolati in Fase 0: goblin, bandit, slime, lizardman, orc, ogre, werewolf, witch.
+- Altri nemici (dungeon-only) restano con `biomes` invariato.
+- Pool encounter overworld (Fase 4) pesca solo da nemici con `overworld_ecoregions` non vuoto.
+
+### Player — costo movimento overworld
+
+`_get_move_cost_overworld()` rewrite:
+```gdscript
+base = OVERWORLD_TILE_COST[GameState.current_ecoregion]   # 5–15 min
+road_mult = 0.8 if _is_on_road() else 1.0                  # placeholder fino a Fase 2
+weather_mult = WEATHER_MOVE_MULT[current_weather]          # 1.0–1.5
+mount_mult = OverworldConstants.effective_mount_mult(current_mount, eco)
+return ceili(base * road_mult * weather_mult * mount_mult)
+```
+Fallback a 240 min se `current_ecoregion == ""` (compat con sistema vecchio durante migrazione).
+
+### DebugScreen — tile "Overworld"
+
+Nuovo tile con due sezioni:
+- **Status**: pos player, ecoregione, signoria, meteo, stagione (+offset T°), fase giorno, mount, dim FOW bitmask.
+- **ChunkStats**: placeholder fino a Fase 2.
+
+**OverworldTools**:
+- 4 bottoni meteo → `WeatherManager.force_weather()`.
+- 4 bottoni stagione → `TimeManager.advance(diff * 90 * 1440)` salta alla stagione.
+- OptionButton mount + Imposta.
+- "Reveal Area (50 tile)" + "Reset FOW".
+- OptionButton ecoregione + Forza (emette `ecoregion_changed`).
+
+---
+
+## Sistema Overworld (Fase 1 — WorldSkeleton) ✅
+
+Generatore geografico low-res 1200×1200 km (1 cella = 1 km = 10×10 tile overworld). Gira una sola volta alla creazione del mondo, salva su file binario. Tutto il `WorldData`/`Chunk`/streaming in Fase 2+ deriva da questo skeleton.
+
+**Stato roadmap overworld**: Fase 0 ✓ · Fase 1 ✓ (16 step) · Fasi 2-10 da implementare (vedi `plan_overworld_system.md`).
+
+**Dimensione mondo — valutazione aperta**: 1200 km è la baseline corrente, dimensionata per "Italia-fantasy completa". 11 power center fissi (≥140 km l'uno dall'altro) impongono un floor pratico di ~600 km lato. La FOW bitmask globale `world_revealed_tiles` cresce O(L²): 18 MB a 1200 km, 4.5 MB a 600 km. Generation time è O(L²): ~90s a 1200, ~22s a 600, ~200s a 1800. Carovane (Fase 7, ×1.5 protetto) e navi (Fase 8, time-skip) sono progettate per rendere i 1200 km giocabili senza viaggio manuale costante. Vedi tabella in `plan_overworld_system.md` sezione "Scelta della dimensione".
+
+### WorldSkeleton — `scripts/world/WorldSkeleton.gd`
+
+`extends Resource`. Storage piatto della geografia. Tutti gli array sono `@export` PackedByteArray/PackedFloat32Array di size `width_km * height_km` (1.44M elementi su 1200×1200).
+
+**Campi serializzati**:
+- `width_km`, `height_km`, `world_seed: int`
+- `land_mask: PackedByteArray` (0=sea, 1=land)
+- `landmass_id: PackedByteArray` (LM_SEA/MAINLAND/BIG_ISLAND_1/2/SMALL_ISLAND_BASE+i)
+- `elevation: PackedFloat32Array` (0.0–1.0)
+- `moisture: PackedFloat32Array` (0.0–1.0, popolato in 1e)
+- `ecoregion: PackedByteArray` (indice in `_OvConsts.Ecoregion`)
+- `flags: PackedByteArray` (bitmask: FLAG_RIVER=1, FLAG_COAST=2, FLAG_ROAD_CANDIDATE=4, FLAG_BORDER=8, FLAG_LAKE=16)
+- `power_id: PackedByteArray` (0=nessuno, 1+=power_centers[i-1])
+- `power_centers/site_anchors/road_candidates: Array` (struct-array, popolati in 1f/g/h)
+- `peninsula_spines: Array` (Array di Array[Vector2], salvati per riusarli in 1c)
+
+**Helper accessor**: `get_land/set_land(x,y)`, `get_landmass/set_landmass`, `get_elevation/set_elevation`, `get_moisture/set_moisture`, `get_ecoregion/set_ecoregion`, `get_flags/set_flag/has_flag`, `get_power_id/set_power_id`. **PERF**: in hot loop fare accesso diretto `skel.land_mask[idx]` invece di `skel.get_land(x,y)` — risparmia ~1µs/call di method dispatch GDScript (vedi WorldSkeletonGenerator per esempi).
+
+**Serializzazione**: `save_to_file(path)` / `load_from_file(path)`. Formato binario "WSKL" magic + version + dimensioni + JSON blobs per power_centers/site_anchors/road_candidates/peninsula_spines + buffer raw per gli array piatti. Versioning: v2=include peninsula_spines; v3=Vector2i normalizzati in power_centers/road_candidates; v4=Vector2i normalizzati anche in site_anchors (CORRENTE).
+
+**Conversioni statiche**: `km_to_tile(km) = km * SKELETON_CELL_TO_TILE`, `tile_to_km(tile) = tile / SKELETON_CELL_TO_TILE`.
+
+### WorldSkeletonGenerator — `scripts/world/generators/WorldSkeletonGenerator.gd`
+
+`class_name WorldSkeletonGenerator extends RefCounted`. Statico, ~2100 righe. Pipeline orchestrata via `step_*()` con orchestrazione externa (viewer fa `await get_tree().process_frame` tra ogni step per progress bar reale).
+
+**Pipeline (16 step, ~90-100s su 1200×1200)**:
+1. `step_peninsula` — Multi-spine peninsulas (1-3 con coin flip 50/30/20%) + 1-3 branches perpendicolari per main spine + 7 bulges costieri. Catmull-Rom subdivision degli anchor + domain warping ±40km + width function smoothstep (380km max → 80km punta).
+2. `step_big_islands` — 2 isole grandi composite (multi-blob), buffer 25km mainland, validazione perimetro doppia per non clipping.
+3. `step_small_islands` — 8-18 isolette per big island + 15-30 costiere.
+4. `step_smoothing` — 7 pass (3× 5×5 + 4× 3×3) erode/fill su land_mask, rimuove tendril/spike.
+5. `step_mark_coast` — flag FLAG_COAST per land cells con almeno un 4-vicino sea.
+6. `step_elevation` — Base noise + ridge boost per ogni spine (MAX accumulation con domain warping ±30km) + dome boost per big islands + hills perturbation + distance-from-coast cap (smoothstep 0.22 a 0km → 1.0 a 80km+). Produce gradient costa→plains→hills→highlands→mountain→peak realistico.
+7. `step_rivers` — Vedi sezione dedicata sotto.
+8. `step_river_erosion` — Channel -0.08, valley adjacent -0.04, MIN clamp.
+9. `step_compute_moisture` — sea_moist (gradient da costa, range 80km) + river_moist (boost da fiumi/laghi, range 25km) + noise locale + rain shadow asimmetrico W→E (scan verso ovest, mountains scaricano pioggia). **Serial** per evitare CoW race intermittente.
+10. `step_classify_ecoregions` — Lookup elev × moisture × flags → 12 ecoregioni. **Serial** per stesso motivo.
+11. `step_mark_dense_forest` — FOREST cells con ≥6 forest neighbors → DENSE_FOREST. Serial.
+12. `step_place_power_centers` — Allocazione adattiva 11 power centers (8-10 signorie mainland + 1 chiesa + 0-2 island). Score-based + Poisson disk best-first (140km min distance, fallback 80km). Vedi sezione dedicata.
+13. `step_assign_political_regions` — Cost-weighted Voronoi (Dijkstra) 4-conn su land + assegnazione small islands al power center più vicino (preferenza big island se entro 150km).
+14. `step_assign_coastal_enclaves` — 50% per ogni signoria insulare riceve un'enclave costiera mainland (60-140km coastline + 18km landward).
+15. `step_generate_main_roads` — MAIN_ROAD City ↔ City via MST + A* cost-weighted con convergence bonus aggressivo. Vedi sezione dedicata.
+16. `step_detect_site_anchors` — Site anchors (candidate locations per Village/Building futuri) — 12 type detection in singolo scan + Poisson disk filter. Vedi sezione dedicata.
+
+(`step_classify_height_ecoregions` esiste come legacy/debug standalone, ma non è nella pipeline `generate()`.)
+
+**Architettura tassonomica strade** (per future fasi): City = power_centers (1f); Village = satelliti economici (fase 2+ chunk-aware); Building = punti funzionali (fase 2+). Solo MAIN_ROAD generate in 1g.
+
+**Strade principali (1g) — MAIN_ROAD City ↔ City**:
+- `_compute_mst_kruskal(power_centers)`: MST via Kruskal con weight = Euclidean distance. Union-find con path compression. Ritorna n-1 edges (~10 per 11 power centers).
+- `_road_cost_for_eco(eco_val)`: lookup cost per ecoregione. Plains/coast=1.0, riverland=1.1, hills=1.4, dry_hills=1.5, forest=1.6, dense_forest=2.5, highlands=2.5, wetlands=3.5, mountain=5.0, peak/sea=INF.
+- **A* su griglia LOW-RES 600×600** (downsample 2×2 dal full-grid 1200×1200, `ROAD_LORES_SCALE = 2`). Pattern HPA* semplificato:
+  - `_compute_road_lores_cost(skel)`: aggrega cost AVG dei 2×2 high-res cells per ogni macro-cell. INF se ≥50% delle high-res è impassable.
+  - `_compute_lores_components(lo_cost, w_lo, h_lo)`: BFS flood-fill che etichetta connected components passable. Permette skip O(1) di A* cross-component (era causa di freeze).
+  - `_trace_road_astar_lores(lo_cost, lo_road, w_lo, h_lo, from_lo, to_lo)`: A* cost-weighted 4-conn con **closed set** (skip stale heap entries → O(N log N) garantito). **Convergence bonus ×0.20** sulle macro-cells con `lo_road[idx] != 0`.
+  - `_upsample_lores_path_to_hires(lo_path, w_lo, w_hi)`: converte path lo-res in path hi-res via Bresenham tra centri macro-cell, dedup via Dictionary.
+- `_generate_main_roads(skel, seed)`:
+  1. Compute lo-res cost.
+  2. Compute lo-res connected components (per skip O(1) di A* cross-component).
+  3. MST sui power_centers (Euclidean), sort per dist asc.
+  4. Per ogni edge: pre-check cross-component (skip O(1) se diversi) → A* lo-res → upsample → mark FLAG_ROAD_CANDIDATE. Sea-blocked edge → skip silenzioso. Update `lo_road` per convergence.
+  5. **Connectivity check Union-Find SOLO su power centers mainland/chiesa**: se >1 componente, aggiungi extra edges A* fino a connettere tutto. Power centers insulari ignorati. Safety break `n_pcs * 2` iterazioni max.
+  6. Salva path in `skel.road_candidates` come `{from, to, length_cells, path}`.
+
+**Site anchors (1h)** — candidate locations per Village/Building futuri (fase 2+):
+- `_compute_distance_from_pc(skel)`: BFS multi-source 4-conn da `power_centers` su land cells. Restituisce `PackedInt32Array` con `dist_pc[idx]` in km.
+- `_detect_site_anchors(skel, seed)`: singolo scan delle land cells (skip border) che alimenta 12 bucket di candidati per tipo:
+  1. **`river_crossing`** — cell con `FLAG_RIVER` AND `FLAG_ROAD_CANDIDATE`.
+  2. **`river_confluence`** — cell river con ≥3 vicini river (8-conn).
+  3. **`mountain_pass`** — highlands/mountain con almeno 1 vicino più alto (Δelev ≥ +0.10) E almeno 1 più basso (Δelev ≥ −0.10). Cattura selle naturali.
+  4. **`forest_edge`** — forest/dense_forest con vicino plains/hills/dry_hills.
+  5. **`natural_harbor`** — coast con ≥50 sea-cells entro raggio 5km (concavità a baia).
+  6. **`island_landing`** — coast cell su landmass non-mainland.
+  7. **`border_crossing`** — road cell con vicino 4-conn di `power_id` diverso e > 0.
+  8. **`fertile_valley`** — riverland adiacente a hills/highlands.
+  9. **`mine_candidate`** — mountain con `dist_sea > 50km`.
+  10. **`ridge_sanctuary`** — highlands isolato (≤2 highlands vicini su 8).
+  11. **`old_ruin`** — vari biomi (plains/hills/forest/dense_forest/dry_hills) con `dist_pc > 80km`, sub-sample 1% via RNG.
+  12. **`road_junction`** — road cell con ≥4 vicini road.
+- `_poisson_pick_anchors(candidates, max_count=40, min_dist=30km)`: shuffle deterministico + greedy Poisson disk filter (rejection se entro 30km dal precedente picked).
+- Output: `skel.site_anchors` Array di `{position: Vector2i, type: String, signoria_id: int, ecoregion: int, landmass_id: int, distance_from_power_center_km: int, tags: Array}`.
+- Save/load JSON: `_normalize_site_anchors_for_json` / `_denormalize_site_anchors_from_json` (Vector2i ↔ [x, y]). `FORMAT_VERSION = 4` (bumpato da v3).
+- Viewer: nuovo render mode `"anchors"` (cycle: topo → eco → moisture → politics → anchors → topo). Topo desaturato + dot 2×2 + bordo nero, 1 colore per tipo (12 colori distinti).
+- Performance: ~1-2s totali (singolo scan O(W×H) + Poisson O(picked²) per type, capped a 40²).
+
+**Sistema attraversamenti montani (DEFERRED)**: era stato implementato un meccanismo di "mountain pass detection + forced crossings" (linea Bresenham forzata per garantire 3 attraversamenti della dorsale), ma rimosso perché esteticamente incoerente. Verrà ripensato in futuro — in 1h ora c'è già il rilevamento `mountain_pass` come site_anchor, ma usato come candidate location, non per forzare road routing.
+- **Score power center** (in 1f): `PC_SCORE_COAST = 0.5` (era 2.5), `PC_SCORE_PLAINS = 4.0` (era 3.0), `PC_SCORE_HILLS = 1.5` (era 1.0). `PC_SCORE_INTERIOR_BONUS = 1.5` se `dist_from_sea > 100km` → evita clustering coastal.
+- **Performance**: ~3-5s totali (A* lo-res = 360k cells; 10-15 chiamate; lieve overhead di mountain pass detection + connectivity check). Heap di soli indici.
+- Viewer overlay: cells FLAG_ROAD_CANDIDATE renderizzate marrone-ocra `Color(0.70, 0.55, 0.25)`. Sea cells con flag NON dilatate (le rotte navali sono nel travel system, non qui). **Road dilation 4-conn** per renderle 3-cell wide invece di 1-cell → visibili in tutte le modalità.
+
+**Power centers + Voronoi politico (1f)**:
+- `_place_power_centers(skel, seed)`: allocazione adattiva `mainland_count = 11 - big_islands_present`. Score candidates con `_score_power_center_candidate` (preferenza riverland/plains/coast, esclusione mountain/peak/sea, bonus città fluviale <5km, penalty bordo mappa <50km). Pick con `_pick_centers_best_first` (Poisson disk greedy + score desc). Chiesa = picked più vicino al centroide della mainland. Island signorie = highest-score single pick per ogni big island.
+- `power_centers[i]` struct: `{id: int, type: "signoria_mainland"|"signoria_island"|"chiesa", position: Vector2i, home_landmass_id: int, controlled_landmasses: Array, coastal_enclaves: Array}`.
+- `_assign_political_regions_voronoi(skel)`: Dijkstra cost-weighted multi-source 4-conn su `skel.power_id` (init 0). Costi per ecoregione: plains/coast/riverland=1, hills/forest/dry_hills=2, dense_forest=3, highlands=4, wetlands=5, mountain=10, peak=20. Mountain diventano confini naturali (caro attraversarle). Heap di soli indici (`_heap_push_idx/_heap_pop_idx`).
+- `_assign_small_islands_to_nearest(skel)`: post-Voronoi, per ogni small island landmass con `power_id == 0`, computa centroide e assegna intera landmass al power center più vicino. Weight ×0.6 per island signorie entro 150km (preferenza). Aggiorna `controlled_landmasses` del power center.
+- `_assign_coastal_enclaves(skel, seed)`: per ogni signoria insulare, 50% probabilità di ricevere enclave. Trova mainland-coast più vicina all'isola → BFS lungo costa (4-conn, solo FLAG_COAST mainland) per 60-140 km → BFS landward 18 km → override `power_id` su tutte le cells coinvolte.
+- **Pipeline 1f è SERIAL** come 1e (stesso motivo CoW). Performance: ~3-5s totali su 1200×1200.
+
+**Moisture + Ecoregioni (1e)**:
+- `_compute_distance_from_river(skel)`: BFS multi-source con queue piatta di indici, partendo da FLAG_RIVER | FLAG_LAKE.
+- `_compute_moisture(skel, seed)`: per ogni land cell, `moisture = 0.25 + 0.35×sea_moist + 0.30×river_moist + 0.15×noise − rain_shadow`. Rain shadow scanning verso ovest (prevailing wind W→E) entro 60km, se incontra `elev >= 0.62` → penalty fino a 0.45 (max a distanza 0, decresce linearmente). Mare interrompe lo scan (è source di moisture, non shadow).
+- `_classify_ecoregions(skel)`: lookup elev × moisture × flags → 12 ecoregions. Priorità: peak (>0.85) → mountain (>0.65) → river/lake → highlands (>0.45) → coast → hills band (0.30-0.45, moisture-driven: forest/hills/dry_hills) → plains band (≤0.30, wetlands se `elev<0.25 AND moist>0.65`, altrimenti forest/plains/dry_hills).
+- `_mark_dense_forest(skel)`: post-classify pass. FOREST cells con ≥6 FOREST vicini → DENSE_FOREST. Usa snapshot per evitare propagazione write-after-read.
+- **Pipeline 1e è SERIAL** (no `_parallel_for`) — test ha mostrato crash intermittente con scritture parallele su `moisture[idx]` / `ecoregion[idx]` (CoW race). Costa ~3-5s in più ma stabilità garantita.
+
+**Rivers (1d) — algoritmo finale**:
+1. **`_compute_distance_from_sea(skel)`**: BFS Manhattan multi-source con queue piatta di indici (PackedInt32Array). Per cella terra = distanza km dal mare.
+2. **`_compute_filled_elev(skel)`** (Priority Flood, Barnes 2014): copia "virtuale" di skel.elevation in cui ogni cella terra ha sempre un 8-vicino con `filled` strict-minore (pit-fill +EPS). NON modifica skel.elevation → terreno renderizzato resta smooth. Binary min-heap di soli indici (PackedInt32Array, comparato via `filled[idx]`).
+3. **`_precompute_noise_grid(flow_noise, w, h)`**: pre-sample noise in PackedFloat32Array per evitare ~150M `get_noise_2d` call nei trace.
+4. **Source selection**: elev > 0.62 + noise filter (~55%) + Poisson disk 55km.
+5. **`_trace_river_downhill(skel, source, flow_noise_grid, dist_field, filled_elev)`**: strict descent su filled_elev (no `visited` Dictionary — monotonic descent garantisce no loop). Flow noise ampiezza 0.20 freq 0.009 4 octaves come tiebreak tra strict-lower neighbors → meander pronunciati. Dist-guidance fallback se nessun strict-lower (mai osservato in pratica).
+6. **Apply flags serializzato** dopo trace parallel (ogni source indipendente, scrivono via path_results[i] poi merge serial).
+7. **`_place_lakes_on_rivers`**: 40% dei fiumi ≥50km riceve un lago organico (radius 2-5km) a midpoint random.
+8. **`_generate_island_rivers`**: 1-3 brevi fiumi per big island (Poisson 25km).
+
+**Helper geometria**:
+- `_nearest_on_polyline_fast(p, spine, seg_lens, cum_lens, total_len) -> Vector2(dist, t)`: distance-to-polyline con arc-length tables precomputate (no sqrt-per-cella ricalcolato).
+- `_nearest_on_polyline_fast_sq(...) -> Vector2(dist_sq, t)`: variante squared (no sqrt nel hot loop, confronto vs threshold² → sqrt solo per le poche celle dentro la ridge).
+- `_polyline_arclength_tables(points)`: precomputa seg_lens, seg_lens_sq, cum_lens, total_len una sola volta per polyline.
+
+**Pattern di parallelismo**:
+- `_parallel_for(count, fn)`: wrappa `WorkerThreadPool.add_group_task` + `wait_for_group_task_completion`. Soglia: `count < 32` → inline (evita overhead scheduling).
+- **SAFE** scritture parallele via `skel.set_*()` o accesso diretto a `skel.land_mask[idx]/etc.` — i Packed* member di un Resource hanno refcount stabile tra threads, scritture su indici disgiunti funzionano (anche se il writeback alla proprietà serializza un po').
+- **UNSAFE** scritture parallele su PackedArray LOCALI catturati da lambda — il CoW del Packed array si attiva quando refcount > 1, causa race "Out of bounds set index" o silent corruption. Esempio: `_compute_landmass_buffer` e `_apply_ridge_boost_into_buffer` restano serial perché scrivono a buffer locali.
+- Costanti nidificate (`const POINTS: Array = [[...], [...]]`) sono **anch'esse unsafe** in lambda parallele: l'inner Array ha refcount non atomico → crash "Index 0 out of bounds size()=0". Workaround: flat `static var PackedFloat32Array`.
+
+**Ottimizzazioni perf chiave** (da 130s baseline a 77s su 1200×1200):
+- Direct array access (`skel.land_mask[idx]` invece di method call).
+- BFS queue piatta PackedInt32Array (no Vector2i alloc, no layer-array churn).
+- Noise grids precomputate (peninsula warp_x/y/noise_low/noise_high + ridge warp_x/y + flow_noise).
+- Squared distance (no sqrt nel hot loop polyline).
+- Min-heap di soli indici per Priority Flood (no `[float, idx]` Array per nodo).
+- WorkerThreadPool su per-cell loop dove possibile.
+- `_dominant_landmass_from_snapshot` rewrite senza Dictionary (doppio nested loop 3×3).
+
+### WorldSkeletonViewer — `scripts/debug/WorldSkeletonViewer.gd`
+
+`extends CanvasLayer`, modal layer=50. Debug viewer con:
+- Seed input + Generate/Save/Load buttons + Chiudi (ESC).
+- Progress bar reale: 9 step orchestrati con `await get_tree().process_frame` tra ciascuno.
+- `_step_timings: Array` registra ms per step, stampato a fine generazione come "step timing breakdown".
+- Render: 1 cella skeleton = 1 pixel (1200×1200 = 1.44M pixel).
+- 20-step elevation LUT topografica (`ELEVATION_KEY_COLORS`: 17 colori chiave da deep sea a snow peak, interpolati).
+- Override per FLAG_LAKE (blu medio) e FLAG_RIVER (cyan brillante per visibilità a 1px).
+
+**Modalità di rendering** (toggle button "Mode" cicla Topo → Eco → Moisture → Politics → Topo):
+- `Topo` (default): LUT topografica 20-step, da deep sea a snow peak.
+- `Eco`: usa `_OvConsts.ECOREGION_COLORS` per visualizzare le 12 ecoregioni.
+- `Moisture`: gradient brown (dry) → green (medio) → blu (wet), utile per debug del rain shadow.
+- `Politics`: ogni cella colorata per `power_id` usando hue golden-ratio. Confini Voronoi visibili.
+
+In tutte le modalità: river/lake overlay (cyan/blu) + power center anchors (dischi 3×3 con bordo nero 5×5, chiesa = bianco distintivo).
+
+**Lancio**: DebugScreen → tile "Overworld" → bottone "Show WorldSkeleton" istanzia viewer al volo.
 
 ---
 

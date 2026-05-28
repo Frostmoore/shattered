@@ -1,5 +1,7 @@
 extends Node
 
+const _OvConsts = preload("res://scripts/world/OverworldConstants.gd")
+
 const WORLD_TICK_INTERVAL: int = 30
 
 const BASE_YEAR:      int = 472
@@ -11,20 +13,33 @@ const MONTH_KEYS: Array[String] = [
 	"TIME_MONTH_9",  "TIME_MONTH_10", "TIME_MONTH_11", "TIME_MONTH_12",
 ]
 
+# Cache per emettere season_changed solo al cambio reale
+var _prev_season: int = -1
+
 
 func advance(minutes: int, extra_ctx: Dictionary = {}) -> void:
 	var prev_slot:    String = get_slot()
 	var prev_abs_day: int    = get_absolute_day()
+	var prev_season:  int    = get_current_season()
 
 	GameState.total_minutes += minutes
 
-	var map: BaseMap = WorldManager.get_current_map()
-	var ctx: Dictionary = { "map_type": map.map_type if map else "building" }
-	ctx.merge(extra_ctx)
-	NeedsManager.tick(minutes, ctx)
+	# [redesign-v2 Fase 1] NeedsManager.tick() rimosso — il sistema bisogni è no-op.
+	# `extra_ctx` resta nella signature per compatibilità con i call site esistenti
+	# ma non viene più propagato (era usato solo da NeedsManager per ecoregione/meteo).
+	var _unused_ctx: Dictionary = extra_ctx
 
 	if get_absolute_day() != prev_abs_day:
 		EventBus.day_changed.emit(get_absolute_day())
+		# Trigger update meteo (gestito da WeatherManager se presente)
+		var wm: Node = get_node_or_null("/root/WeatherManager")
+		if wm and wm.has_method("maybe_update_weather"):
+			wm.call("maybe_update_weather")
+
+	# Stagione cambiata? Emette signal una sola volta per transizione
+	var cur_season: int = get_current_season()
+	if cur_season != prev_season:
+		EventBus.season_changed.emit(cur_season)
 
 	EventBus.time_advanced.emit(minutes)
 
@@ -104,6 +119,43 @@ func get_slot() -> String:
 
 
 func is_night() -> bool: return get_slot() == "notte"
+
+
+# ── Stagioni ─────────────────────────────────────────────────────────────────
+
+func get_current_season() -> int:
+	# 0=Primavera, 1=Estate, 2=Autunno, 3=Inverno (90 giorni ciascuna)
+	return (get_absolute_day() / _OvConsts.DAYS_PER_SEASON) % 4
+
+
+func get_season_name() -> String:
+	return LocaleManager.t(_OvConsts.SEASON_KEYS[get_current_season()])
+
+
+func get_season_temperature_offset() -> int:
+	return _OvConsts.SEASON_TEMP_OFFSETS[get_current_season()]
+
+
+# ── Day phase per palette overworld (distinto da slot) ───────────────────────
+
+func get_day_phase() -> int:
+	# Ritorna OverworldConstants.DayPhase: DAY=0, SUNSET=1, NIGHT=2
+	var h: int = get_hour()
+	if h >= _OvConsts.HOUR_DAY_START and h < _OvConsts.HOUR_SUNSET_START:
+		return _OvConsts.DayPhase.DAY
+	if h >= _OvConsts.HOUR_SUNSET_START and h < _OvConsts.HOUR_NIGHT_START:
+		return _OvConsts.DayPhase.SUNSET
+	return _OvConsts.DayPhase.NIGHT
+
+
+func get_encounter_modifier(ecoregion: String) -> float:
+	# Modificatore encounter per fase giorno (movimento manuale overworld)
+	var phase: int = get_day_phase()
+	if phase == _OvConsts.DayPhase.NIGHT and _OvConsts.is_dangerous_night_eco(ecoregion):
+		return _OvConsts.NIGHT_ENCOUNTER_MULT
+	if phase == _OvConsts.DayPhase.SUNSET:
+		return _OvConsts.SUNSET_ENCOUNTER_MULT
+	return 1.0
 
 
 func _display_phase() -> String:

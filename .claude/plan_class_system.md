@@ -1,8 +1,10 @@
 # Piano: Sistema Classi (Jobs)
 
-**Stato**: Da implementare — può iniziare subito
+**Stato**: Da implementare — può iniziare subito. Sistema **centrale** nel redesign v2 (vedi `redesign_system.md`).
 **Dipendenze**: Sistema attributi completato (fatto), sistema oggetti (per Licenza di Classe e Alchimista)
-**Documento aggiornato**: 2026-05-19 — 60 classi totali, Tier 1-6
+**Documento aggiornato**: 2026-05-28 — 60 classi totali, Tier 1-6. Post-redesign: il class system è la **priorità #1** del gameplay (insieme a combat e dungeon).
+
+> **Nota post-redesign**: alcune classi hanno meccaniche legate a sistemi RIMOSSI (es. needs/food/temperature). Quelle classi vanno ri-valutate caso per caso — alcune potranno essere riassegnate ad altre meccaniche, altre eliminate dal roster. Il campo `implementation.status: "needs_system"` (legacy nello schema) significa "richiede un sistema ancora da costruire" — NON va confuso con il rimosso Needs System.
 
 ---
 

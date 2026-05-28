@@ -1,6 +1,43 @@
 # Piano: Time System
 
-**Stato**: Completato. Prerequisito di NPC System, Vendor System, Travel System.
+**Stato**: Completato implementativamente. **POST-REDESIGN v2 (2026-05-28)**: drasticamente ridotto a **solo flavor visivo**.
+
+---
+
+## POST-REDESIGN v2 — cosa resta
+
+Il TimeManager rimane come **sistema di display** e **scheduler debole** per NPC. **Niente più meccaniche di gameplay legate al tempo.**
+
+### Cosa RESTA attivo
+- `total_minutes` contatore assoluto
+- Calendario (12 mesi × 30 giorni, anno C)
+- Display HUD ("12 Fioralba 472 C — Tramonto")
+- **Day phase tint** sul rendering (palette varia giorno/sera/notte)
+- Avanzamento generico del tempo per ogni azione del player (1-3 min per azione, base)
+- NPC schedule opzionale (vendor aprono/chiudono in fasce orarie) — ma penalty molto soft o assente
+- Quest deadline check (le quest possono ancora avere scadenze in-game)
+
+### Cosa è RIMOSSO o NEUTRALIZZATO
+- ❌ **NeedsManager hook** — il time advance non fa più decay di fame/sete/sonno/temperatura
+- ❌ **WeatherManager con effetti meccanici** — meteo può restare come display ma niente moltiplicatori
+- ❌ **Terrain multiplier sull'overworld** (`240 min/tile × terrain_mult × mount_mult`) — overworld v2 ha tutti i tile a costo uniforme (es. 5 min/tile, o anche 1 min, da decidere)
+- ❌ **Mount multiplier** — niente mount system
+- ❌ **Encounter modifier notte** — niente encounter random
+- ❌ **Rest in locanda** che ripristina HP/fame/sete → rest può restare per HP recover ma niente needs
+- ❌ **Fasce orarie come gate stretto** sui vendor — possono aprire 24/7 o avere orari soft (NPC dice "torna domani" ma il vendor è comunque interagibile)
+
+### Costi tempo overworld v2
+Tutti i tile uguali. Proposta: **5 min/tile** (puro flavor — il giorno passa lentamente mentre cammini, di sera la palette vira). Da confermare durante implementazione.
+
+### Day phase tint (mantenuto)
+- Alba (5:00-7:00): tinta calda
+- Giorno (7:00-18:00): palette normale
+- Tramonto (18:00-20:00): tinta arancione
+- Notte (20:00-5:00): palette dimmed, eventuali fonti di luce locali in city
+
+Solo cosmetico. Nessun effetto su FOV (raggio FOV costante), nessun effetto su combat, nessun effetto su needs (rimosso).
+
+---
 
 ---
 

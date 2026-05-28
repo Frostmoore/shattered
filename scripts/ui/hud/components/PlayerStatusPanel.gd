@@ -98,8 +98,12 @@ func _build_ui() -> void:
 	hbox.add_child(_st_bar)
 
 	# ── Needs (F / A / E / T°) ───────────────────────────────────────────────
+	# [redesign-v2 Fase 1] Sistema needs eliminato — UI nascosta.
+	# Le label restano costruite per compat con refresh_needs() / set_needs_visible(),
+	# ma il box è invisibile. Verrà rimosso del tutto in Fase 4.
 	_needs_box = HBoxContainer.new()
 	_needs_box.add_theme_constant_override("separation", 4)
+	_needs_box.visible = false
 	hbox.add_child(_needs_box)
 
 	_food_lbl  = _make_needs_lbl("F")

@@ -2,6 +2,8 @@
 > Documento di riferimento per l'implementazione. Ogni fase cita le righe esatte di
 > `plan_class_system.md` (abbreviato **PCS**). Usare i checkbox in fondo per il tracking.
 
+> **POST-REDESIGN v2 (2026-05-28)**: il sistema classi è confermato come **priorità #1** del redesign. Questo piano resta valido. Verificare durante implementazione che eventuali classi con meccaniche legate a sistemi RIMOSSI (needs, weather, mount, travel) siano riassegnate o eliminate caso per caso. Vedi `redesign_system.md`.
+
 ---
 
 ## Grafico dipendenze

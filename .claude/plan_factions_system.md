@@ -1,6 +1,67 @@
 # Piano: Sistema Fazioni
 
-**Stato**: In discussione — architettura definita, mancano ancora alcuni dettagli prima di implementare.
+**Stato**: **REDESIGN v2 (2026-05-28)** — drastica riduzione del roster attivo. La lore esistente (alberi, blocchi, signorie, corporazioni) **resta tutta valida come worldbuilding** (NPC flavor, riferimenti narrativi, vendor, quest-giver background), ma **solo un sottoinsieme ha ruolo meccanico** (reputation tracking, gameplay impact).
+
+Vedi `redesign_system.md` per il contesto.
+
+---
+
+## Fazioni ATTIVE post-redesign
+
+### Territoriali (4)
+1. **`cattedra_canone`** — Il Canone. Entità religiosa **trasversale, non-territoriale**. Ha influenza su tutto il mondo ma non occupa terre.
+2. **Signoria 1** — TBD (proposta: `signoria_almerici`, blocco canonico-agrario)
+3. **Signoria 2** — TBD (proposta: `signoria_valtieri`, blocco mercantile-finanziario)
+4. **Signoria 3** — TBD (proposta: `signoria_malcorvi`, blocco militare-frontiera)
+
+> **Da decidere**: confermare i 3 signorie sopra o sceglierne altre dal roster (vedi sotto). Le altre 7 signorie (`bellandi`, `ranucci`, `doraldi`, `valdameri`, `montelupi`, `castrevani`, `guidalotti`) **non sono attive** come signorie del mondo v2 — restano come **riferimenti lore** (nomi storici, casate decadute, ex-territori) ma non hanno tracking né territorio.
+
+### Joinable (2-3)
+1. **`corporazione_camere`** — Camere di Condotta. **Obbligatoria** all'inizio del gioco (resta com'è).
+2. **`corporazione_maghi`** — **NUOVA, da definire**. Una corporazione arcana joinable.
+   > **Domanda aperta**: si crea da zero (es. trasformando `guidalotti` da signoria in corporazione magica? Oppure ramificando dalla `cattedra_canone`?), o si reinterpreta una fazione esistente? Sia il sistema magia che questa corporazione sono "da definire più avanti".
+3. **`compagnia_ponti`** — Compagnia dei Ponti e delle Strade. **Forse joinable** (decisione finale durante implementazione). Storicamente passiva `Diritto di Strada` (+velocità su road) — in v2 senza needs/travel ha meno gancio meccanico, **valutare**.
+
+### Fazioni nemiche (default rep -100)
+Tutte mantenute (mostri non sono "joinable"): `non_morti`, `demoni`, `bestie`, `draghi`, `fuorilegge`, `aberrazioni`, `costrutti`.
+
+---
+
+## Fazioni ARCHIVIATE post-redesign
+
+Tutte le altre fazioni del roster originale **non hanno più ruolo meccanico**:
+
+- 7 signorie clientelari (`bellandi`, `ranucci`, `doraldi`, `valdameri`, `montelupi`, `castrevani`, `guidalotti`) → diventano lore-only
+- Tutto l'Albero I sotto Canone (`collegio_maestri`, `ordine_sigillatori`, `corrieri_sigillo`, `milizia_campane`, `becchini`, `congregazione_officine`, `sorelle_sale`) → assorbiti dentro `cattedra_canone` come gruppi interni, niente rep tracking separato
+- Tutto l'Albero II sotto Camere tranne la radice (`collegio_cartografi`, `fratellanza_mantello_grigio`, `cacciatori_rogna`, `confraternita_buona_strada`) → assorbiti dentro `corporazione_camere` come specializzazioni interne (al limite, quest line interne), niente rep tracking separato
+- Tutto l'Albero III delle Spezierie (`banco_tre_monete`, `arte_ferri`, `compagnia_ponti` se non promossa joinable, `compagnia_bestie`, `arte_tavolieri`, `mano_campi`) → vendor flavor, no rep tracking
+- **`tavola_senza_nome`** → eliminata (crime system semplificato a solo murder, no underworld)
+
+Le fazioni archiviate **restano nei file JSON solo come riferimento narrativo**. Niente reputation matrix, niente propagazione, niente quest di ingresso, niente passive.
+
+---
+
+## Implicazioni sul sistema
+
+- **Reputation tracking**: solo 4 fazioni territoriali + 2-3 joinable + 7 nemiche = **~14 entry** (era 42+)
+- **Propagazione gerarchica**: rimossa (non più alberi multi-livello, solo le radici contano)
+- **Propagazione laterale**: ridotta a una matrice piccola tra le ~14 entry attive
+- **Quest di ingresso**: solo per `corporazione_camere` + `corporazione_maghi` (+ `compagnia_ponti` se confermata)
+- **Crime system**: simplificato — solo murder NPC genera taglia (vedi `plan_crime_system.md`)
+- **Gabelle / dazi / border crossing**: **RIMOSSI** (non si paga più passando da una signoria all'altra)
+- **Tasse fazione**: da rivalutare. La `corporazione_camere` aveva una tassa periodica — in v2 senza needs/travel forse vale la pena toglierla per semplicità.
+
+---
+
+## Tutto quello che segue è LORE / ARCHIVIO
+
+Il resto di questo documento è **lore di mondo + design originale**. Va trattato come reference per worldbuilding (nomi, parentele, blocchi storici, intrighi), ma le **meccaniche descritte sotto sono per la maggior parte NON ATTIVE** nel redesign v2.
+
+Quando si implementa la v2, considerare questo file come "fonte storica" e attingere solo quello che serve per le ~14 fazioni attive.
+
+---
+
+
 
 ---
 
