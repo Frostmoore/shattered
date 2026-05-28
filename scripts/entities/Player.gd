@@ -1,6 +1,8 @@
 extends Entity
 class_name Player
 
+const _OvConsts = preload("res://scripts/world/OverworldConstants.gd")
+
 enum Action { MOVE = 0, ATTACK = 1, USE_ITEM = 2, INTERACT = 3, WAIT = 4 }
 
 var _can_act: bool = true
@@ -321,9 +323,24 @@ func _on_corpse_loot_closed(remaining: Array) -> void:
 
 
 func _get_move_cost_overworld() -> int:
-	var terrain_mult: float = 1.0   # placeholder — Overworld System
-	var mount_mult: float   = 1.0   # placeholder — Mount System
-	return ceili(240.0 * terrain_mult * mount_mult)
+	var eco: String = GameState.current_ecoregion
+	if eco == "":
+		# Fallback durante migrazione (overworld vecchio formato): 4h base
+		return 240
+	# Tempo base per ecoregione (in minuti). Impassabili escluse dal dict.
+	var base: int = int(_OvConsts.OVERWORLD_TILE_COST.get(eco, 5))
+	# Mod strada: 0.8 se il tile corrente ha road=true (placeholder fino a Fase 3 chunk)
+	var road_mult: float = 0.8 if _is_on_road() else 1.0
+	# [redesign-v2 Fase 2] WEATHER_MOVE_MULT rimosso — meteo è display only.
+	# [redesign-v2 Fase 2] mount_mult mantenuto fino a Fase 4 (mount cleanup).
+	var mount_mult: float = _OvConsts.effective_mount_mult(GameState.current_mount, eco)
+	return maxi(1, ceili(float(base) * road_mult * mount_mult))
+
+
+func _is_on_road() -> bool:
+	# Placeholder fino a Fase 3 (chunk system). In Fase 0 il flag road non esiste ancora.
+	# Quando ChunkStreamingSystem sarà attivo, leggerà: ChunkStreamingSystem.get_tile(x, y)["road"]
+	return false
 
 
 func _on_needs_damage(_source: String, amount: int) -> void:

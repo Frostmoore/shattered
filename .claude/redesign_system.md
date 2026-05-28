@@ -953,7 +953,7 @@ Fasi 1-14 ✅.
 |---|------|--------|
 | 0 | Allineamento documentazione | ✅ |
 | 1 | Soft-disable NeedsManager + DiseaseRegistry | ✅ |
-| 2 | WeatherManager → display only | ⏳ |
+| 2 | WeatherManager → display only | ✅ |
 | 3 | Demolizione WorldSkeleton | ⏳ |
 | 4 | Cleanup GameState / OverworldConstants / EventBus / Player | ⏳ |
 | 5 | Faction system archivio | ⏳ |

@@ -13,7 +13,7 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 | Sistema / Autoload | Status | Note |
 |--------------------|--------|------|
 | `NeedsManager` | **Feature rimossa (soft-disabled in Fase 1 ✅)** | `scripts/core/NeedsManager.gd` riscritto come stub: tutte le public API (tick/consume/rest/add_disease/cure_*/rebuild_modifiers) restano ma sono **no-op**. Niente più decay, niente più modificatori. Call site invariati (lasciati per compat). `_needs_box` nel HUD nascosto (`visible=false`). `TimeManager.advance()` non chiama più `NeedsManager.tick()`. Hard removal in Fase 4. |
-| `WeatherManager` | **Feature rimossa (parziale)** | Meccaniche rimosse (no più moltiplicatori). Può restare solo come display visivo opzionale, o rimosso del tutto. Da valutare. |
+| `WeatherManager` | **Display-only (Fase 2 ✅)** | Mantenuto come display visivo: rolling giornaliero pesato per stagione + persistenza 70%. `Player._get_move_cost_overworld()` non usa più `WEATHER_MOVE_MULT`. Costanti morte in `OverworldConstants` (`WEATHER_MOVE_MULT`, `WEATHER_TEMP_OFFSETS`, `WEATHER_FOW_PENALTY`, `WEATHER_STOPS_AUTOTRAVEL`) restano definite ma senza più referenze gameplay (verranno rimosse in Fase 4). |
 | `WorldSkeleton`, `WorldSkeletonGenerator`, `WorldSkeletonViewer` | **Feature rimossa** | Mappa 1200×1200 km demolita. Sostituita da overworld 300×300 tile semplice. Vedi `plan_overworld_system.md` v2. |
 | `ChunkStreamingSystem`, `ChunkData`, `ChunkGenerator` | **Feature rimossa** | Mai stati creati in pratica. La nuova mappa 300×300 sta in RAM, no streaming. |
 | `OverworldConstants.OVERWORLD_TILE_COST` (tile cost per ecoregion) | **Feature rimossa** | Tutti i tile uniformi. Resta solo `ECOREGION_CHARS/COLORS` per rendering. |
