@@ -158,8 +158,10 @@ func apply_ui_mode(mode: String) -> void:
 	_st_bar.apply_ui_mode(mode)
 
 
-func set_needs_visible(v: bool) -> void:
-	_needs_box.visible = v
+func set_needs_visible(_v: bool) -> void:
+	# [redesign-v2 Fase 1] Sistema needs eliminato — box sempre nascosto
+	# indipendentemente dal setting `hud_show_needs`. Verrà rimosso in Fase 4.
+	_needs_box.visible = false
 
 
 # ── Colori needs ──────────────────────────────────────────────────────────────
