@@ -20,7 +20,8 @@ func _scan_directory(path: String) -> void:
 	dir.list_dir_begin()
 	var entry: String = dir.get_next()
 	while entry != "":
-		if dir.current_is_dir() and not entry.begins_with("."):
+		# [redesign-v2 Fase 5] Skip _archived/ — fazioni lore-only senza ruolo meccanico
+		if dir.current_is_dir() and not entry.begins_with(".") and entry != "_archived":
 			_scan_directory(path + entry + "/")
 		elif entry.ends_with(".json") and entry != "relations.json":
 			_load_file(path + entry)

@@ -50,7 +50,8 @@ func register_crime(city_id: String) -> void:
 	if GameState.get_crime_level(city_id) == 1:
 		return  # already active
 	GameState.set_crime_level(city_id, 1)
-	FactionReputation.add_rep("milizia_campane", CRIME_REP_HIT_CRIME, "crime", false)
+	# [redesign-v2 Fase 5] Rep penalty target: signoria locale (era milizia_campane, archiviata)
+	_apply_rep_to_local_signoria(CRIME_REP_HIT_CRIME, "crime")
 	_guard_wave_timer = CRIME_GUARD_WAVE_TURNS
 	_spawn_guards(CRIME_GUARD_COUNT)
 	EventBus.crime_committed.emit(city_id)
@@ -67,7 +68,8 @@ func arrest_player(city_id: String) -> void:
 	var city_name: String = _get_city_name(city_id)
 	GameState.add_arrest_to_record(city_id, city_name)
 
-	FactionReputation.add_rep("milizia_campane", CRIME_REP_HIT_ARREST, "arrest", false)
+	# [redesign-v2 Fase 5] Rep penalty target: signoria locale (era milizia_campane)
+	_apply_rep_to_local_signoria(CRIME_REP_HIT_ARREST, "arrest")
 	_apply_post_crime_rep_penalty()
 
 	_guard_wave_timer = 0
@@ -196,12 +198,25 @@ func apply_post_crime_rep_on_flee() -> void:
 	_attacked_npcs.clear()
 
 
+# [redesign-v2 Fase 5] Helper per applicare rep alla signoria attiva.
+# Sostituisce le chiamate dirette a `milizia_campane` (archiviata).
+func _apply_rep_to_local_signoria(delta: int, reason: String) -> void:
+	var sig: String = GameState.current_signoria_id
+	if sig == "":
+		# Fallback: se nessuna signoria nota, applica alla Cattedra (autorità trasversale)
+		sig = "cattedra_canone"
+	FactionReputation.add_rep(sig, delta, reason, false)
+
+
 func _apply_post_crime_rep_penalty() -> void:
 	var map: BaseMap = WorldManager.get_current_map()
 	var player_pos: Vector2i = GameState.player_position
 	var factions_to_penalize: Dictionary = {}
 
-	factions_to_penalize["milizia_campane"] = true
+	# [redesign-v2 Fase 5] Signoria locale invece di milizia_campane
+	var sig: String = GameState.current_signoria_id
+	if sig != "":
+		factions_to_penalize[sig] = true
 
 	if map != null:
 		for entity: Variant in map.get_children():

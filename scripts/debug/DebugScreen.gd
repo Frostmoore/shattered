@@ -34,8 +34,8 @@ const STATE_HEX := {
 }
 
 const JOINABLE_FACTIONS: Array[String] = [
-	"corporazione_camere", "cacciatori_rogna", "collegio_cartografi",
-	"compagnia_ponti", "corrieri_sigillo", "congregazione_officine", "tavola_senza_nome",
+	# [redesign-v2 Fase 5] Roster ridotto a 2 joinable
+	"corporazione_camere", "corporazione_maghi",
 ]
 
 const TILE_DEFS: Array[Dictionary] = [

@@ -4,7 +4,12 @@
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
       "Bash(grep -nA1 \"input/\" e:/coding/Giochi/shattered/project.godot)",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "Bash(mkdir -p _archived/signorie _archived/tier_a _archived/tier_b _archived/tier_c _archived/natura)",
+      "Bash(mv signorie/signoria_bellandi.json signorie/signoria_castrevani.json signorie/signoria_doraldi.json signorie/signoria_guidalotti.json signorie/signoria_montelupi.json signorie/signoria_ranucci.json signorie/signoria_valdameri.json _archived/signorie/)",
+      "Bash(mv tier_a/collegio_maestri.json tier_a/corporazione_spezierie.json tier_a/ordine_sigillatori.json _archived/tier_a/)",
+      "Bash(mv tier_b/arte_ferri.json tier_b/arte_tavolieri.json tier_b/banco_tre_monete.json tier_b/collegio_cartografi.json tier_b/compagnia_bestie.json tier_b/compagnia_ponti.json tier_b/confraternita_strada.json tier_b/congregazione_officine.json tier_b/fratellanza_mantello.json tier_b/milizia_campane.json _archived/tier_b/)",
+      "Bash(mv tier_c/becchini_canone.json tier_c/cacciatori_rogna.json tier_c/corrieri_sigillo.json tier_c/mano_campi.json tier_c/sorelle_sale.json tier_c/tavola_senza_nome.json _archived/tier_c/)"
     ]
   }
 }

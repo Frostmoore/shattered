@@ -39,7 +39,9 @@ func execute(ctx: Object) -> void:
 					ctx.set("target_multiplier",
 						float(ctx.get("target_multiplier")) * float(edata["dmg_taken_mult"]))
 
-	# Faction passive: cacciatori_rogna attack bonus vs low-tier enemies
+	# [redesign-v2 Fase 5] cacciatori_rogna archiviato → get_attack_mult ritorna
+	# sempre 1.0. Hook lasciato per futura passive corporazione_maghi vs creature
+	# magiche/non_morti.
 	if player_attacks and ctx.defender != null:
 		var faction_mult: float = FactionEffects.get_attack_mult(ctx.defender)
 		if faction_mult != 1.0:

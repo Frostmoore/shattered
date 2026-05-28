@@ -8,18 +8,13 @@ extends Node
 
 # ── Tax configuration ─────────────────────────────────────────────────────────
 
-# Gold deducted per save-point use, per joined faction.
-# collegio_cartografi is absent: their tax is per-action (on deposit).
+# [redesign-v2 Fase 5] Roster ridotto: 2 joinable attive (camere, maghi).
+# Cacciatori_rogna, compagnia_ponti, corrieri_sigillo, congregazione_officine,
+# tavola_senza_nome archiviate. Cartografi archiviati (deposit tax rimosso).
 const PERIODIC_TAX: Dictionary = {
 	"corporazione_camere":    25,
-	"cacciatori_rogna":       10,
-	"compagnia_ponti":        15,   # only when post stations exist
-	"corrieri_sigillo":       10,
-	"congregazione_officine": 10,
-	"tavola_senza_nome":      20,
+	"corporazione_maghi":     20,   # placeholder, da bilanciare quando magic system esiste
 }
-
-const CARTOGRAFI_DEPOSIT_TAX_RATE: float = 0.20   # 20% of deposit reward
 
 const TAX_DEBT_LATE:            int = 1   # first missed payment → warning
 const TAX_DEBT_EXPEL_THRESHOLD: int = 2   # second missed payment → expulsion
@@ -35,12 +30,8 @@ func get_price_multiplier(context: Dictionary) -> float:
 
 	var mult: float = 1.0
 
-	# Passive flag discounts (membership-based)
-	if transaction == "buy":
-		if base_faction in ["congregazione_officine", "sorelle_sale"]:
-			var disc: int = int(GameState.faction_passive_flags.get("officine_potion_discount", 0))
-			if disc > 0:
-				mult *= (100.0 - float(disc)) / 100.0
+	# [redesign-v2 Fase 5] Sconto officine (congregazione_officine/sorelle_sale)
+	# rimosso — fazioni archiviate. Sconto magic items (corporazione_maghi) → TBD.
 
 	# Rep-state adjustments
 	var state: String = FactionReputation.get_state_id(base_faction)
@@ -88,30 +79,14 @@ func on_rest() -> void:
 func _get_periodic_tax(faction_id: String) -> int:
 	if not PERIODIC_TAX.has(faction_id):
 		return 0
-	if faction_id == "compagnia_ponti":
-		if not WorldState.has_any_post_station():
-			return 0
+	# [redesign-v2 Fase 5] compagnia_ponti check rimosso (fazione archiviata)
 	return int(PERIODIC_TAX[faction_id])
 
 
-# ── Per-action tax: deposit mappa (cartografi) ────────────────────────────────
-
-func collect_deposit_tax(base_reward: int) -> void:
-	var fid: String = "collegio_cartografi"
-	if not FactionMembership.is_member(fid):
-		return
-	var tax: int = roundi(float(base_reward) * CARTOGRAFI_DEPOSIT_TAX_RATE)
-	if tax <= 0:
-		return
-	if int(GameState.player_stats.get("gold", 0)) >= tax:
-		GameState.modify_gold(-tax)
-		_reset_debt(fid)
-		EventBus.tax_collected.emit(fid, tax)
-		EventBus.notification_shown.emit(Notification.faction_action(
-			LocaleManager.t_or("NOTIF_TAX_CARTOGRAFI",
-				"Cartografi: -{amount} monete (certificazione mappa).", {"amount": str(tax)})))
-	else:
-		_add_debt(fid)
+# [redesign-v2 Fase 5] collect_deposit_tax rimossa (collegio_cartografi archiviato).
+# La funzione era chiamata da FactionActionsService.try_deposit_map(); andrà
+# anche quella revisionata se vogliamo eliminare il deposito mappe (oppure
+# usata senza tax dato che cartografi non esistono più).
 
 
 # ── Tax debt management ───────────────────────────────────────────────────────

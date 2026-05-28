@@ -1,0 +1,25 @@
+{
+	"id": "corporazione_maghi",
+	"name": "Corporazione dei Maghi",
+	"type": "civil",
+	"tier": "A",
+	"tree": "corporazione_maghi",
+	"parent": null,
+	"joinable": true,
+	"supporter_eligible": true,
+	"default_rep": 0,
+	"join_passive": "lente_d_inchiostro",
+	"ranks": [
+		{"rank": 0, "name": "Iniziato"},
+		{"rank": 1, "name": "Adepto"},
+		{"rank": 2, "name": "Mago Patentato"},
+		{"rank": 3, "name": "Magister"},
+		{"rank": 4, "name": "Archimago di Collegio"},
+		{"rank": 5, "name": "Custode del Sapere"}
+	],
+	"recognition_item_id": "anello_dell_inchiostro",
+	"recognition_slot": "ring_1",
+	"tax_system": { "status": "planned" },
+	"quirk": null,
+	"lore_origin": "Ex casata Guidalotti: dalla loro tradizione di accademie e biblioteche è nata la Corporazione dei Maghi, ente arcano riconosciuto dalla Cattedra del Canone con qualche tensione."
+}

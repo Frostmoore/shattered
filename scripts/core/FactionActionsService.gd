@@ -3,7 +3,7 @@ extends Node
 const MAP_DEPOSIT_GOLD_PER_FLOOR: int = 50
 const POST_STATION_BUILD_COST:    int = 100
 const AMBULATORIO_OPEN_COST:      int = 200
-const BOUNTY_REDUCE_COST:         int = 200
+# [redesign-v2 Fase 5] BOUNTY_REDUCE_COST rimossa (TSN archiviata)
 
 
 # ── 11.1 Mappe depositate ──────────────────────────────────────────────────────
@@ -34,7 +34,7 @@ func try_deposit_map() -> bool:
 	WorldState.register_dungeon_map(map_id, floor_n)
 	var gold: int = MAP_DEPOSIT_GOLD_PER_FLOOR * floor_n
 	GameState.modify_gold(gold)
-	FactionEconomy.collect_deposit_tax(gold)
+	# [redesign-v2 Fase 5] FactionEconomy.collect_deposit_tax rimosso (cartografi archiviati)
 	EventBus.faction_world_action_completed.emit("deposit_map",
 		{"map_id": map_id, "floor_n": floor_n, "gold": gold})
 	EventBus.notification_shown.emit(Notification.faction_action(
@@ -108,21 +108,7 @@ func try_open_ambulatorio() -> bool:
 	return true
 
 
-# ── 11.4 Riduzione taglia (Tavola senza Nome) ────────────────────────────────
-
-func try_reduce_bounty_tsn() -> bool:
-	if not bool(GameState.faction_passive_flags.get("tsn_bounty_reduction", false)):
-		return false
-	var city_id: String = GameState.current_city_id
-	if city_id == "" or not CrimeSystem.is_crime_active(city_id):
-		EventBus.notification_shown.emit(Notification.warning(
-			LocaleManager.t_or("UI_FACTION_NO_BOUNTY", "Non hai taglie attive in questa città.")))
-		return false
-	if int(GameState.player_stats.get("gold", 0)) < BOUNTY_REDUCE_COST:
-		EventBus.notification_shown.emit(Notification.warning(
-			LocaleManager.t_or("UI_FACTION_ACTION_NO_GOLD",
-				"Oro insufficiente (servono {amount} monete).", {"amount": str(BOUNTY_REDUCE_COST)})))
-		return false
-	GameState.modify_gold(-BOUNTY_REDUCE_COST)
-	CrimeSystem.clear_crime(city_id)
-	return true
+# [redesign-v2 Fase 5] try_reduce_bounty_tsn rimossa.
+# La Tavola Senza Nome è archiviata. L'unico modo di cancellare un crimine
+# attivo è l'arresto. Eventualmente in futuro: bribery diretto a NPC corrotto
+# della guardia signoriale.

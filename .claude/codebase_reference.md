@@ -37,9 +37,12 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 | `TimeManager.get_season_temperature_offset()` | **Feature rimossa** | |
 | `Inventory.use_item()` dispatch `"needs"` | **Feature rimossa** | |
 | `CombatManager._check_disease_on_hit()` | **Feature rimossa** | |
-| Faction system — propagazione gerarchica + matrice laterale completa | **Drasticamente ridotta** | Vedi `plan_factions_system.md` post-redesign: solo ~14 fazioni attive (Canone + 3 signorie + 2-3 joinable + 7 nemiche). Le altre fazioni nei JSON restano come lore-only. |
-| `FactionActionsService.try_reduce_bounty_tsn()` | **Feature rimossa** | TSN eliminata. L'unico modo di "cancellare" un crimine attivo è l'arresto. |
-| `FactionEconomy` periodic tax | **Da valutare** | Probabilmente rimossa per semplicità. |
+| Faction system — propagazione gerarchica + matrice laterale completa | **Drasticamente ridotta (Fase 5 ✅)** | 13 fazioni attive: `cattedra_canone`, signoria_almerici/valtieri/malcorvi, corporazione_camere, **corporazione_maghi (NUOVA, ex guidalotti)**, 7 nemiche. Tutto il resto (27 fazioni) spostato in `data/factions/_archived/` come lore-only. `FactionRegistry._scan_directory` ignora `_archived/`. `relations.json` ridotto a matrice ~9×9. |
+| `FactionActionsService.try_reduce_bounty_tsn()` | **Feature rimossa (Fase 5 ✅)** | TSN archiviata. L'unico modo di cancellare un crimine attivo è l'arresto. |
+| `FactionEconomy` periodic tax | **Ridotto (Fase 5 ✅)** | PERIODIC_TAX ora solo `corporazione_camere` (25g) e `corporazione_maghi` (20g, placeholder). Sconto officine, deposit tax cartografi, compagnia_ponti check rimossi. `collect_deposit_tax` eliminata. |
+| `FactionEffects` dispatch | **Ridotto (Fase 5 ✅)** | apply/remove_join_passive solo per corporazione_camere e corporazione_maghi (placeholder passive "Lente d'Inchiostro" / "Bazar Arcano" / "Affix Reveal" / "Rare Tomes"). `get_attack_mult` e `get_gold_multiplier` ritornano sempre 1.0 (cacciatori_rogna e corrieri_sigillo archiviati). |
+| `CrimeSystem` rep target | **Retargeted (Fase 5 ✅)** | Rep penalty su `GameState.current_signoria_id` invece di `milizia_campane` (archiviata). Helper `_apply_rep_to_local_signoria(delta, reason)` con fallback su `cattedra_canone`. `_apply_post_crime_rep_penalty` itera factions_to_penalize partendo dalla signoria locale. |
+| Safe house / black market (TSN) | **Feature rimossa (Fase 5 ✅)** | `WorldManager._on_map_changed` non controlla più safe_house refuge. `NPC.interact` ignora flag `black_market`. WorldState.discovered_safe_houses persiste come dead storage (no trigger). |
 
 **Cosa RIMANE attivo invariato:**
 - Class system (espansione 22→60 in corso, vedi `plan_class_system.md`)

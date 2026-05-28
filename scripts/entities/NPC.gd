@@ -75,12 +75,8 @@ func interact(_player: Node) -> void:
 	if safe_house:
 		WorldState.register_safe_house(GameState.current_map_id, grid_position)
 
-	# Black market: requires tsn_black_market passive flag
-	if black_market:
-		if not bool(GameState.faction_passive_flags.get("tsn_black_market", false)):
-			EventBus.notification_shown.emit(Notification.faction_access_denied(
-				FactionDisplay.get_display_name("tavola_senza_nome")))
-			return
+	# [redesign-v2 Fase 5] black_market check rimosso (TSN archiviata).
+	# NPC con black_market=true ora si comportano come NPC normali.
 
 	# Faction world actions triggered through NPC dialogue (e.g., cartografi HQ)
 	if faction_action_id != "":
@@ -90,7 +86,7 @@ func interact(_player: Node) -> void:
 				"deposit_map":        svc.call("try_deposit_map")
 				"build_post_station": svc.call("try_build_post_station")
 				"open_ambulatorio":   svc.call("try_open_ambulatorio")
-				"reduce_bounty":      svc.call("try_reduce_bounty_tsn")
+				# [redesign-v2 Fase 5] "reduce_bounty" rimosso (TSN archiviata)
 		return
 
 	# Standard faction access check (primary faction)
