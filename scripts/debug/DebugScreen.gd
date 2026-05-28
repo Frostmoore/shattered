@@ -47,6 +47,7 @@ const TILE_DEFS: Array[Dictionary] = [
 	{"id": "crimini",       "title": "CRIMINI",        "color": Color(0.46, 0.16, 0.04)},
 	{"id": "loot",          "title": "LOOT / ITEM",    "color": Color(0.08, 0.28, 0.14)},
 	{"id": "bisogni",       "title": "BISOGNI",        "color": Color(0.38, 0.18, 0.04)},
+	{"id": "overworld",     "title": "OVERWORLD",      "color": Color(0.06, 0.32, 0.20)},
 ]
 
 # ── Stato UI ─────────────────────────────────────────────────────────────────
@@ -130,6 +131,11 @@ func _ready() -> void:
 	# ── BISOGNI ──────────────────────────────────────────────────────────────
 	_add_section("needs", "Needs System", _sections_grids["bisogni"])
 	_build_needs_tools(_tile_bodies["bisogni"])
+
+	# ── OVERWORLD ────────────────────────────────────────────────────────────
+	_add_section("overworld_status", "Status",     _sections_grids["overworld"])
+	_add_section("overworld_chunks", "ChunkStats", _sections_grids["overworld"])
+	_build_overworld_tools(_tile_bodies["overworld"])
 
 	_refresh()
 
@@ -451,6 +457,8 @@ func _refresh(_arg: Variant = null) -> void:
 	_update_crime()
 	_update_time_system()
 	_update_needs()
+	_update_overworld_status()
+	_update_overworld_chunks()
 
 
 # ── Status bar ────────────────────────────────────────────────────────────────
@@ -1872,43 +1880,12 @@ func _build_time_tools(parent: VBoxContainer) -> void:
 # ── Needs System ──────────────────────────────────────────────────────────────
 
 func _update_needs() -> void:
+	# [redesign-v2 Fase 1] NeedsManager è uno stub no-op; le variabili interne
+	# (_food_zero_acc, _water_zero_acc, _exh_dmg_acc, _high_exhaustion_count)
+	# non esistono più. Sezione neutralizzata fino a Fase 4 (hard cleanup).
 	var s: DebugSection = get_section("needs")
 	if not s: return
-	var nm: Node = get_node_or_null("/root/NeedsManager")
-	var mods: Dictionary = GameState.needs_modifiers
-	var lines: Array[String] = [
-		"food:        %.1f  [%s]" % [GameState.food,       _need_state_label("food")],
-		"water:       %.1f  [%s]" % [GameState.water,      _need_state_label("water")],
-		"exhaustion:  %.1f  [%s]" % [GameState.exhaustion, _need_state_label("exhaustion")],
-		"temperature: %.1f  zona %s" % [GameState.temperature, _temp_zone_label()],
-	]
-	var diseases: Array = GameState.active_diseases
-	if diseases.is_empty():
-		lines.append("diseases:    nessuna")
-	else:
-		lines.append("diseases:    %d attive" % diseases.size())
-		for d: Variant in diseases:
-			var e: Dictionary = d as Dictionary
-			lines.append("  • %s  stage %d  (%d min)" % [
-				str(e.get("id", "?")),
-				int(e.get("stage_index", 0)),
-				int(e.get("elapsed_minutes", 0)),
-			])
-	if mods.is_empty():
-		lines.append("modifiers:   nessuno")
-	else:
-		for k: String in mods.keys():
-			var v: Variant = mods[k]
-			if v is float:
-				lines.append("  %-26s %.3f" % [k + ":", float(v)])
-			else:
-				lines.append("  %-26s %s"   % [k + ":", str(v)])
-	if nm:
-		lines.append("acc food_zero:  %.1f" % nm.get("_food_zero_acc"))
-		lines.append("acc water_zero: %.1f" % nm.get("_water_zero_acc"))
-		lines.append("acc exh_dmg:    %.1f" % nm.get("_exh_dmg_acc"))
-		lines.append("exh_count_90+:  %d"   % nm.get("_high_exhaustion_count"))
-	s.update(lines)
+	s.update(["[DISABILITATO — redesign-v2 Fase 1]"] as Array[String])
 
 
 func _need_state_label(need: String) -> String:
@@ -2256,3 +2233,227 @@ func _build_needs_tools(parent: VBoxContainer) -> void:
 		_refresh()
 	)
 	rest_row.add_child(rest_btn)
+
+
+# ── Overworld ────────────────────────────────────────────────────────────────
+
+const _OvConstsDbg = preload("res://scripts/world/OverworldConstants.gd")
+
+var _world_skeleton_viewer: CanvasLayer = null
+
+
+func _on_show_world_skeleton() -> void:
+	if _world_skeleton_viewer == null or not is_instance_valid(_world_skeleton_viewer):
+		var ViewerScript = load("res://scripts/debug/WorldSkeletonViewer.gd")
+		_world_skeleton_viewer = ViewerScript.new()
+		get_tree().root.add_child(_world_skeleton_viewer)
+	_world_skeleton_viewer.call("open")
+
+func _update_overworld_status() -> void:
+	var sec = _sections.get("overworld_status", null) as DebugSection
+	if sec == null:
+		return
+	var weather_name: String = "—"
+	var wm: Node = get_node_or_null("/root/WeatherManager")
+	if wm and wm.has_method("get_weather_name"):
+		weather_name = str(wm.call("get_weather_name"))
+	var season_name: String = TimeManager.get_season_name() if TimeManager else "—"
+	var season_off: int = TimeManager.get_season_temperature_offset() if TimeManager else 0
+	var phase_names: Array[String] = ["DAY", "SUNSET", "NIGHT"]
+	var phase_idx: int = TimeManager.get_day_phase() if TimeManager else 0
+	var phase_name: String = phase_names[clampi(phase_idx, 0, 2)]
+	var mount: String = GameState.current_mount
+	var mount_label: String = "Piedi" if mount == "" else mount
+	var eco: String = GameState.current_ecoregion
+	var sig: String = GameState.current_signoria_id
+	var pos: Vector2i = GameState.player_position
+
+	var lines: Array = [
+		"[b]Player Pos[/b]: (%d, %d)" % [pos.x, pos.y],
+		"[b]Ecoregione[/b]: %s" % (eco if eco != "" else "—"),
+		"[b]Signoria[/b]: %s" % (sig if sig != "" else "—"),
+		"[b]Meteo[/b]: %s (day=%d)" % [weather_name, GameState.weather_day],
+		"[b]Stagione[/b]: %s (offset T° %+d)" % [season_name, season_off],
+		"[b]Fase giorno[/b]: %s" % phase_name,
+		"[b]Mount[/b]: %s" % mount_label,
+		"[b]FOW bytes[/b]: %d (target 18MB)" % GameState.explored_tiles.size(),
+	]
+	sec.update(lines)
+
+
+func _update_overworld_chunks() -> void:
+	var sec = _sections.get("overworld_chunks", null) as DebugSection
+	if sec == null:
+		return
+	var css: Node = get_node_or_null("/root/ChunkStreamingSystem")
+	if css == null:
+		sec.update(["[i]ChunkStreamingSystem non ancora attivo (Fase 2).[/i]"])
+		return
+	var loaded: int = 0
+	var dirty: int = 0
+	if css.has_method("get_loaded_chunks_count"):
+		loaded = int(css.call("get_loaded_chunks_count"))
+	if css.has_method("get_dirty_chunks_count"):
+		dirty = int(css.call("get_dirty_chunks_count"))
+	sec.update(["[b]Loaded[/b]: %d" % loaded, "[b]Dirty[/b]: %d" % dirty])
+
+
+func _build_overworld_tools(parent: VBoxContainer) -> void:
+	# Forza meteo
+	var weather_row := HBoxContainer.new()
+	weather_row.add_theme_constant_override("separation", 4)
+	parent.add_child(weather_row)
+	var w_lbl := Label.new()
+	w_lbl.text = "Meteo:"
+	w_lbl.add_theme_font_size_override("font_size", 10)
+	weather_row.add_child(w_lbl)
+	var weather_names: Array[String] = ["Sereno", "Pioggia", "Tempesta", "Neve"]
+	for i: int in 4:
+		var btn := Button.new()
+		btn.text = weather_names[i]
+		btn.add_theme_font_size_override("font_size", 10)
+		var idx: int = i
+		btn.pressed.connect(func() -> void:
+			var wm: Node = get_node_or_null("/root/WeatherManager")
+			if wm and wm.has_method("force_weather"):
+				wm.call("force_weather", idx)
+			_refresh()
+		)
+		weather_row.add_child(btn)
+
+	# Avanza alla prossima stagione
+	var season_row := HBoxContainer.new()
+	season_row.add_theme_constant_override("separation", 4)
+	parent.add_child(season_row)
+	var s_lbl := Label.new()
+	s_lbl.text = "Stagione:"
+	s_lbl.add_theme_font_size_override("font_size", 10)
+	season_row.add_child(s_lbl)
+	var season_names: Array[String] = ["Primavera", "Estate", "Autunno", "Inverno"]
+	for i: int in 4:
+		var btn := Button.new()
+		btn.text = season_names[i]
+		btn.add_theme_font_size_override("font_size", 10)
+		var target: int = i
+		btn.pressed.connect(func() -> void:
+			# Debug shortcut: skip direttamente i giorni senza ticcare bisogni
+			# (advance() farebbe cascade di damage da fame/sete su 90+ giorni → freeze)
+			var cur: int = TimeManager.get_current_season()
+			var diff: int = (target - cur + 4) % 4
+			if diff == 0:
+				diff = 4
+			var delta_min: int = diff * _OvConstsDbg.DAYS_PER_SEASON * 1440
+			GameState.total_minutes += delta_min
+			EventBus.day_changed.emit(TimeManager.get_absolute_day())
+			if TimeManager.get_current_season() != cur:
+				EventBus.season_changed.emit(TimeManager.get_current_season())
+			EventBus.time_advanced.emit(0)
+			var wm: Node = get_node_or_null("/root/WeatherManager")
+			if wm and wm.has_method("maybe_update_weather"):
+				wm.call("maybe_update_weather")
+			# Ricalcola modificatori (temp_zone ecc.) senza ticcare il tempo
+			var nm: Node = get_node_or_null("/root/NeedsManager")
+			if nm and nm.has_method("rebuild_modifiers"):
+				nm.call("rebuild_modifiers")
+			_refresh()
+		)
+		season_row.add_child(btn)
+
+	# Set mount
+	var mount_row := HBoxContainer.new()
+	mount_row.add_theme_constant_override("separation", 4)
+	parent.add_child(mount_row)
+	var m_lbl := Label.new()
+	m_lbl.text = "Mount:"
+	m_lbl.add_theme_font_size_override("font_size", 10)
+	mount_row.add_child(m_lbl)
+	var mount_opt := OptionButton.new()
+	mount_opt.add_theme_font_size_override("font_size", 10)
+	mount_opt.add_item("Piedi", 0)
+	mount_opt.add_item("Mulo", 1)
+	mount_opt.add_item("Cavallo", 2)
+	mount_opt.add_item("Carretto", 3)
+	mount_row.add_child(mount_opt)
+	var mount_set_btn := Button.new()
+	mount_set_btn.text = "Imposta"
+	mount_set_btn.add_theme_font_size_override("font_size", 10)
+	mount_set_btn.pressed.connect(func() -> void:
+		var ids: Array[String] = ["", "mulo", "cavallo", "carretto"]
+		GameState.current_mount = ids[mount_opt.selected]
+		_refresh()
+	)
+	mount_row.add_child(mount_set_btn)
+
+	# FOW
+	var fow_row := HBoxContainer.new()
+	fow_row.add_theme_constant_override("separation", 4)
+	parent.add_child(fow_row)
+	var f_lbl := Label.new()
+	f_lbl.text = "FOW:"
+	f_lbl.add_theme_font_size_override("font_size", 10)
+	fow_row.add_child(f_lbl)
+	var reveal_btn := Button.new()
+	reveal_btn.text = "Reveal Area (50 tile)"
+	reveal_btn.add_theme_font_size_override("font_size", 10)
+	reveal_btn.pressed.connect(func() -> void:
+		var p: Vector2i = GameState.player_position
+		for dy: int in range(-50, 51):
+			for dx: int in range(-50, 51):
+				GameState.set_tile_explored(p.x + dx, p.y + dy)
+		_refresh()
+	)
+	fow_row.add_child(reveal_btn)
+	var reset_fow_btn := Button.new()
+	reset_fow_btn.text = "Reset FOW"
+	reset_fow_btn.add_theme_font_size_override("font_size", 10)
+	reset_fow_btn.pressed.connect(func() -> void:
+		GameState.clear_fow()
+		_refresh()
+	)
+	fow_row.add_child(reset_fow_btn)
+
+	# Teleport overworld
+	var tp_row := HBoxContainer.new()
+	tp_row.add_theme_constant_override("separation", 4)
+	parent.add_child(tp_row)
+	var tp_btn := Button.new()
+	tp_btn.text = "→ Teleport Overworld"
+	tp_btn.add_theme_font_size_override("font_size", 10)
+	tp_btn.pressed.connect(func() -> void:
+		visible = false
+		WorldManager.change_map("overworld", Vector2i(5, 5))
+	)
+	tp_row.add_child(tp_btn)
+
+	# WorldSkeleton viewer
+	var skel_btn := Button.new()
+	skel_btn.text = "Show WorldSkeleton"
+	skel_btn.add_theme_font_size_override("font_size", 10)
+	skel_btn.pressed.connect(_on_show_world_skeleton)
+	tp_row.add_child(skel_btn)
+
+	# Set ecoregion (debug — utile finché chunk system non c'è)
+	var eco_row := HBoxContainer.new()
+	eco_row.add_theme_constant_override("separation", 4)
+	parent.add_child(eco_row)
+	var e_lbl := Label.new()
+	e_lbl.text = "Ecoregione:"
+	e_lbl.add_theme_font_size_override("font_size", 10)
+	eco_row.add_child(e_lbl)
+	var eco_opt := OptionButton.new()
+	eco_opt.add_theme_font_size_override("font_size", 10)
+	for i: int in _OvConstsDbg.ECOREGION_NAMES.size():
+		eco_opt.add_item(_OvConstsDbg.ECOREGION_NAMES[i], i)
+	eco_row.add_child(eco_opt)
+	var eco_set_btn := Button.new()
+	eco_set_btn.text = "Forza"
+	eco_set_btn.add_theme_font_size_override("font_size", 10)
+	eco_set_btn.pressed.connect(func() -> void:
+		var old_eco: String = GameState.current_ecoregion
+		var new_eco: String = _OvConstsDbg.ECOREGION_NAMES[eco_opt.selected]
+		GameState.current_ecoregion = new_eco
+		if old_eco != new_eco:
+			EventBus.ecoregion_changed.emit(old_eco, new_eco)
+		_refresh()
+	)
+	eco_row.add_child(eco_set_btn)
