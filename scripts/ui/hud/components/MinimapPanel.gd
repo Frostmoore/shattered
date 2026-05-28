@@ -67,7 +67,7 @@ func load_position(pos: Vector2) -> void:
 
 
 func mark_explored(tile: Vector2i) -> void:
-	GameState.explored_tiles["%d,%d" % [tile.x, tile.y]] = true
+	GameState.set_tile_explored(tile.x, tile.y)
 
 
 func refresh_header() -> void:
@@ -92,7 +92,7 @@ func refresh_image() -> void:
 		for px: int in range(MAP_SIZE.x):
 			var tx: int = center.x + px - half
 			var ty: int = center.y + py - half
-			if GameState.explored_tiles.has("%d,%d" % [tx, ty]):
+			if GameState.is_tile_explored(tx, ty):
 				_image.set_pixel(px, py, C_EXPLORED)
 
 	# Pixel del giocatore — centro esatto

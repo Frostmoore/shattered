@@ -1,6 +1,16 @@
 extends Node
 
-const TILE_SIZE: int = 16
+const BASE_tile_size: int = 16
+var tile_size: int = 16
+
+
+func _ready() -> void:
+	_update_tile_size()
+	EventBus.settings_changed.connect(_update_tile_size)
+
+
+func _update_tile_size(_ignore: Variant = null) -> void:
+	tile_size = int(BASE_tile_size * SettingsManager.zoom_level)
 
 const TYPE_SCENES: Dictionary = {
 	"overworld": "res://scenes/world/OverworldMap.tscn",
@@ -96,9 +106,9 @@ func get_current_map() -> BaseMap:
 
 
 func world_to_grid(world_pos: Vector2) -> Vector2i:
-	return Vector2i(int(world_pos.x) / TILE_SIZE, int(world_pos.y) / TILE_SIZE)
+	return Vector2i(floori(world_pos.x / tile_size), floori(world_pos.y / tile_size))
 
 
 func grid_to_world(grid_pos: Vector2i) -> Vector2:
-	return Vector2(grid_pos.x * TILE_SIZE + TILE_SIZE / 2.0,
-				   grid_pos.y * TILE_SIZE + TILE_SIZE / 2.0)
+	return Vector2(grid_pos.x * tile_size + tile_size / 2.0,
+				   grid_pos.y * tile_size + tile_size / 2.0)

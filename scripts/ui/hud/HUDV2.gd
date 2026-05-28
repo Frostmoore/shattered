@@ -128,7 +128,7 @@ func _apply_settings_visibility() -> void:
 	_worldinfo.visible = _settings.show_worldinfo()
 	_quest.visible     = _settings.show_quest()
 	_minimap.visible   = _settings.show_minimap() and _is_minimap_map(GameState.current_map_id)
-	_status.set_needs_visible(_settings.show_needs())
+	# [redesign-v2 Fase 4] set_needs_visible rimosso (needs UI eliminata)
 	_status.apply_ui_mode(_settings.get_ui_mode())
 
 
@@ -139,9 +139,7 @@ func _wire_eventbus() -> void:
 	EventBus.equipment_changed.connect(func(): _status.refresh())
 	EventBus.xp_gained.connect(func(_a: int): _status.refresh())
 	EventBus.player_leveled_up.connect(func(_a: int): _status.refresh())
-	EventBus.needs_changed.connect(func(): _status.refresh_needs())
-	EventBus.disease_acquired.connect(func(_id: String, _name: String): _status.refresh_needs())
-	EventBus.disease_cured.connect(func(_id: String): _status.refresh_needs())
+	# [redesign-v2 Fase 4] needs_changed/disease_acquired/disease_cured rimossi
 
 	EventBus.map_changed.connect(_on_map_changed)
 	EventBus.player_moved.connect(_on_player_moved)
@@ -209,7 +207,7 @@ func _is_minimap_map(map_id: String) -> bool:
 
 func _refresh_all() -> void:
 	_status.refresh()
-	_status.refresh_needs()
+	# [redesign-v2 Fase 4] refresh_needs rimosso
 	_worldinfo.refresh_zone(GameState.current_map_id)
 	_worldinfo.refresh_time()
 	_worldinfo.refresh_weather()

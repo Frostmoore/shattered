@@ -50,7 +50,11 @@ func _save_character(world_name: String, char_name: String) -> void:
 		"world_flags":      GameState.world_flags.duplicate(),
 		"equipped":         GameState.equipped.duplicate(),
 		"quick_slots":      GameState.quick_slots.duplicate(true),
-		"explored_tiles":   GameState.explored_tiles.duplicate(),
+		"explored_tiles":   Marshalls.raw_to_base64(GameState.explored_tiles),
+		"current_weather":     GameState.current_weather,
+		"weather_day":         GameState.weather_day,
+		"current_ecoregion":   GameState.current_ecoregion,
+		"current_signoria_id": GameState.current_signoria_id,
 		"permadeath":         GameState.permadeath,
 		"permanent_allies":   GameState.permanent_allies.duplicate(true),
 		"location_states":    LocationRegistry.serialize_states(),
@@ -59,11 +63,7 @@ func _save_character(world_name: String, char_name: String) -> void:
 		"criminal_record":        GameState.criminal_record.duplicate(true),
 		"known_faction_members":  GameState.known_faction_members.duplicate(true),
 		"total_minutes":          GameState.total_minutes,
-		"food":                   GameState.food,
-		"water":                  GameState.water,
-		"exhaustion":             GameState.exhaustion,
-		"temperature":            GameState.temperature,
-		"active_diseases":        GameState.active_diseases.duplicate(true),
+		# [redesign-v2 Fase 4] Rimossi serialize di mount/food/water/exhaustion/temperature/active_diseases
 	}
 	var path: String = get_char_path(world_name, char_name)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
@@ -213,10 +213,18 @@ func _apply_save_data(data: Dictionary, world_name: String, char_name: String) -
 		for i: int in mini(qs.size(), GameState.quick_slots.size()):
 			GameState.quick_slots[i] = str(qs[i])
 
-	GameState.explored_tiles = {}
-	var raw_et: Variant = data.get("explored_tiles", {})
-	if raw_et is Dictionary:
-		GameState.explored_tiles = (raw_et as Dictionary).duplicate()
+	GameState.clear_fow()
+	var raw_et: Variant = data.get("explored_tiles", "")
+	if raw_et is String and (raw_et as String) != "":
+		var decoded: PackedByteArray = Marshalls.base64_to_raw(raw_et as String)
+		if decoded.size() > 0:
+			GameState.explored_tiles = decoded
+	elif raw_et is Dictionary:
+		# Compat con vecchi save che usavano Dictionary "x,y"→true
+		for key: Variant in (raw_et as Dictionary):
+			var parts: PackedStringArray = str(key).split(",")
+			if parts.size() == 2:
+				GameState.set_tile_explored(int(parts[0]), int(parts[1]))
 
 	var raw_states: Variant = data.get("location_states", {})
 	if raw_states is Dictionary:
@@ -245,15 +253,14 @@ func _apply_save_data(data: Dictionary, world_name: String, char_name: String) -
 
 	GameState.total_minutes = int(data.get("total_minutes", 480))
 
-	GameState.food        = float(data.get("food",        100.0))
-	GameState.water       = float(data.get("water",       100.0))
-	GameState.exhaustion  = float(data.get("exhaustion",  0.0))
-	GameState.temperature = float(data.get("temperature", 0.0))
-	var raw_diseases: Variant = data.get("active_diseases", [])
-	if raw_diseases is Array:
-		GameState.active_diseases = (raw_diseases as Array).duplicate(true)
-	# needs_modifiers non serializzato — ricalcolato dopo il load
-	NeedsManager.rebuild_modifiers()
+	# ── Overworld state ──────────────────────────────────────────────────────
+	GameState.current_weather     = int(data.get("current_weather", 0))
+	GameState.weather_day         = int(data.get("weather_day", -1))
+	GameState.current_ecoregion   = str(data.get("current_ecoregion", ""))
+	GameState.current_signoria_id = str(data.get("current_signoria_id", ""))
+	# [redesign-v2 Fase 4] Campi mount/food/water/exhaustion/temperature/active_diseases
+	# non più caricati. Save vecchi che li contengono → ignorati (data.get() restituisce
+	# default ma noi non assegniamo).
 
 	var raw_pa: Variant = data.get("permanent_allies", [])
 	if raw_pa is Array:

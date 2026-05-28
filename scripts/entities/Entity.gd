@@ -22,6 +22,20 @@ var entity_char: String = "?"
 var entity_color: Color = Color.WHITE
 
 
+func refresh_visual_size() -> void:
+	var lbl: Label = get_node_or_null("Label") as Label
+	if lbl == null:
+		return
+	var half: float = WorldManager.tile_size / 2.0
+	lbl.offset_left   = -half
+	lbl.offset_top    = -half
+	lbl.offset_right  =  half
+	lbl.offset_bottom =  half
+	if lbl.label_settings != null:
+		lbl.label_settings.font_size = int(14.0 * SettingsManager.zoom_level)
+	snap_to_grid()
+
+
 func take_damage(amount: int) -> void:
 	if is_dead:
 		return
@@ -63,10 +77,11 @@ func _setup_visual(char: String, col: Color) -> void:
 	lbl.text = char
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.offset_left   = -8.0
-	lbl.offset_top    = -8.0
-	lbl.offset_right  =  8.0
-	lbl.offset_bottom =  8.0
+	var half: float = WorldManager.tile_size / 2.0
+	lbl.offset_left   = -half
+	lbl.offset_top    = -half
+	lbl.offset_right  =  half
+	lbl.offset_bottom =  half
 
 	var font: SystemFont = SystemFont.new()
 	font.font_names = PackedStringArray([
@@ -77,7 +92,7 @@ func _setup_visual(char: String, col: Color) -> void:
 
 	var settings: LabelSettings = LabelSettings.new()
 	settings.font = font
-	settings.font_size = 14
+	settings.font_size = int(14.0 * SettingsManager.zoom_level)
 	settings.font_color = col
 	settings.shadow_size = 2
 	settings.shadow_color = Color(0.0, 0.0, 0.0, 1.0)

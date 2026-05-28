@@ -58,16 +58,12 @@ signal day_changed(day_count: int)
 signal day_slot_changed(slot: String)
 signal world_ticked(ticks: int, tick_size: int)
 
-# Needs System
-signal needs_changed()
-signal need_warning(need: String)
-signal need_critical(need: String)
-signal need_depleted(need: String)
-signal player_took_needs_damage(source: String, amount: int)
-signal player_collapsed()
-signal meal_hint(meal: String)
-signal temperature_zone_changed(zone: int, direction: String)
-signal disease_acquired(disease_id: String, display_name: String)
-signal disease_progressed(disease_id: String, display_name: String, stage_label: String)
-signal disease_regressed(disease_id: String, display_name: String, stage_label: String)
-signal disease_cured(disease_id: String)
+# [redesign-v2 Fase 4] Needs System signals rimossi (sistema bisogni eliminato)
+
+# Overworld
+signal weather_changed(new_weather: int)                       # 0=Sereno, 1=Pioggia, 2=Tempesta, 3=Neve
+signal season_changed(new_season: int)                         # 0–3 (Primavera/Estate/Autunno/Inverno)
+signal ecoregion_changed(from_eco: String, to_eco: String)     # quando il player passa tra ecoregioni
+signal signoria_changed(from_id: String, to_id: String)        # attraversamento confine signoria
+signal location_revealed(location_id: String)                  # ProximityRevealSystem
+# [redesign-v2 Fase 4] Rimossi: chunk_loaded/unloaded, mount_*, gabella_paid, carovana_event

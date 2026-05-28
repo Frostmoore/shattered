@@ -12,6 +12,7 @@
 	"tier": 1,
 	"tags": ["melee"],
 	"biomes": ["cave", "ruins", "plains"],
+	"overworld_ecoregions": ["plains", "dry_hills"],
 
 	"hp_base": 7,
 	"atk_base": 3,

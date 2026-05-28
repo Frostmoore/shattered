@@ -8,11 +8,6 @@ var _xp_bar:    ProgressBar = null
 var _hp_bar:    ResourceBar = null
 var _mp_bar:    ResourceBar = null
 var _st_bar:    ResourceBar = null
-var _food_lbl:  Label          = null
-var _water_lbl: Label          = null
-var _exh_lbl:   Label          = null
-var _temp_lbl:  Label          = null
-var _needs_box: HBoxContainer  = null
 
 const _FONT_BOLD:   String = "res://assets/fonts/Roboto-Bold.ttf"
 const _FONT_REG:    String = "res://assets/fonts/Roboto-Regular.ttf"
@@ -97,32 +92,7 @@ func _build_ui() -> void:
 	_st_bar.bar_color = Color(0.784, 0.494, 0.063)
 	hbox.add_child(_st_bar)
 
-	# ── Needs (F / A / E / T°) ───────────────────────────────────────────────
-	# [redesign-v2 Fase 1] Sistema needs eliminato — UI nascosta.
-	# Le label restano costruite per compat con refresh_needs() / set_needs_visible(),
-	# ma il box è invisibile. Verrà rimosso del tutto in Fase 4.
-	_needs_box = HBoxContainer.new()
-	_needs_box.add_theme_constant_override("separation", 4)
-	_needs_box.visible = false
-	hbox.add_child(_needs_box)
-
-	_food_lbl  = _make_needs_lbl("F")
-	_water_lbl = _make_needs_lbl("A")
-	_exh_lbl   = _make_needs_lbl("E")
-	_temp_lbl  = _make_needs_lbl("0°")
-	_needs_box.add_child(_food_lbl)
-	_needs_box.add_child(_water_lbl)
-	_needs_box.add_child(_exh_lbl)
-	_needs_box.add_child(_temp_lbl)
-
-
-func _make_needs_lbl(text: String) -> Label:
-	var lbl := Label.new()
-	lbl.text = text
-	lbl.add_theme_font_override("font", load(_FONT_MED))
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", Color(0.35, 0.82, 0.35))
-	return lbl
+	# [redesign-v2 Fase 4] Needs UI rimossa interamente.
 
 
 # ── API pubblica ──────────────────────────────────────────────────────────────
@@ -143,44 +113,7 @@ func refresh() -> void:
 		float(GameState.player_stats.get("max_stamina", 1)))
 
 
-func refresh_needs() -> void:
-	_food_lbl.add_theme_color_override( "font_color", _color_food(GameState.food))
-	_water_lbl.add_theme_color_override("font_color", _color_food(GameState.water))
-	_exh_lbl.add_theme_color_override(  "font_color", _color_exh(GameState.exhaustion))
-	var t: float = GameState.temperature
-	_temp_lbl.text = ("%+.0f°" % t) if t != 0.0 else "0°"
-	_temp_lbl.add_theme_color_override("font_color", _color_temp(t))
-
-
 func apply_ui_mode(mode: String) -> void:
 	_hp_bar.apply_ui_mode(mode)
 	_mp_bar.apply_ui_mode(mode)
 	_st_bar.apply_ui_mode(mode)
-
-
-func set_needs_visible(_v: bool) -> void:
-	# [redesign-v2 Fase 1] Sistema needs eliminato — box sempre nascosto
-	# indipendentemente dal setting `hud_show_needs`. Verrà rimosso in Fase 4.
-	_needs_box.visible = false
-
-
-# ── Colori needs ──────────────────────────────────────────────────────────────
-
-func _color_food(val: float) -> Color:
-	if val >= 60.0: return Color(0.35, 0.82, 0.35)
-	if val >= 30.0: return Color(0.90, 0.75, 0.20)
-	return Color(0.90, 0.25, 0.25)
-
-
-func _color_exh(val: float) -> Color:
-	if val < 30.0: return Color(0.35, 0.82, 0.35)
-	if val < 70.0: return Color(0.90, 0.75, 0.20)
-	return Color(0.90, 0.25, 0.25)
-
-
-func _color_temp(val: float) -> Color:
-	if val <= -10.0: return Color(0.40, 0.70, 1.00)
-	if val <=  -2.0: return Color(0.70, 0.85, 1.00)
-	if val <    2.0: return Color(0.82, 0.82, 0.82)
-	if val <=  10.0: return Color(0.90, 0.75, 0.20)
-	return Color(0.90, 0.25, 0.25)

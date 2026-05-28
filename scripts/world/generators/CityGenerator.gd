@@ -33,6 +33,9 @@ static func _from_json(d: Dictionary, floor_idx: int = 0) -> MapData:
 	var corp_raw: Variant = d.get("corporazioni_presenti", [])
 	if corp_raw is Array:
 		data.metadata["corporazioni_presenti"] = (corp_raw as Array).duplicate()
+	var biome_raw: Variant = d.get("biome_tags", [])
+	if biome_raw is Array:
+		data.metadata["biome_tags"] = (biome_raw as Array).duplicate()
 
 	# Resolve floor source — new format has a "floors" array; legacy is flat.
 	var floor_d: Dictionary = d

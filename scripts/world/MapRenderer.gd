@@ -1,8 +1,12 @@
 extends Node2D
 
-const CELL: int = 16
-const FONT_SIZE: int = 13
-const BASELINE_Y: int = 12
+const BASE__cell: int = 16
+const BASE__font_size: int = 13
+const BASE__baseline_y: int = 12
+
+var _cell: int = 16
+var _font_size: int = 13
+var _baseline_y: int = 12
 
 var _font: SystemFont
 
@@ -16,11 +20,25 @@ func _ready() -> void:
 	])
 	_font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	_font.hinting      = TextServer.HINTING_NONE
+	_update_sizes()
 	EventBus.player_moved.connect(_on_redraw_needed)
 	EventBus.map_changed.connect(_on_redraw_needed)
 	EventBus.enemy_died.connect(_on_redraw_needed)
 	EventBus.turn_ended.connect(_on_redraw_needed)
 	EventBus.day_slot_changed.connect(_on_redraw_needed)
+	EventBus.settings_changed.connect(_on_settings_changed)
+
+
+func _update_sizes() -> void:
+	var z: float = SettingsManager.zoom_level
+	_cell       = int(BASE__cell * z)
+	_font_size  = int(BASE__font_size * z)
+	_baseline_y = int(BASE__baseline_y * z)
+
+
+func _on_settings_changed(_ignore: Variant = null) -> void:
+	_update_sizes()
+	queue_redraw()
 
 
 func _on_redraw_needed(_arg: Variant = null) -> void:
@@ -33,7 +51,7 @@ func _draw() -> void:
 		return
 
 	var theme: Dictionary = _get_theme(map.map_type)
-	draw_rect(Rect2(0, 0, map.map_width * CELL, map.map_height * CELL), theme["bg"])
+	draw_rect(Rect2(0, 0, map.map_width * _cell, map.map_height * _cell), theme["bg"])
 
 	# Night overlay mode: village/city with active lights.
 	# Tiles are drawn at full color; a per-tile black gradient overlay is applied on top.
@@ -101,17 +119,17 @@ func _draw() -> void:
 
 			draw_string(
 				_font,
-				Vector2(x * CELL, y * CELL + BASELINE_Y),
+				Vector2(x * _cell, y * _cell + _baseline_y),
 				ch,
 				HORIZONTAL_ALIGNMENT_CENTER,
-				CELL, FONT_SIZE,
+				_cell, _font_size,
 				col
 			)
 
 			if night_overlay_mode:
 				var ov: float = tile_overlay.get(pos, 0.85) as float
 				if ov > 0.0:
-					draw_rect(Rect2(x * CELL, y * CELL, CELL, CELL), Color(0.0, 0.0, 0.0, ov))
+					draw_rect(Rect2(x * _cell, y * _cell, _cell, _cell), Color(0.0, 0.0, 0.0, ov))
 
 	# Corpses
 	_draw_corpses(map, use_fov, tile_overlay if night_overlay_mode else {})
@@ -125,8 +143,8 @@ func _draw() -> void:
 			var lp: Vector2i = ls["pos"] as Vector2i
 			var lc: Color = ls.get("color", Color(1.0, 0.82, 0.20)) as Color
 			draw_string(_font,
-				Vector2(lp.x * CELL, lp.y * CELL + BASELINE_Y),
-				"*", HORIZONTAL_ALIGNMENT_CENTER, CELL, FONT_SIZE, lc)
+				Vector2(lp.x * _cell, lp.y * _cell + _baseline_y),
+				"*", HORIZONTAL_ALIGNMENT_CENTER, _cell, _font_size, lc)
 
 
 # Fills overlay[pos] = min(current, gradient_alpha) for all tiles in radius with LOS from origin.
@@ -163,10 +181,10 @@ func _draw_corpses(map: BaseMap, use_fov: bool, tile_overlay: Dictionary) -> voi
 			col = col.darkened(ov * 0.8)
 		draw_string(
 			_font,
-			Vector2(pos.x * CELL, pos.y * CELL + BASELINE_Y),
+			Vector2(pos.x * _cell, pos.y * _cell + _baseline_y),
 			"_",
 			HORIZONTAL_ALIGNMENT_CENTER,
-			CELL, FONT_SIZE,
+			_cell, _font_size,
 			col
 		)
 

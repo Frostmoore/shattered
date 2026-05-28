@@ -1,6 +1,5 @@
 extends Control
 
-const CELL:           int     = 16
 const TOOLTIP_OFFSET: Vector2 = Vector2(14, 14)
 const BG_COLOR:       Color   = Color(0.05, 0.05, 0.08, 0.92)
 const BORDER_COLOR:   Color   = Color(0.35, 0.35, 0.45, 1.0)
@@ -192,4 +191,4 @@ func _hide() -> void:
 func _mouse_to_grid(screen_pos: Vector2) -> Vector2i:
 	var ct: Transform2D    = get_viewport().get_canvas_transform()
 	var world_pos: Vector2 = ct.affine_inverse() * screen_pos
-	return Vector2i(int(world_pos.x / float(CELL)), int(world_pos.y / float(CELL)))
+	return Vector2i(int(world_pos.x / float(WorldManager.tile_size)), int(world_pos.y / float(WorldManager.tile_size)))

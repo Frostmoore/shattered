@@ -20,8 +20,11 @@ L'ordine rispecchia le dipendenze tecniche. Ogni sistema è implementabile solo 
 - [x] **Needs System** *(plan_needs_system.md — completo FASI 0–5)*
   Fame, sete, exhaustion, temperatura, malattie (32), item consumabili, save point rest, cure automatiche, disease-on-hit da nemici.
 
-- [ ] **Overworld System** *(plan_overworld_system.md)*
-  Biomi, terrain multiplier, WorldActor/WorldSimulator in WorldManager, carovane. Dipende da Time System. Prerequisito per tutto ciò che viene dopo.
+- [~] **Overworld System** *(plan_overworld_system.md — in corso)*
+  Skeleton geografico 1200×1200 km (Italia-shape), 12 ecoregioni, 10 signorie, meteo+stagioni, mount, gabelle, carovane NPC-mediate.
+  - [x] **Fase 0** completata + verificata — Prerequisiti: OverworldConstants, WeatherManager autoload, GameState bitmask FOW, TimeManager stagioni/day phase, NeedsManager ecoregioni, Player movement cost, City Builder biome_tags, DebugScreen tile Overworld. Save/load meteo+stagione persistente.
+  - [ ] **Fase 1** — WorldSkeletonGenerator (penisola, isole, fiumi, ecoregioni, poteri, strade, anchor)
+  - [ ] **Fase 2–10** — vedi piano
 
 - [ ] **Dungeons System** *(plan_dungeons_system.md)*
   Refactor da dungeon singolo (`dungeon_01`) a multi-dungeon con ID univoci. Generazione 2–4 dungeon per mondo, tipi per bioma (cave/ruin/crypt/tower…), piazzamento overworld biome-aware, `dungeon_bosses_defeated` dict. Dipende da Overworld System.
@@ -122,3 +125,4 @@ L'ordine rispecchia le dipendenze tecniche. Ogni sistema è implementabile solo 
 - [ ] Sistemare hud che è na merda così
 - [ ] Creare handcrafted_maps_reference.md
 - [ ] Controllare drop prestazioni minimappa
+- [ ] **Bug LocaleManager.t_or()** — `TranslationServer.translate(key, _locale)` linea 47 passa `_locale` come argomento `context`, generando warning Godot ("Translation class doesn't handle context"). Fix: usare `LocaleManager._locale` come override locale solo se necessario, altrimenti omettere il secondo argomento. Trovato durante debug Fase 0 overworld.

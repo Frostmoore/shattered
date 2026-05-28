@@ -7,7 +7,6 @@ extends Control
 #   Click sinistro → conferma bersaglio (solo su tile valido)
 #   ESC            → annulla
 
-const CELL:        int   = 16
 const COL_VALID:   Color = Color(0.15, 0.90, 0.15, 0.35)   # verde: tile validi
 const COL_HOVER:   Color = Color(0.95, 0.92, 0.10, 0.65)   # giallo: cursore su tile valido
 const COL_INVALID: Color = Color(0.90, 0.20, 0.20, 0.40)   # rosso: cursore su tile non valido
@@ -63,19 +62,19 @@ func _draw() -> void:
 		return
 	var ct: Transform2D = get_viewport().get_canvas_transform()
 	var zoom: float     = ct.get_scale().x
-	var ts: float       = CELL * zoom
+	var ts: float       = WorldManager.tile_size * zoom
 
 	# Tile validi in verde (escluso quello sotto il cursore)
 	for tile: Vector2i in _valid_tiles:
 		if tile == _hover_tile:
 			continue
-		var tl: Vector2 = ct * Vector2(tile.x * CELL, tile.y * CELL)
+		var tl: Vector2 = ct * Vector2(tile.x * WorldManager.tile_size, tile.y * WorldManager.tile_size)
 		draw_rect(Rect2(tl, Vector2(ts, ts)), COL_VALID)
 
 	# Cursore: giallo su tile valido, rosso altrimenti
 	if _hover_tile != Vector2i(-1, -1):
 		var col: Color  = COL_HOVER if _valid_tiles.has(_hover_tile) else COL_INVALID
-		var tl: Vector2 = ct * Vector2(_hover_tile.x * CELL, _hover_tile.y * CELL)
+		var tl: Vector2 = ct * Vector2(_hover_tile.x * WorldManager.tile_size, _hover_tile.y * WorldManager.tile_size)
 		draw_rect(Rect2(tl, Vector2(ts, ts)), col)
 
 
@@ -169,7 +168,7 @@ func _cancel() -> void:
 func _mouse_to_grid(screen_pos: Vector2) -> Vector2i:
 	var ct: Transform2D    = get_viewport().get_canvas_transform()
 	var world_pos: Vector2 = ct.affine_inverse() * screen_pos
-	return Vector2i(int(world_pos.x / float(CELL)), int(world_pos.y / float(CELL)))
+	return Vector2i(int(world_pos.x / float(WorldManager.tile_size)), int(world_pos.y / float(WorldManager.tile_size)))
 
 
 func _nearest_valid(origin: Vector2i) -> Vector2i:

@@ -1032,7 +1032,7 @@ Fasi 1-14 ✅.
 | 2 | WeatherManager → display only | ✅ |
 | 2b | Indicatore HUD weather | ✅ |
 | 3 | Demolizione WorldSkeleton | ✅ |
-| 4 | Cleanup GameState / OverworldConstants / EventBus / Player | ⏳ |
+| 4 | Cleanup GameState / OverworldConstants / EventBus / Player | ✅ |
 | 5 | Faction system archivio | ⏳ |
 | 6 | WorldData autoload + storage 300×300 | ⏳ |
 | 7 | WorldGenerator pipeline completa | ⏳ |

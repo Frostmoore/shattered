@@ -26,8 +26,7 @@ func show_worldinfo() -> bool:
 	return SettingsManager.hud_show_worldinfo
 
 
-func show_needs() -> bool:
-	return SettingsManager.hud_show_needs
+# [redesign-v2 Fase 4] show_needs() rimossa
 
 
 func get_minimap_pos() -> Vector2:
@@ -55,8 +54,7 @@ func toggle_worldinfo() -> void:
 	_toggle("hud_show_worldinfo")
 
 
-func toggle_needs() -> void:
-	_toggle("hud_show_needs")
+# [redesign-v2 Fase 4] toggle_needs() rimossa
 
 
 func save_minimap_pos(pos: Vector2) -> void:

@@ -283,7 +283,7 @@ func _spawn_player() -> void:
 	_player.snap_to_grid()
 	var cam := Camera2D.new()
 	cam.enabled = true
-	cam.zoom = Vector2(SettingsManager.zoom_level, SettingsManager.zoom_level)
+	cam.zoom = Vector2.ONE
 	_player.add_child(cam)
 	EventBus.settings_changed.connect(_on_settings_changed)
 
@@ -293,7 +293,10 @@ func _on_settings_changed() -> void:
 		return
 	var cam: Camera2D = _player.get_node_or_null("Camera2D")
 	if cam != null:
-		cam.zoom = Vector2(SettingsManager.zoom_level, SettingsManager.zoom_level)
+		cam.zoom = Vector2.ONE
+	for child: Node in get_children():
+		if child is Entity:
+			(child as Entity).refresh_visual_size()
 
 
 func _setup_turn_manager() -> void:
@@ -454,8 +457,8 @@ func _get_player_fov_radius() -> int:
 	var tm: Node = get_node_or_null("/root/TimeManager")
 	if tm != null:
 		base = roundi(float(base) * float(tm.call("get_vision_modifier", map_type)))
-	var vis_pen: int = int(GameState.needs_modifiers.get("vision_penalty", 0))
-	return maxi(1, base + vis_pen)
+	# [redesign-v2 Fase 4] needs_modifiers vision_penalty rimosso
+	return maxi(1, base)
 
 
 func _compute_fov(origin: Vector2i, radius: int) -> void:

@@ -12,6 +12,7 @@
 	"tier": 2,
 	"tags": ["melee", "slow"],
 	"biomes": ["cave", "dungeon", "swamp"],
+	"overworld_ecoregions": ["wetlands"],
 
 	"hp_base": 9,
 	"atk_base": 2,

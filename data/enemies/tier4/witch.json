@@ -12,6 +12,7 @@
 	"tier": 4,
 	"tags": ["magic"],
 	"biomes": ["dungeon", "swamp", "ruins"],
+	"overworld_ecoregions": ["wetlands", "dense_forest"],
 
 	"hp_base": 16,
 	"atk_base": 8,

@@ -32,7 +32,7 @@ func _ready() -> void:
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
 	EventBus.equipment_changed.connect(_refresh_stats)
 	EventBus.player_stats_changed.connect(_refresh_stats)
-	EventBus.player_took_needs_damage.connect(_on_needs_damage)
+	# [redesign-v2 Fase 4] EventBus.player_took_needs_damage rimosso — niente decay
 	_refresh_stats()
 
 
@@ -239,9 +239,7 @@ func _use_save_point() -> void:
 			GameState.player_stats["mp"]      = int(GameState.player_stats["max_mp"])
 			GameState.player_stats["stamina"] = int(GameState.player_stats["max_stamina"])
 			EventBus.player_stats_changed.emit()
-			var nm: Node = get_node_or_null("/root/NeedsManager")
-			if nm:
-				nm.call("rest", "save_point")
+			# [redesign-v2 Fase 4] NeedsManager.rest() rimosso
 			FactionEconomy.on_rest()
 			SaveManager.save_game(),
 		func() -> void:
@@ -252,19 +250,12 @@ func _use_save_point() -> void:
 
 
 func _action_done(override_cost: int = -1) -> void:
+	# [redesign-v2 Fase 4] Rimossi needs_modifiers.action_cost_mult e fatica da combattimento
 	var map: BaseMap = WorldManager.get_current_map()
 	if map != null:
 		var cost: int = override_cost if override_cost >= 0 \
 			else TimeManager.get_action_cost(map.map_type, _last_action)
-		var cost_mult: float = 1.0 + float(GameState.needs_modifiers.get("action_cost_mult", 0.0))
-		if cost_mult != 1.0:
-			cost = maxi(1, roundi(float(cost) * cost_mult))
 		TimeManager.advance(cost)
-	# Fatica da combattimento: ogni attacco aggiunge 0.1 exhaustion
-	if _last_action == Action.ATTACK:
-		var nm: Node = get_node_or_null("/root/NeedsManager")
-		if nm:
-			nm.call("consume", {"exhaustion": 0.1})
 	EventBus.turn_ended.emit(self)
 	TurnManager.on_player_action_done()
 
@@ -323,28 +314,10 @@ func _on_corpse_loot_closed(remaining: Array) -> void:
 
 
 func _get_move_cost_overworld() -> int:
-	var eco: String = GameState.current_ecoregion
-	if eco == "":
-		# Fallback durante migrazione (overworld vecchio formato): 4h base
-		return 240
-	# Tempo base per ecoregione (in minuti). Impassabili escluse dal dict.
-	var base: int = int(_OvConsts.OVERWORLD_TILE_COST.get(eco, 5))
-	# Mod strada: 0.8 se il tile corrente ha road=true (placeholder fino a Fase 3 chunk)
-	var road_mult: float = 0.8 if _is_on_road() else 1.0
-	# [redesign-v2 Fase 2] WEATHER_MOVE_MULT rimosso — meteo è display only.
-	# [redesign-v2 Fase 2] mount_mult mantenuto fino a Fase 4 (mount cleanup).
-	var mount_mult: float = _OvConsts.effective_mount_mult(GameState.current_mount, eco)
-	return maxi(1, ceili(float(base) * road_mult * mount_mult))
-
-
-func _is_on_road() -> bool:
-	# Placeholder fino a Fase 3 (chunk system). In Fase 0 il flag road non esiste ancora.
-	# Quando ChunkStreamingSystem sarà attivo, leggerà: ChunkStreamingSystem.get_tile(x, y)["road"]
-	return false
-
-
-func _on_needs_damage(_source: String, amount: int) -> void:
-	take_damage(amount)
+	# [redesign-v2 Fase 4] Tutti i tile costano uniforme (5 min). Niente più mod
+	# ecoregione/weather/mount/road. Eventuale road mod tornerà in Fase 8 con
+	# OverworldMap v2 (sconto su tile road, semplice).
+	return 5
 
 
 func _on_dialogue_started(_id: String) -> void:

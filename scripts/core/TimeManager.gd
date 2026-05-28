@@ -132,8 +132,7 @@ func get_season_name() -> String:
 	return LocaleManager.t(_OvConsts.SEASON_KEYS[get_current_season()])
 
 
-func get_season_temperature_offset() -> int:
-	return _OvConsts.SEASON_TEMP_OFFSETS[get_current_season()]
+# [redesign-v2 Fase 4] get_season_temperature_offset rimossa (temperature system eliminato)
 
 
 # ── Day phase per palette overworld (distinto da slot) ───────────────────────
@@ -148,14 +147,7 @@ func get_day_phase() -> int:
 	return _OvConsts.DayPhase.NIGHT
 
 
-func get_encounter_modifier(ecoregion: String) -> float:
-	# Modificatore encounter per fase giorno (movimento manuale overworld)
-	var phase: int = get_day_phase()
-	if phase == _OvConsts.DayPhase.NIGHT and _OvConsts.is_dangerous_night_eco(ecoregion):
-		return _OvConsts.NIGHT_ENCOUNTER_MULT
-	if phase == _OvConsts.DayPhase.SUNSET:
-		return _OvConsts.SUNSET_ENCOUNTER_MULT
-	return 1.0
+# [redesign-v2 Fase 4] get_encounter_modifier rimossa (encounter random eliminati)
 
 
 func _display_phase() -> String:

@@ -62,15 +62,10 @@ func _set_weather(new_weather: int) -> void:
 
 func _roll_weather(season: int) -> int:
 	# Pesi per stagione: [Sereno, Pioggia, Tempesta, Neve]
+	# [redesign-v2 Fase 4] Rimosso check snow_allowed_in (eliminato in OverworldConstants).
+	# Il meteo è display-only: la neve può apparire ovunque, è solo flavor.
 	var weights: Array = _OvConsts.WEATHER_WEIGHTS_BY_SEASON[season]
-	# Neve va scalata a Pioggia se l'ecoregione corrente non la permette
-	var eco: String = GameState.current_ecoregion
-	var snow_w: int = int(weights[3])
-	var rain_w: int = int(weights[1])
-	if snow_w > 0 and eco != "" and not _OvConsts.snow_allowed_in(eco):
-		rain_w += snow_w
-		snow_w = 0
-	var total: int = int(weights[0]) + rain_w + int(weights[2]) + snow_w
+	var total: int = int(weights[0]) + int(weights[1]) + int(weights[2]) + int(weights[3])
 	if total <= 0:
 		return _OvConsts.Weather.SERENO
 
@@ -78,7 +73,7 @@ func _roll_weather(season: int) -> int:
 	var cum: int = int(weights[0])
 	if roll < cum:
 		return _OvConsts.Weather.SERENO
-	cum += rain_w
+	cum += int(weights[1])
 	if roll < cum:
 		return _OvConsts.Weather.PIOGGIA
 	cum += int(weights[2])

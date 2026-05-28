@@ -21,7 +21,7 @@ var hud_show_status:    bool   = true
 var hud_show_quest:     bool   = true
 var hud_show_minimap:   bool   = true
 var hud_show_worldinfo: bool   = true
-var hud_show_needs:     bool   = true
+# [redesign-v2 Fase 4] hud_show_needs rimosso
 var hud_minimap_pos_x:  float  = -4.0   # posizione assoluta MinimapPanel; -4 = default bottom-right
 var hud_minimap_pos_y:  float  = -4.0
 
@@ -67,7 +67,6 @@ func save_settings() -> void:
 		"hud_show_quest":     hud_show_quest,
 		"hud_show_minimap":   hud_show_minimap,
 		"hud_show_worldinfo": hud_show_worldinfo,
-		"hud_show_needs":     hud_show_needs,
 		"hud_minimap_pos_x":  hud_minimap_pos_x,
 		"hud_minimap_pos_y":  hud_minimap_pos_y,
 	}
@@ -98,6 +97,5 @@ func load_settings() -> void:
 	hud_show_quest     = bool(d.get("hud_show_quest",     true))
 	hud_show_minimap   = bool(d.get("hud_show_minimap",   true))
 	hud_show_worldinfo = bool(d.get("hud_show_worldinfo", true))
-	hud_show_needs     = bool(d.get("hud_show_needs",     true))
 	hud_minimap_pos_x  = float(d.get("hud_minimap_pos_x", -4.0))
 	hud_minimap_pos_y  = float(d.get("hud_minimap_pos_y", -4.0))

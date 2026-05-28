@@ -54,20 +54,23 @@ var equipped: Dictionary = {
 
 var quick_slots: Array = ["", "", "", "", ""]
 
-var explored_tiles: Dictionary = {}   # "x,y" → true; usato da MinimapPanel
+# Overworld FOW: bitmask (1 bit/tile) — 12000×12000 / 8 = 18 MB pre-allocato
+# Migrato da Dictionary "x,y"→true a PackedByteArray per scalare a 12k×12k
+var explored_tiles: PackedByteArray = PackedByteArray()
+
+# ── Overworld state (Sistema Overworld) ───────────────────────────────────────
+var current_weather:     int    = 0    # 0=Sereno, 1=Pioggia, 2=Tempesta, 3=Neve (display)
+var weather_day:         int    = -1   # giorno (total_minutes / 1440) dell'ultimo update
+var current_ecoregion:   String = ""   # ecoregione corrente — "" fuori da overworld
+var current_signoria_id: String = ""   # signoria del tile overworld (per crime)
+
+# [redesign-v2 Fase 4] Rimossi: current_mount, parked_mounts, food, water, exhaustion,
+#   temperature, active_diseases, needs_modifiers (sistema bisogni/mount eliminato).
 
 var level: int = 1
 var xp:    int = 0
 
 var total_minutes: int = 480   # contatore assoluto, mai resettato
-
-# ── Bisogni (Needs System) ────────────────────────────────────────────────────
-var food:            float = 100.0   # 100 = sazio,    0 = affamato
-var water:           float = 100.0   # 100 = idratato, 0 = assetato
-var exhaustion:      float = 0.0     # 0 = riposato,   100 = collasso
-var temperature:     float = 0.0     # 0 = comodo, <0 = freddo, >0 = caldo
-var active_diseases: Array = []      # [{id, stage_index, elapsed_minutes}]
-var needs_modifiers: Dictionary = {} # derivato da NeedsManager._update_modifiers()
 
 var world_time: int:
 	get: return total_minutes % 1440
@@ -95,10 +98,9 @@ func recalculate_derived_stats() -> void:
 	var int_a: int = int(effective_attributes["int"])
 	var wil:   int = int(effective_attributes["wil"])
 
-	var int_m: float = 1.0 + float(needs_modifiers.get("int_mult", 0.0))
-	var wil_m: float = 1.0 + float(needs_modifiers.get("wil_mult", 0.0))
+	# [redesign-v2 Fase 4] needs_modifiers int_mult/wil_mult rimossi
 	player_stats["max_hp"]      = vit * 5
-	player_stats["max_mp"]      = roundi((float(int_a) * int_m + float(wil) * wil_m) * 2.0)
+	player_stats["max_mp"]      = (int_a + wil) * 2
 	player_stats["max_stamina"] = (str_a + dex) * 2
 	player_stats["attack"]      = 2 + int(str_a * 0.5)
 	player_stats["defense"]     = int(vit * 0.25)
@@ -106,6 +108,43 @@ func recalculate_derived_stats() -> void:
 	player_stats["hp"]      = mini(int(player_stats["hp"]),      int(player_stats["max_hp"]))
 	player_stats["mp"]      = mini(int(player_stats["mp"]),      int(player_stats["max_mp"]))
 	player_stats["stamina"] = mini(int(player_stats["stamina"]), int(player_stats["max_stamina"]))
+
+
+# ── FOW bitmask helpers (overworld) ──────────────────────────────────────────
+# Lazy allocation: la bitmask è 18 MB se piena, quindi la alloca al primo accesso scrittura
+const _OvConsts = preload("res://scripts/world/OverworldConstants.gd")
+const _FOW_BYTES: int = 18_000_000  # = 12000 * 12000 / 8
+
+
+func _ensure_fow_allocated() -> void:
+	if explored_tiles.size() != _FOW_BYTES:
+		explored_tiles.resize(_FOW_BYTES)
+		explored_tiles.fill(0)
+
+
+func is_tile_explored(x: int, y: int) -> bool:
+	if explored_tiles.size() != _FOW_BYTES:
+		return false
+	if x < 0 or y < 0 or x >= _OvConsts.WORLD_WIDTH_TILES or y >= _OvConsts.WORLD_HEIGHT_TILES:
+		return false
+	var bit_idx: int = y * _OvConsts.WORLD_WIDTH_TILES + x
+	var byte_idx: int = bit_idx >> 3
+	var mask: int = 1 << (bit_idx & 7)
+	return (explored_tiles[byte_idx] & mask) != 0
+
+
+func set_tile_explored(x: int, y: int) -> void:
+	if x < 0 or y < 0 or x >= _OvConsts.WORLD_WIDTH_TILES or y >= _OvConsts.WORLD_HEIGHT_TILES:
+		return
+	_ensure_fow_allocated()
+	var bit_idx: int = y * _OvConsts.WORLD_WIDTH_TILES + x
+	var byte_idx: int = bit_idx >> 3
+	var mask: int = 1 << (bit_idx & 7)
+	explored_tiles[byte_idx] = explored_tiles[byte_idx] | mask
+
+
+func clear_fow() -> void:
+	explored_tiles = PackedByteArray()
 
 
 func apply_level_up_growth() -> Dictionary:

@@ -9,7 +9,7 @@ var _cb_status:    CheckBox     = null
 var _cb_quest:     CheckBox     = null
 var _cb_minimap:   CheckBox     = null
 var _cb_worldinfo: CheckBox     = null
-var _cb_needs:     CheckBox     = null
+# [redesign-v2 Fase 4] _cb_needs rimosso (needs system eliminato)
 
 var _block_signals: bool = false
 
@@ -69,13 +69,12 @@ func _build_ui() -> void:
 	_cb_quest     = _make_checkbox("Quest tracker",     vbox, font_reg)
 	_cb_minimap   = _make_checkbox("Minimappa",         vbox, font_reg)
 	_cb_worldinfo = _make_checkbox("Info mondo",        vbox, font_reg)
-	_cb_needs     = _make_checkbox("Bisogni (F/A/E/T)", vbox, font_reg)
+	# [redesign-v2 Fase 4] checkbox "Bisogni" rimossa
 
 	_cb_status.toggled.connect(   func(v: bool): _on_bool_toggled("hud_show_status",    v))
 	_cb_quest.toggled.connect(    func(v: bool): _on_bool_toggled("hud_show_quest",     v))
 	_cb_minimap.toggled.connect(  func(v: bool): _on_bool_toggled("hud_show_minimap",   v))
 	_cb_worldinfo.toggled.connect(func(v: bool): _on_bool_toggled("hud_show_worldinfo", v))
-	_cb_needs.toggled.connect(    func(v: bool): _on_bool_toggled("hud_show_needs",     v))
 
 	vbox.add_child(HSeparator.new())
 
@@ -105,7 +104,7 @@ func refresh() -> void:
 	_cb_quest.button_pressed     = SettingsManager.hud_show_quest
 	_cb_minimap.button_pressed   = SettingsManager.hud_show_minimap
 	_cb_worldinfo.button_pressed = SettingsManager.hud_show_worldinfo
-	_cb_needs.button_pressed     = SettingsManager.hud_show_needs
+	# [redesign-v2 Fase 4] _cb_needs.button_pressed rimosso
 	_block_signals = false
 
 

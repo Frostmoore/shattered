@@ -105,26 +105,13 @@ func use_item(item_id: String) -> void:
 		return
 	var consumed: bool = false
 
-	# Type-based dispatch
+	# [redesign-v2 Fase 4] Dispatch type "needs"/"disease_cure"/"disease_cure_by_item"
+	# rimossi (NeedsManager + DiseaseRegistry eliminati). Item con quei tipi vengono
+	# consumati senza effetto: l'effetto in JSON è ignorato. Da migrare a item lore/
+	# crafting material in fasi successive.
 	var effect_type: String = str(effect.get("type", ""))
-	match effect_type:
-		"needs":
-			var nm: Node = get_node_or_null("/root/NeedsManager")
-			var changes: Dictionary = effect.get("changes", {}) as Dictionary
-			if nm and not changes.is_empty():
-				nm.call("consume", changes)
-				consumed = true
-		"disease_cure":
-			var nm: Node = get_node_or_null("/root/NeedsManager")
-			var disease_id: String = str(effect.get("disease_id", ""))
-			if nm and disease_id != "":
-				nm.call("cure_disease", disease_id)
-				consumed = true
-		"disease_cure_by_item":
-			var nm: Node = get_node_or_null("/root/NeedsManager")
-			if nm:
-				nm.call("cure_diseases_matching_item", item_id)
-				consumed = true
+	if effect_type in ["needs", "disease_cure", "disease_cure_by_item"]:
+		consumed = true   # item consumato, nessun effetto
 
 	# Legacy effects (also processed for hybrid items like ambrosia)
 	var hp_val: int = int(effect.get("restore_hp", effect.get("heal", 0)))
