@@ -59,6 +59,27 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 7 ✅ — WorldGenerator pipeline completa**:
+- `scripts/world/generators/WorldGenerator.gd` — `class_name WorldGenerator extends RefCounted`. Entry point statico `generate(seed)`. Pipeline 8-step deterministica:
+  1. **Shape mask** — noise + bias direzionale (terra a nord, mare a sud) + smoothing 3×3 majority × 2 pass. Mark coast cells (FLAG_COAST).
+  2. **Elevation** — gradient nord + noise lo/hi + ridge bonus al 20% dall'alto. Sea = 0.0, coast forzata a ≤0.12.
+  3. **Rivers** — 3-5 source ad alta quota nella fascia ridge, trace steepest descent 8-conn fino a sea (max 600 step). Mark FLAG_RIVER.
+  4. **Ecoregions** — BFS dist_sea + BFS dist_river → moisture 0..1 → lookup elev×moisture×flags. Pass densefoest: forest cells con ≥6 vicini forest → DENSE_FOREST.
+  5. **Power centers** — 4 entry (cattedra_canone + signoria_almerici/valtieri/malcorvi). Score per ecoregione + river bonus + interno bonus + edge penalty. Greedy best-first + Poisson disk 35 tile, fallback 70%. Cattedra = quella più vicina al centroide della mainland.
+  6. **Voronoi** — Dijkstra cost-weighted multi-source 4-conn. Costo per ecoregione (plains=1.0, riverland=1.0, hills=2.0, forest=2.5, highlands=4.0, mountain=8.0, dense_forest=4.0, wetlands=5.0, sea/peak=impassable). Scrive `power_id`.
+  7. **Sites** — cities sui power centers (1 per signoria + cattedra) → ~20 settlement (Poisson 12 tile, skip mountain/wetlands) → ~10 dungeon_entrance (in forest/mountain/highlands/dry_hills) → ~25 wild_site (sparsi, distanza minima 8). Faction derivata da `power_id`.
+  8. **Roads** — MST Kruskal tra cities (Euclidean weights) + A* cost-weighted 4-conn per ogni edge. Convergence bonus ×0.3 sulle cells già road. Mark FLAG_ROAD.
+- Costanti pubbliche: `SEED_*` (XOR seed per fase), `N_POWER_CENTERS=4`, `N_SETTLEMENTS=20`, `N_DUNGEON_ENTRANCES=10`, `N_WILD_SITES=25`, `MIN_SITE_DIST=12`, `MIN_CITY_DIST=35`, `RIDGE_NORTH_Y_FRAC=0.20`.
+- Performance target: <2s su 90k cells. Heap A*/Dijkstra è Array di Dictionary con linear-scan pop (sufficiente alla scala 300×300).
+- `WorldSaveManager.generate_new_world` → `WorldGenerator.generate(seed)`. Stesso seed = stesso mondo (test 3 seed diversi).
+
+**Debug viewer** — `scripts/debug/WorldViewer.gd`:
+- CanvasLayer overlay. 4 modalità ciclate dal bottone "Mode": **Topo** (elevation gradient con palette deep-sea→snow-peak) / **Eco** (colori `ECOREGION_COLORS`) / **Politics** (color per `power_id`, cattedra in bianco-oro) / **Sites** (base topo desaturata + dot per ogni sito).
+- Site overlay: city giallo oro 3×3+bordo nero, settlement bianco 3×3, dungeon rosso 3×3, wild viola 3×3.
+- River overlay sempre attivo. Road overlay ocra in tutti i modi tranne sites.
+- Input: seed editabile, bottone Generate, ESC chiude.
+- DebugScreen: bottone "Show World" nella riga overworld → apre WorldViewer.
+
 **Fase 6 ✅ — WorldData autoload (300×300)**:
 - `scripts/world/WorldData.gd` — autoload registrato in `project.godot` dopo `WorldState`. Storage piatto: `ecoregion: PackedByteArray`, `elevation: PackedFloat32Array`, `flags: PackedByteArray`, `power_id: PackedByteArray` (tutti 90.000 entries), `sites: Array[Site]`, `world_revealed_tiles: PackedByteArray` (FOW bitmask 11.250 byte).
 - API: `initialize(seed)`, `reset()`, `get_tile(x, y) -> Dictionary`, `is_walkable(x, y)`, `add_site/get_site_by_id/get_site_at`, `is_tile_revealed/set_tile_revealed/reveal_around(cx, cy, r)`, `save_to_file/load_from_file`.

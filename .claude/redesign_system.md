@@ -1035,7 +1035,7 @@ Fasi 1-14 ✅.
 | 4 | Cleanup GameState / OverworldConstants / EventBus / Player | ✅ |
 | 5 | Faction system archivio | ✅ |
 | 6 | WorldData autoload + storage 300×300 | ✅ |
-| 7 | WorldGenerator pipeline completa | ⏳ |
+| 7 | WorldGenerator pipeline completa | ✅ |
 | 8 | OverworldMap v2 + rendering + FOW + FOV + fast-travel | ⏳ |
 | 8b | Viewport weather effects (rain/snow/lightning) | ⏳ |
 | 9 | Site → local map transition | ⏳ |

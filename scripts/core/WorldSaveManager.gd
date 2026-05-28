@@ -18,9 +18,9 @@ func generate_new_world(world_name: String, world_seed: int = -1) -> void:
 	var seed: int = world_seed if world_seed >= 0 else randi()
 	GameState.world_seed = seed
 
-	# [redesign-v2 Fase 6] Inizializza WorldData (storage piatto 300×300).
-	# La generation procedurale verrà chiamata in Fase 7 (WorldGenerator).
-	WorldData.initialize(seed)
+	# [redesign-v2 Fase 7] Genera overworld v2 (300×300) via pipeline 8-step.
+	# `generate()` chiama internamente `WorldData.initialize(seed)`.
+	WorldGenerator.generate(seed)
 
 	# ── Generate procedural dungeon (all floors) before registering overworld,
 	#    so we know where floor 1's entrance is (needed for overworld transition target).

@@ -179,10 +179,10 @@ class_name Site extends Resource
 - [ ] Pulire `Player.gd` da `_get_move_cost_overworld` complesso (resta una semplice "1 mossa per tile")
 
 ### Fase 2 — Generator nuovo
-- [ ] `scripts/world/WorldGenerator.gd` (statico, ~300 righe target)
-- [ ] Pipeline 7-step: shape, elevation, rivers, ecoregions, power centers, sites, roads
-- [ ] `WorldData` autoload con storage piatto
-- [ ] Test viewer (semplice debug viewer 300×300 → png)
+- [x] `scripts/world/WorldGenerator.gd` (statico, ~550 righe)
+- [x] Pipeline **8-step**: shape, elevation, rivers, ecoregions, power centers, voronoi, sites, roads
+- [x] `WorldData` autoload con storage piatto (Fase 6 redesign)
+- [x] Test viewer `scripts/debug/WorldViewer.gd` (300×300 → ImageTexture, 4 modi)
 
 ### Fase 3 — Rendering overworld
 - [ ] `OverworldMap.gd` legge da `WorldData` (no più ChunkStreaming)
