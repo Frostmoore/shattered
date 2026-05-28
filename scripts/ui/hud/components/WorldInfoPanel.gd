@@ -3,8 +3,18 @@ extends PanelContainer
 
 const _FONT_REG: String = "res://assets/fonts/Roboto-Regular.ttf"
 
-var _zone_lbl: Label = null
-var _time_lbl: Label = null
+# [redesign-v2 Fase 2b] Glyph + colore per condizione meteo
+const _WEATHER_GLYPHS: Array[String] = ["☀", "☂", "⚡", "❄"]
+const _WEATHER_COLORS: Array[Color] = [
+	Color(0.95, 0.85, 0.35),   # Sereno — giallo caldo
+	Color(0.55, 0.75, 0.95),   # Pioggia — blu chiaro
+	Color(0.75, 0.55, 0.95),   # Tempesta — viola
+	Color(0.92, 0.95, 1.00),   # Neve — bianco freddo
+]
+
+var _zone_lbl:    Label = null
+var _weather_lbl: Label = null
+var _time_lbl:    Label = null
 
 
 func _ready() -> void:
@@ -27,6 +37,7 @@ func _build_ui() -> void:
 	add_child(margin)
 
 	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 12)
 	margin.add_child(hbox)
 
 	_zone_lbl = Label.new()
@@ -37,6 +48,14 @@ func _build_ui() -> void:
 	_zone_lbl.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
 	_zone_lbl.text = "—"
 	hbox.add_child(_zone_lbl)
+
+	# [redesign-v2 Fase 2b] Meteo: glyph + nome localizzato
+	_weather_lbl = Label.new()
+	_weather_lbl.name = "WeatherLabel"
+	_weather_lbl.add_theme_font_override("font", load(_FONT_REG))
+	_weather_lbl.add_theme_font_size_override("font_size", 11)
+	_weather_lbl.text = ""
+	hbox.add_child(_weather_lbl)
 
 	_time_lbl = Label.new()
 	_time_lbl.name = "TimeLabel"
@@ -63,3 +82,22 @@ func refresh_zone(map_id: String) -> void:
 
 func refresh_time() -> void:
 	_time_lbl.text = TimeManager.format_time()
+
+
+# [redesign-v2 Fase 2b] Refresh display meteo da GameState.current_weather
+func refresh_weather() -> void:
+	var w: int = clampi(GameState.current_weather, 0, 3)
+	var glyph: String = _WEATHER_GLYPHS[w]
+	var weather_name: String = LocaleManager.t_or(_OvConsts_get_weather_key(w), "")
+	_weather_lbl.text = "%s %s" % [glyph, weather_name]
+	_weather_lbl.add_theme_color_override("font_color", _WEATHER_COLORS[w])
+
+
+func _OvConsts_get_weather_key(idx: int) -> String:
+	# Inline mini-lookup per evitare preload di OverworldConstants in questo file
+	match idx:
+		0: return "WEATHER_SERENO"
+		1: return "WEATHER_PIOGGIA"
+		2: return "WEATHER_TEMPESTA"
+		3: return "WEATHER_NEVE"
+	return "WEATHER_SERENO"

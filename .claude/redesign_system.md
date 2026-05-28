@@ -358,6 +358,45 @@ Fase 1 ✅.
 
 ---
 
+## Fase 2b — Indicatore HUD weather
+
+### Obiettivo
+Mostrare il meteo corrente nel HUD (header) — il rolling giornaliero esiste già (Fase 2) ma nessuna parte visibile del gioco lo riporta. Solo HUD indicator, niente overlay viewport (quello è Fase 11b dopo OverworldMap v2).
+
+### Pre-requisiti
+Fase 2 ✅.
+
+### File da modificare
+- `scripts/ui/hud/HUDV2.gd` o sotto-component (probabilmente `WorldInfoPanel.gd` se esiste, altrimenti `PlayerStatusPanel` o un nuovo `WeatherIndicator.gd`)
+- `locales/strings_ui.csv` (icone/abbreviazioni se servono)
+
+### Passi
+1. Identificare quale componente HUD ospita le info ambientali (giorno/notte, stagione, ecoregione)
+2. Aggiungere una Label `_weather_lbl` accanto: mostra nome meteo localizzato + glyph
+3. Glyph proposti (1 char ASCII):
+   - Sereno → `☼` (o `*` se font non supporta)
+   - Pioggia → `'`
+   - Tempesta → `※`
+   - Neve → `❄` (o `*`)
+4. Color tint per condizione:
+   - Sereno: giallo caldo
+   - Pioggia: blu chiaro
+   - Tempesta: viola scuro
+   - Neve: bianco
+5. Subscribe `EventBus.weather_changed` → refresh
+6. Init: leggere `WeatherManager.get_weather_name()` al ready
+
+### Verifica
+- [ ] Avvio gioco → HUD mostra il meteo corrente
+- [ ] DebugScreen → Force Weather su ognuno dei 4 → HUD aggiornato istantaneamente
+- [ ] Cambio giorno (via debug time skip) con persistenza 70%: variazioni occasionali visibili
+
+### Done when
+- [ ] Verifica ✓ + commit `redesign-2b: HUD weather indicator`
+- [ ] Tracking + update plan + update codebase_reference
+
+---
+
 ## Fase 3 — Demolizione WorldSkeleton
 
 ### Obiettivo
@@ -667,6 +706,43 @@ Fase 7 ✅.
 
 ---
 
+## Fase 8b — Viewport weather effects (overworld + local map)
+
+### Obiettivo
+Effetti visivi atmosferici on-screen quando il meteo non è Sereno: pioggia animata, fiocchi di neve, lampi di tempesta. Solo cosmetico — niente effetti meccanici.
+
+### Pre-requisiti
+Fase 8 ✅ (OverworldMap v2 rendering esiste). Fase 2b ✅ (HUD indicator c'è).
+
+### File da creare
+- `scripts/ui/weather/WeatherOverlay.gd` (CanvasLayer o Control sopra il viewport)
+- Eventuali `scripts/ui/weather/RainParticles.gd`, `SnowParticles.gd`, `LightningFlash.gd`
+
+### Passi
+1. `WeatherOverlay` come CanvasLayer alto (sopra MapRenderer ma sotto HUD)
+2. Effetti per condizione:
+   - **Pioggia**: random `'` cyan-blu che scendono verticalmente; densità media; 60-100 particelle simultanee
+   - **Tempesta**: pioggia densa (150-200 particelle) + flash bianco/giallo occasionale (1 ogni 3-10 secondi)
+   - **Neve**: `*` o `•` bianchi che scendono lentamente con leggera oscillazione orizzontale; densità bassa (40-60 particelle)
+   - **Sereno**: nessun overlay (default)
+3. Subscribe `EventBus.weather_changed` → switch effect attivo
+4. Disabilitare overlay quando si entra in `building`/`dungeon` (siamo al chiuso)
+5. Riattivare quando si torna in `overworld`/`village`/`city` outdoor
+6. Performance: limitare a 200 particelle massime, reuse pool, no allocazione per frame
+
+### Verifica
+- [ ] Tempesta visibile sull'overworld
+- [ ] Pioggia visibile nei villaggi outdoor
+- [ ] Niente effetti in dungeon
+- [ ] FPS stabile (60+ con effetti attivi)
+- [ ] Cambio meteo via debug → transizione visiva immediata
+
+### Done when
+- [ ] Verifica ✓ + commit `redesign-8b: viewport weather effects`
+- [ ] Tracking + update
+
+---
+
 ## Fase 9 — Site → local map transition system
 
 ### Obiettivo
@@ -954,12 +1030,14 @@ Fasi 1-14 ✅.
 | 0 | Allineamento documentazione | ✅ |
 | 1 | Soft-disable NeedsManager + DiseaseRegistry | ✅ |
 | 2 | WeatherManager → display only | ✅ |
+| 2b | Indicatore HUD weather | ✅ |
 | 3 | Demolizione WorldSkeleton | ⏳ |
 | 4 | Cleanup GameState / OverworldConstants / EventBus / Player | ⏳ |
 | 5 | Faction system archivio | ⏳ |
 | 6 | WorldData autoload + storage 300×300 | ⏳ |
 | 7 | WorldGenerator pipeline completa | ⏳ |
 | 8 | OverworldMap v2 + rendering + FOW + FOV + fast-travel | ⏳ |
+| 8b | Viewport weather effects (rain/snow/lightning) | ⏳ |
 | 9 | Site → local map transition | ⏳ |
 | 10 | Local map templates handcrafted (settlement + city) | ⏳ |
 | 11 | Dungeon entrance + bridge | ⏳ |
