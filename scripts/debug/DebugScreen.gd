@@ -2239,15 +2239,8 @@ func _build_needs_tools(parent: VBoxContainer) -> void:
 
 const _OvConstsDbg = preload("res://scripts/world/OverworldConstants.gd")
 
-var _world_skeleton_viewer: CanvasLayer = null
-
-
-func _on_show_world_skeleton() -> void:
-	if _world_skeleton_viewer == null or not is_instance_valid(_world_skeleton_viewer):
-		var ViewerScript = load("res://scripts/debug/WorldSkeletonViewer.gd")
-		_world_skeleton_viewer = ViewerScript.new()
-		get_tree().root.add_child(_world_skeleton_viewer)
-	_world_skeleton_viewer.call("open")
+# [redesign-v2 Fase 3] WorldSkeleton + WorldSkeletonViewer rimossi.
+# Verrà sostituito in Fase 7 da WorldGenerator v2 (overworld 300×300).
 
 func _update_overworld_status() -> void:
 	var sec = _sections.get("overworld_status", null) as DebugSection
@@ -2425,12 +2418,7 @@ func _build_overworld_tools(parent: VBoxContainer) -> void:
 	)
 	tp_row.add_child(tp_btn)
 
-	# WorldSkeleton viewer
-	var skel_btn := Button.new()
-	skel_btn.text = "Show WorldSkeleton"
-	skel_btn.add_theme_font_size_override("font_size", 10)
-	skel_btn.pressed.connect(_on_show_world_skeleton)
-	tp_row.add_child(skel_btn)
+	# [redesign-v2 Fase 3] Bottone "Show WorldSkeleton" rimosso (viewer eliminato).
 
 	# Set ecoregion (debug — utile finché chunk system non c'è)
 	var eco_row := HBoxContainer.new()
