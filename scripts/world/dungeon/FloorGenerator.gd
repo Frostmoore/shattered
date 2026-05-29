@@ -62,6 +62,10 @@ static func generate(rng: RandomNumberGenerator, floor_num: int, total_floors: i
 
 	var entrance_pos: Vector2i = (data.transitions[0]["position"] as Vector2i)
 	var exit_pos: Vector2i     = (data.transitions[1]["position"] as Vector2i)
+	# [redesign-v2 Fase 10 hotfix2] Setta player_start = entrance_pos (stair UP)
+	# così WorldManager.change_map con sentinel Vector2i(-1, -1) spawna sulla
+	# scala invece che sul default (1, 1) che e' un muro.
+	data.player_start = entrance_pos
 
 	return {
 		"data":         data,

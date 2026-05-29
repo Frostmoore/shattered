@@ -69,6 +69,9 @@ func serialize() -> Dictionary:
 		"transitions": trans_arr,
 		"entity_defs": entity_defs.duplicate(true),
 		"metadata":    metadata.duplicate(true),
+		# [redesign-v2 Fase 10 hotfix2] player_start serializzato per preservare lo
+		# spawn point dopo save/load (importante per dungeon prebuilt).
+		"player_start": {"x": player_start.x, "y": player_start.y},
 	}
 
 
@@ -105,5 +108,12 @@ static func from_dict(d: Dictionary) -> MapData:
 		for e: Variant in (raw_ent as Array):
 			if e is Dictionary:
 				data.entity_defs.append((e as Dictionary).duplicate(true))
+
+	# [redesign-v2 Fase 10 hotfix2] player_start
+	var raw_ps: Variant = d.get("player_start", null)
+	if raw_ps is Dictionary:
+		data.player_start = Vector2i(
+				int((raw_ps as Dictionary).get("x", 1)),
+				int((raw_ps as Dictionary).get("y", 1)))
 
 	return data

@@ -246,7 +246,10 @@ func _gen_dungeon_entrance_template(map_id: String, site_id: String, site: Site)
 
 	# Stair down centrale → dungeon procedurale floor 1.
 	# Riusiamo il dungeon "dungeon_01" generato in WorldSaveManager.generate_new_world.
-	data.add_transition(Vector2i(10, 10), "dungeon_01_floor_1", "dungeon", Vector2i(2, 2))
+	# Sentinel target (-1, -1) → WorldManager userà MapData.player_start del floor 1
+	# (settato a entrance_pos da FloorGenerator) invece di hardcoded (2, 2) che
+	# spesso cade su un muro.
+	data.add_transition(Vector2i(10, 10), "dungeon_01_floor_1", "dungeon", Vector2i(-1, -1))
 
 	# Uscite ai bordi (no center perché c'è la scala)
 	_add_4_exits(data, site)
