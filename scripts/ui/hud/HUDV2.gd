@@ -149,6 +149,9 @@ func _wire_eventbus() -> void:
 	# [redesign-v2 Fase 8 hotfix] Ecoregione + signoria HUD
 	EventBus.ecoregion_changed.connect(func(_a: String, _b: String): _worldinfo.refresh_ecoregion())
 	EventBus.signoria_changed.connect(func(_a: String, _b: String): _worldinfo.refresh_ecoregion())
+	# [redesign-v2 Fase 9 hotfix] Refresh anche su player_moved: garantisce
+	# update HUD anche se eco/signoria sono uguali ai precedenti (no signal)
+	EventBus.player_moved.connect(func(_p: Vector2i): _worldinfo.refresh_ecoregion())
 
 	EventBus.inventory_changed.connect(func(): _slots.refresh())
 	EventBus.quick_slots_changed.connect(func(): _slots.refresh())

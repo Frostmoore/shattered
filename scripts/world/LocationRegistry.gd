@@ -113,7 +113,14 @@ func get_state(id: String) -> LocationState:
 
 
 func has_location(id: String) -> bool:
-	return _definitions.has(id)
+	if _definitions.has(id):
+		return true
+	# [redesign-v2 Fase 9] loc_<site_id> stubs auto-generabili on-demand se il
+	# sito esiste in WorldData. Risponde true cosi' WorldManager.change_map
+	# procede a chiamare get_or_generate().
+	if id.begins_with("loc_") and WorldData.is_initialized:
+		return WorldData.get_site_by_id(id.substr(4)) != null
+	return false
 
 
 # ── Serialization ─────────────────────────────────────────────────────────────
