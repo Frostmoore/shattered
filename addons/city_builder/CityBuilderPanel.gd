@@ -354,17 +354,21 @@ const CAT_DEFS: Array = [
 ]
 
 # ── city data ──────────────────────────────────────────────────────────────────
+# [16k] Refactor: stato della location handcrafted.
+# - id: identificativo file (kebab/snake), usato anche come local_map_template
+# - name: display name visibile sull'overworld + locale strings
+# - location_type: discrimina site_type sull'overworld (city/settlement/dungeon_entrance/wild_*)
+# - capital: solo per location_type="city"; marca la capitale di una signoria
+# - signoria: faction_id del territorio (obbligatorio se capital; opzionale per settlement)
+# - corporazioni_presenti: corporazioni attive nel template (metadata, futuro)
+# - minimap_enabled: abilita minimap nell'HUD all'interno della location
 var _cid:               String = "nuova_citta"
 var _cname:             String = "Nuova Città"
-var _ctype:             String = "village"
+var _clocation_type:    String = "settlement"
+var _ccapital:          bool   = false
 var _csignoria:         String = ""
 var _ccorporazioni:     Array  = []
-var _cbiome_tags:       Array  = []   # ecoregioni compatibili per il placement skeleton
 var _cminimap_enabled:  bool   = false
-# [16i] Posizionamento overworld: location_type definisce il site_type, capital
-# marca una città come capitale di signoria (1 per signoria).
-var _clocation_type:    String = "settlement"   # city|settlement|dungeon_entrance|wild_bandit|wild_creature|wild_ruins
-var _ccapital:          bool   = false
 var _width:         int    = 40
 var _height:        int    = 30
 var _tiles:         Array  = []   # [y][x] → cat*16 + variant
@@ -374,7 +378,6 @@ var _lights_preview: bool  = false
 # ── ui refs ────────────────────────────────────────────────────────────────────
 var _id_edit:       LineEdit
 var _name_edit:     LineEdit
-var _type_opt:      OptionButton
 var _w_spin:        SpinBox
 var _h_spin:        SpinBox
 var _canvas:        Control
@@ -403,21 +406,7 @@ const LOCATION_TYPE_LABELS: Array[String] = [
 var _corp_summary_lbl:   Label
 var _corp_menu:          PopupMenu
 var _minimap_check:      CheckBox
-var _corp_all:         Array = []   # [{id, name}] corporations available for selection
-var _biome_summary_lbl:  Label
-var _biome_menu:         PopupMenu
-
-# Ecoregioni selezionabili come biome_tags
-const BIOME_TAG_IDS: Array[String] = [
-	"plains", "coast", "riverland", "hills",
-	"forest", "dense_forest", "wetlands", "highlands",
-	"mountain", "mountain_peak", "dry_hills", "sea",
-]
-const BIOME_TAG_NAMES: Array[String] = [
-	"Pianura", "Costa", "Fiumi", "Colline",
-	"Foresta", "Foresta Fitta", "Paludi", "Altipiani",
-	"Montagna", "Picchi", "Colline Secche", "Mare",
-]
+var _corp_all:           Array = []   # [{id, name}] corporations available for selection
 
 # ── editor state ───────────────────────────────────────────────────────────────
 var _active_cat: int      = CAT_FLOOR
@@ -486,13 +475,6 @@ func _build_ui() -> void:
 	_name_edit.text_changed.connect(func(t: String) -> void: _cname = t)
 	hdr.add_child(_name_edit)
 
-	_lbl(hdr, "Tipo:")
-	_type_opt = OptionButton.new()
-	for t: String in ["village", "city", "building", "dungeon", "ruin"]:
-		_type_opt.add_item(t)
-	_type_opt.item_selected.connect(func(i: int) -> void: _ctype = _type_opt.get_item_text(i))
-	hdr.add_child(_type_opt)
-
 	_lbl(hdr, "W:")
 	_w_spin = _spin(10, 200, _width)
 	hdr.add_child(_w_spin)
@@ -524,41 +506,13 @@ func _build_ui() -> void:
 	_status_lbl.add_theme_color_override("font_color", Color(0.6, 0.9, 0.6))
 	hdr.add_child(_status_lbl)
 
-	# Faction row (signoria + corporazioni)
-	var faction_row := HBoxContainer.new()
-	faction_row.add_theme_constant_override("separation", 4)
-	root.add_child(faction_row)
+	# [16k] Identità row — definisce DOVE la location va sull'overworld:
+	# tipo (city/settlement/dungeon/wild_*), signoria, capitale, minimap.
+	var identity_row := HBoxContainer.new()
+	identity_row.add_theme_constant_override("separation", 4)
+	root.add_child(identity_row)
 
-	_lbl(faction_row, "Signoria:")
-	_signoria_opt = OptionButton.new()
-	_signoria_opt.add_theme_font_size_override("font_size", 11)
-	for i: int in _signoria_ids.size():
-		_signoria_opt.add_item(_signoria_names[i])
-	_signoria_opt.item_selected.connect(func(idx: int) -> void:
-		_csignoria = _signoria_ids[idx] if idx < _signoria_ids.size() else "")
-	faction_row.add_child(_signoria_opt)
-
-	_lbl(faction_row, "  Corporazioni:")
-	_corp_summary_lbl = Label.new()
-	_corp_summary_lbl.custom_minimum_size.x = 90
-	_corp_summary_lbl.add_theme_font_size_override("font_size", 11)
-	_corp_summary_lbl.text = "0 selezionate"
-	faction_row.add_child(_corp_summary_lbl)
-
-	var corp_btn := Button.new()
-	corp_btn.text = "Modifica…"
-	corp_btn.add_theme_font_size_override("font_size", 11)
-	corp_btn.pressed.connect(_open_corp_menu.bind(corp_btn))
-	faction_row.add_child(corp_btn)
-
-	_minimap_check = CheckBox.new()
-	_minimap_check.text = "Minimap"
-	_minimap_check.add_theme_font_size_override("font_size", 11)
-	_minimap_check.toggled.connect(func(v: bool) -> void: _cminimap_enabled = v)
-	faction_row.add_child(_minimap_check)
-
-	# [16i] Location type + capital flag
-	_lbl(faction_row, "  Tipo:")
+	_lbl(identity_row, "Tipo:")
 	_location_type_opt = OptionButton.new()
 	_location_type_opt.add_theme_font_size_override("font_size", 11)
 	for i: int in LOCATION_TYPE_IDS.size():
@@ -566,14 +520,47 @@ func _build_ui() -> void:
 	_location_type_opt.item_selected.connect(func(idx: int) -> void:
 		_clocation_type = LOCATION_TYPE_IDS[idx] if idx < LOCATION_TYPE_IDS.size() else "settlement"
 		_update_capital_check_state())
-	faction_row.add_child(_location_type_opt)
+	identity_row.add_child(_location_type_opt)
+
+	_lbl(identity_row, "  Signoria:")
+	_signoria_opt = OptionButton.new()
+	_signoria_opt.add_theme_font_size_override("font_size", 11)
+	for i: int in _signoria_ids.size():
+		_signoria_opt.add_item(_signoria_names[i])
+	_signoria_opt.item_selected.connect(func(idx: int) -> void:
+		_csignoria = _signoria_ids[idx] if idx < _signoria_ids.size() else "")
+	identity_row.add_child(_signoria_opt)
 
 	_capital_check = CheckBox.new()
 	_capital_check.text = "Capitale"
 	_capital_check.add_theme_font_size_override("font_size", 11)
 	_capital_check.toggled.connect(func(v: bool) -> void: _ccapital = v)
-	faction_row.add_child(_capital_check)
+	identity_row.add_child(_capital_check)
 	_update_capital_check_state()
+
+	_minimap_check = CheckBox.new()
+	_minimap_check.text = "Minimap"
+	_minimap_check.add_theme_font_size_override("font_size", 11)
+	_minimap_check.toggled.connect(func(v: bool) -> void: _cminimap_enabled = v)
+	identity_row.add_child(_minimap_check)
+
+	# [16k] Corporazioni row — metadata aggiuntivo (corporazioni attive)
+	var corp_row := HBoxContainer.new()
+	corp_row.add_theme_constant_override("separation", 4)
+	root.add_child(corp_row)
+
+	_lbl(corp_row, "Corporazioni:")
+	_corp_summary_lbl = Label.new()
+	_corp_summary_lbl.custom_minimum_size.x = 120
+	_corp_summary_lbl.add_theme_font_size_override("font_size", 11)
+	_corp_summary_lbl.text = "0 selezionate"
+	corp_row.add_child(_corp_summary_lbl)
+
+	var corp_btn := Button.new()
+	corp_btn.text = "Modifica…"
+	corp_btn.add_theme_font_size_override("font_size", 11)
+	corp_btn.pressed.connect(_open_corp_menu.bind(corp_btn))
+	corp_row.add_child(corp_btn)
 
 	_corp_menu = PopupMenu.new()
 	_corp_menu.hide_on_checkable_item_selection = false
@@ -582,32 +569,6 @@ func _build_ui() -> void:
 		_corp_menu.add_check_item(str(corp.get("name", "")), i)
 	_corp_menu.id_pressed.connect(_on_corp_menu_pressed)
 	add_child(_corp_menu)
-
-	# Biome tags row — ecoregioni dove questa città può essere piazzata
-	var biome_row := HBoxContainer.new()
-	biome_row.add_theme_constant_override("separation", 4)
-	root.add_child(biome_row)
-
-	_lbl(biome_row, "Biome tags:")
-	_biome_summary_lbl = Label.new()
-	_biome_summary_lbl.custom_minimum_size.x = 200
-	_biome_summary_lbl.add_theme_font_size_override("font_size", 11)
-	_biome_summary_lbl.text = "0 selezionate"
-	biome_row.add_child(_biome_summary_lbl)
-
-	var biome_btn := Button.new()
-	biome_btn.text = "Modifica…"
-	biome_btn.add_theme_font_size_override("font_size", 11)
-	biome_btn.pressed.connect(_open_biome_menu.bind(biome_btn))
-	biome_row.add_child(biome_btn)
-
-	_biome_menu = PopupMenu.new()
-	_biome_menu.hide_on_checkable_item_selection = false
-	# 12 ecoregioni — IDs interni (codice), label localizzate
-	for i: int in BIOME_TAG_IDS.size():
-		_biome_menu.add_check_item(BIOME_TAG_NAMES[i], i)
-	_biome_menu.id_pressed.connect(_on_biome_menu_pressed)
-	add_child(_biome_menu)
 
 	root.add_child(HSeparator.new())
 
@@ -1063,43 +1024,6 @@ func _update_corp_summary() -> void:
 	_corp_summary_lbl.text = "%d selezionate" % n if n != 1 else "1 selezionata"
 
 
-func _open_biome_menu(btn: Button) -> void:
-	if _biome_menu == null:
-		return
-	for i: int in BIOME_TAG_IDS.size():
-		var eco_id: String = BIOME_TAG_IDS[i]
-		_biome_menu.set_item_checked(_biome_menu.get_item_index(i), _cbiome_tags.has(eco_id))
-	var screen_pos: Vector2 = btn.get_screen_position()
-	_biome_menu.popup(Rect2i(Vector2i(int(screen_pos.x), int(screen_pos.y) + int(btn.size.y)), Vector2i(220, 0)))
-
-
-func _on_biome_menu_pressed(id: int) -> void:
-	if id < 0 or id >= BIOME_TAG_IDS.size():
-		return
-	var item_idx: int = _biome_menu.get_item_index(id)
-	var eco_id: String = BIOME_TAG_IDS[id]
-	var was_checked: bool = _biome_menu.is_item_checked(item_idx)
-	_biome_menu.set_item_checked(item_idx, not was_checked)
-	if not was_checked:
-		if not _cbiome_tags.has(eco_id):
-			_cbiome_tags.append(eco_id)
-	else:
-		_cbiome_tags.erase(eco_id)
-	_update_biome_summary()
-
-
-func _update_biome_summary() -> void:
-	if _biome_summary_lbl == null:
-		return
-	var n: int = _cbiome_tags.size()
-	if n == 0:
-		_biome_summary_lbl.text = "Nessuna (ovunque)"
-	elif n == 1:
-		_biome_summary_lbl.text = "1: " + str(_cbiome_tags[0])
-	else:
-		_biome_summary_lbl.text = "%d ecoregioni" % n
-
-
 # ── city operations ────────────────────────────────────────────────────────────
 
 func _new_city() -> void:
@@ -1107,7 +1031,6 @@ func _new_city() -> void:
 	_height            = int(_h_spin.value) if _h_spin else 30
 	_csignoria         = ""
 	_ccorporazioni     = []
-	_cbiome_tags       = []
 	_cminimap_enabled  = false
 	_clocation_type    = "settlement"
 	_ccapital          = false
@@ -1126,7 +1049,6 @@ func _new_city() -> void:
 	_update_floor_ui()
 	if _signoria_opt: _signoria_opt.select(0)
 	_update_corp_summary()
-	_update_biome_summary()
 	_set_status("Nuova città creata.")
 
 
@@ -1178,22 +1100,23 @@ func _save_city() -> void:
 	if dir and not dir.dir_exists("cities"):
 		dir.make_dir("cities")
 	var path: String = "res://data/cities/%s.json" % _cid
+	# [16k] Schema JSON v3: location_type è il discriminator principale.
+	# "type" legacy non più salvato (CityGenerator non lo usa più nel flusso
+	# manuale, LocationRegistry._load_manual_template sovrascrive con stub).
 	var data: Dictionary = {
-		"id": _cid, "name": _cname, "type": _ctype,
-		"floors": _floors.duplicate(true),
+		"id":            _cid,
+		"name":          _cname,
+		"location_type": _clocation_type,
+		"floors":        _floors.duplicate(true),
 	}
+	if _ccapital and _clocation_type == "city":
+		data["capital"] = true
 	if _csignoria != "":
 		data["signoria"] = _csignoria
 	if not _ccorporazioni.is_empty():
 		data["corporazioni_presenti"] = _ccorporazioni.duplicate()
-	if not _cbiome_tags.is_empty():
-		data["biome_tags"] = _cbiome_tags.duplicate()
 	if _cminimap_enabled:
 		data["minimap_enabled"] = true
-	# [16i] Posizionamento overworld
-	data["location_type"] = _clocation_type
-	if _ccapital and _clocation_type == "city":
-		data["capital"] = true
 	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		_set_status("ERRORE salvataggio.")
@@ -1241,17 +1164,14 @@ func _load_file(path: String) -> void:
 		_set_status("JSON non valido.")
 		return
 	var d: Dictionary = parsed as Dictionary
-	_cid               = str(d.get("id",   "new_city"))
-	_cname             = str(d.get("name", "Città"))
-	_ctype             = str(d.get("type", "village"))
-	_csignoria         = str(d.get("signoria", ""))
-	_cminimap_enabled  = bool(d.get("minimap_enabled", false))
-	_clocation_type    = str(d.get("location_type", "settlement"))
-	_ccapital          = bool(d.get("capital", false))
+	_cid              = str(d.get("id",   "new_city"))
+	_cname            = str(d.get("name", "Città"))
+	_clocation_type   = str(d.get("location_type", "settlement"))
+	_ccapital         = bool(d.get("capital", false))
+	_csignoria        = str(d.get("signoria", ""))
+	_cminimap_enabled = bool(d.get("minimap_enabled", false))
 	var raw_corp_load: Variant = d.get("corporazioni_presenti", [])
 	_ccorporazioni = (raw_corp_load as Array).duplicate() if raw_corp_load is Array else []
-	var raw_biome_load: Variant = d.get("biome_tags", [])
-	_cbiome_tags = (raw_biome_load as Array).duplicate() if raw_biome_load is Array else []
 
 	var floors_raw: Variant = d.get("floors", null)
 	if floors_raw is Array and (floors_raw as Array).size() > 0:
@@ -1274,11 +1194,6 @@ func _load_file(path: String) -> void:
 
 	if _id_edit:   _id_edit.text   = _cid
 	if _name_edit: _name_edit.text = _cname
-	if _type_opt:
-		for i: int in _type_opt.item_count:
-			if _type_opt.get_item_text(i) == _ctype:
-				_type_opt.select(i)
-				break
 	if _signoria_opt:
 		var sig_idx: int = _signoria_ids.find(_csignoria)
 		_signoria_opt.select(maxi(0, sig_idx))
@@ -1291,7 +1206,6 @@ func _load_file(path: String) -> void:
 		_capital_check.set_pressed_no_signal(_ccapital)
 	_update_capital_check_state()
 	_update_corp_summary()
-	_update_biome_summary()
 	if _w_spin: _w_spin.value = _width
 	if _h_spin: _h_spin.value = _height
 	_sync_canvas_size()
