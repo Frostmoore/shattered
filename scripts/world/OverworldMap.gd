@@ -14,8 +14,11 @@ const FOV_RADIUS_OW: int = 12
 # [redesign-v2 Fase 16h] Random encounter durante esplorazione overworld.
 # 5% chance/step di triggerare un wild site (bandit/creature/ruins). Cooldown
 # 8 step per evitare back-to-back. No trigger se il player è già su un site.
-const RANDOM_ENCOUNTER_CHANCE: float        = 0.05
-const RANDOM_ENCOUNTER_COOLDOWN_STEPS: int  = 8
+# [16j] Min 5 tile da qualsiasi site esistente (no encounter "incollati" a
+# settlement/city/wild/dungeon).
+const RANDOM_ENCOUNTER_CHANCE: float           = 0.05
+const RANDOM_ENCOUNTER_COOLDOWN_STEPS: int     = 8
+const RANDOM_ENCOUNTER_MIN_DIST_FROM_SITE: int = 5
 
 var _encounter_cooldown: int = RANDOM_ENCOUNTER_COOLDOWN_STEPS
 
@@ -150,12 +153,26 @@ func _check_random_encounter(pos: Vector2i) -> void:
 	# No encounter se siamo già su un site (city/settlement/dungeon/wild).
 	if WorldData.get_site_at(pos) != null:
 		return
+	# [16j] No encounter "incollati" a un site esistente.
+	if _too_close_to_existing_site(pos, RANDOM_ENCOUNTER_MIN_DIST_FROM_SITE):
+		return
 	if randf() >= RANDOM_ENCOUNTER_CHANCE:
 		return
 	_encounter_cooldown = RANDOM_ENCOUNTER_COOLDOWN_STEPS
 	# Deferred: change_map fa queue_free su questo nodo. Lascia che il
 	# _try_move/turn flow del Player completi prima della transition.
 	call_deferred("_trigger_random_encounter", pos)
+
+
+func _too_close_to_existing_site(pos: Vector2i, min_dist: int) -> bool:
+	var md2: int = min_dist * min_dist
+	for s_v in WorldData.sites:
+		var s: Site = s_v as Site
+		var dx: int = pos.x - s.position.x
+		var dy: int = pos.y - s.position.y
+		if dx * dx + dy * dy < md2:
+			return true
+	return false
 
 
 func _trigger_random_encounter(pos: Vector2i) -> void:

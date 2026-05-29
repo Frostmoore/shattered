@@ -50,6 +50,11 @@ const RIDGE_INFLUENCE_RADIUS: float = 30.0
 const RIDGE_BONUS_WEIGHT:     float = 0.70
 const BASE_ELEV:              float = 0.20
 const COAST_ELEV_CAP:         float = 0.12
+# [redesign-v2 Fase 16j] Domain warp sui ridge: il punto valutato viene distorto
+# da FastNoiseLite prima del calcolo distanza. Le polilinee dritte diventano
+# curve organiche → effetto "disegnate a pennarello".
+const RIDGE_WARP_AMPLITUDE:   float = 12.0
+const RIDGE_WARP_FREQUENCY:   float = 0.05
 
 # ── Priority-Flood ────────────────────────────────────────────────────────────
 const PF_EPS: float = 1e-5
@@ -400,6 +405,18 @@ func _step_elevation(phase_seed: int) -> void:
 	noise_hi.frequency = 0.025
 	noise_hi.fractal_octaves = 4
 
+	# [16j] Ridge domain warp: due noise indipendenti per displace XY del punto
+	# valutato. Le polilinee ridges restano dritte ma "vedute" da un campo curvo.
+	var ridge_warp_x := FastNoiseLite.new()
+	ridge_warp_x.seed = phase_seed ^ 0x30
+	ridge_warp_x.frequency = RIDGE_WARP_FREQUENCY
+	ridge_warp_x.fractal_octaves = 3
+
+	var ridge_warp_y := FastNoiseLite.new()
+	ridge_warp_y.seed = phase_seed ^ 0x40
+	ridge_warp_y.frequency = RIDGE_WARP_FREQUENCY
+	ridge_warp_y.fractal_octaves = 3
+
 	for y: int in w:
 		for x: int in w:
 			var i: int = y * w + x
@@ -407,9 +424,14 @@ func _step_elevation(phase_seed: int) -> void:
 				WorldData.elevation[i] = 0.0
 				continue
 
+			# [16j] Punto distorto da domain warp: la distanza a un ridge segment
+			# diventa "ondulata" → effetto pennarello/freehand.
+			var wx_off: float = ridge_warp_x.get_noise_2d(float(x), float(y)) * RIDGE_WARP_AMPLITUDE
+			var wy_off: float = ridge_warp_y.get_noise_2d(float(x), float(y)) * RIDGE_WARP_AMPLITUDE
+			var pv: Vector2 = Vector2(float(x) + wx_off, float(y) + wy_off)
+
 			# Distanza minima a qualsiasi segmento di spina
 			var min_dist: float = INF
-			var pv: Vector2 = Vector2(float(x), float(y))
 			for ridge: Variant in ridges:
 				var rpts: Array = ridge as Array
 				for seg: int in range(rpts.size() - 1):
