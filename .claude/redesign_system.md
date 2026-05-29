@@ -1044,6 +1044,6 @@ Fasi 1-14 ✅.
 | 12 | Wild site procedurale | ✅ |
 | 13 | Crafting system | ✅ |
 | 14 | Adventurer's Guild + Crime retarget + Maghi | ✅ |
-| 15 | Save/Load + balance + polish | ⏳ |
+| 15 | Save/Load + balance + polish | ✅ |
 
 **Legenda**: ✅ done · ⏳ pending · 🚧 in progress · ⚠ blocked

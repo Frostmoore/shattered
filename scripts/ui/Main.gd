@@ -403,10 +403,12 @@ func _reset_game_state(world_name: String, char_name: String, permadeath: bool =
 		"dungeon_boss_defeated": false,
 		"village_quest_completed": false
 	}
-	GameState.active_quests    = []
-	GameState.ready_quests     = []
-	GameState.completed_quests = []
-	GameState.inventory        = []
+	GameState.active_quests          = []
+	GameState.ready_quests           = []
+	GameState.completed_quests       = []
+	GameState.board_quests           = []
+	GameState.board_last_refresh_day = -1
+	GameState.inventory              = []
 	GameState.equipped         = {
 		"head": "", "body": "", "left_hand": "", "right_hand": "",
 		"ring_1": "", "ring_2": "", "neck": "", "feet": "",
@@ -427,15 +429,5 @@ func _reset_game_state(world_name: String, char_name: String, permadeath: bool =
 	Inventory.add_item("leather_helm",   1, false)
 	Inventory.add_item("leather_boots",  1, false)
 	Inventory.add_item("lucky_ring",     1, false)
-	Inventory.add_item("pozione_piccola", 1, false)
-	var _test_leg: Dictionary = ItemGenerator.drop("spada_dell_alba", GameState.level)
-	Inventory.add_item_instance(_test_leg, false)
-	Inventory.add_item("pergamena_identificazione", 1, false)
-	# [redesign-v2 Fase 13] Materiali starter per testare il crafting
-	Inventory.add_item("ingot_iron",    5, false)
-	Inventory.add_item("ingot_steel",   2, false)
-	Inventory.add_item("wood_oak",      4, false)
-	Inventory.add_item("hide_deer",     3, false)
-	Inventory.add_item("leather_strip", 4, false)
-	Inventory.add_item("cloth_linen",   2, false)
-	GameState.player_stats["gold"] = int(GameState.player_stats.get("gold", 0)) + 100
+	Inventory.add_item("pozione_piccola", 2, false)
+	GameState.player_stats["gold"] = int(GameState.player_stats.get("gold", 0)) + 25

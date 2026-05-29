@@ -84,6 +84,10 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - **Crime retarget**: già completato in Fase 5 (`_apply_rep_to_local_signoria` + fallback `cattedra_canone`).
 - **Corporazione Maghi passive**: già completata in Fase 5 (placeholder "Lente d'Inchiostro" / "Bazar Arcano" in `FactionEffects`).
 
+**Fase 15 ✅ — Save/Load + balance + polish**:
+- **`scripts/ui/Main.gd._reset_game_state`**: rimossi tutti i debug starter items (spada_dell_alba, pergamena_identificazione, 6 materiali crafting). Oro ridotto da 100g a 25g. Aggiunte pozioni piccole ×2 al posto del legendary test item. Aggiunti reset `GameState.board_quests = []` e `GameState.board_last_refresh_day = -1` nel blocco quests reset.
+- Redesign v2 COMPLETO ✅.
+
 **Fase 12 ✅ — Wild site procedurale (bandit/lair/ruins)**:
 - `WorldGenerator._step_sites`: ogni wild_site riceve `local_map_template` deterministico in base a ecoregione + jitter:
   - `bandit_camp` per ecoregioni abitabili (plains/hills/forest/dry_hills/coast/riverland)
