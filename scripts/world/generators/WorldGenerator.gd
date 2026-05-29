@@ -668,7 +668,14 @@ static func _step_sites(phase_seed: int, power_centers: Array) -> void:
 		s.position = pos
 		s.site_type = _SiteCls.TYPE_WILD
 		s.faction_id = fid
-		s.display_name = "Sito Selvaggio"
+		# [redesign-v2 Fase 12] Sub-type wild basato su ecoregione + jitter:
+		# - bandit_camp: ecoregioni "abitabili" (plains/hills/forest/dry_hills)
+		# - creature_lair: ecoregioni selvagge (mountain/highlands/wetlands/dense_forest)
+		# - surface_ruins: ovunque, probabilità minore
+		var eco_name: String = _OvConsts.ECOREGION_NAMES[int(WorldData.ecoregion[pos.y * w + pos.x])]
+		var sub_type: String = _pick_wild_subtype(eco_name, rng)
+		s.local_map_template = sub_type
+		s.display_name = _wild_display_name(sub_type)
 		WorldData.add_site(s)
 		wild_placed += 1
 
@@ -732,6 +739,29 @@ static func _faction_for_power_id(pid: int, power_centers: Array) -> String:
 		if int(pc["id"]) == pid:
 			return str(pc["faction_id"])
 	return ""
+
+
+# [redesign-v2 Fase 12] Wild sub-type per ecoregione.
+# bandit_camp: zone abitabili (plains/hills/forest/dry_hills/coast)
+# creature_lair: zone selvagge (mountain/highlands/wetlands/dense_forest)
+# surface_ruins: ovunque, probabilità ~15% (rovine sparse)
+static func _pick_wild_subtype(eco_name: String, rng: RandomNumberGenerator) -> String:
+	if rng.randf() < 0.15:
+		return "surface_ruins"
+	match eco_name:
+		"plains", "hills", "forest", "dry_hills", "coast", "riverland":
+			return "bandit_camp"
+		"mountain", "highlands", "wetlands", "dense_forest", "mountain_peak":
+			return "creature_lair"
+	return "bandit_camp"
+
+
+static func _wild_display_name(sub_type: String) -> String:
+	match sub_type:
+		"bandit_camp":    return "Accampamento Fuorilegge"
+		"creature_lair":  return "Tana di Bestie"
+		"surface_ruins":  return "Rovine"
+	return "Sito Selvaggio"
 
 
 # ═══════════════════════════════════════════════════════════════════════════

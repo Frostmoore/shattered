@@ -59,6 +59,21 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 12 ✅ — Wild site procedurale (bandit/lair/ruins)**:
+- `WorldGenerator._step_sites`: ogni wild_site riceve `local_map_template` deterministico in base a ecoregione + jitter:
+  - `bandit_camp` per ecoregioni abitabili (plains/hills/forest/dry_hills/coast/riverland)
+  - `creature_lair` per ecoregioni selvagge (mountain/highlands/wetlands/dense_forest/peak)
+  - `surface_ruins` con probabilità ~15% ovunque (rovine sparse rare)
+- Display name aggiornato per riconoscere il sub-type (`Accampamento Fuorilegge` / `Tana di Bestie` / `Rovine`).
+- `LocationRegistry._gen_wild_template` ora è un dispatcher su `site.local_map_template` → uno dei 4 sub-generators:
+  - **`_gen_bandit_camp`** (30×30): 3 tende come `add_blocked_rect` 3×3, 4-6 `bandit` + 1-2 `kobold`, 1 chest sussidiario. Spawn a (15, 25) sud.
+  - **`_gen_creature_lair`** (30×30): 10 macigni 1-tile random, 3-5 nemici dal pool dell'ecoregione. Pool: mountain/peak/highlands → `bat/spider/giant_spider`; forest/dense → `spider/giant_spider/bat`; wetlands → `slime/zombie/rat`; dry_hills → `spider/skeleton/rat`.
+  - **`_gen_surface_ruins`** (25×25): pattern di mura "rotte" probabilistiche, 3-4 chest (loot abbondante per compensare low combat), 1-2 undead (`skeleton/zombie`).
+  - **`_gen_wild_generic`** (25×25): fallback originale per siti senza sub-type.
+- Seed deterministico per wild site = `world_seed XOR hash(site_id)` → stesso layout ad ogni rigenerazione.
+- Helper `_scatter_enemies(data, rng, count, enemy_id, x_min..y_max, placed)` randomizza posizioni evitando sovrapposizioni.
+- Enemy params minimi: `{id, detection_range: 5}` → `Enemy.setup()` poi recupera dal `EnemyRegistry` (stesso pattern usato in `EnemyPlacer`).
+
 **Fase 11 ✅ — Per-site dungeon (lazy) + stub bridge**:
 - Ogni `dungeon_entrance` site ora ha **il proprio dungeon dedicato** identificato come `dungeon_<site_id>_floor_<n>`. Niente più dungeon hardcoded condiviso.
 - `LocationRegistry._generate_site_dungeon(dungeon_prefix)`: lazy generation al primo accesso di un floor. Seed deterministico = `world_seed XOR hash(site_id)`. Genera tutti i floor in un colpo (roll_floor_count + pressure budgets + FloorGenerator per floor + link transition). Tutti registrati come `register_prebuilt` (serializzati al save).

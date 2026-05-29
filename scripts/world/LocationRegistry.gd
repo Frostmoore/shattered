@@ -278,7 +278,221 @@ func _gen_dungeon_entrance_template(map_id: String, site_id: String, site: Site)
 # Niente NPC/save (è una zona selvatica). In futuro: spawn nemici loot.
 # ═══════════════════════════════════════════════════════════════════════════
 
+# [redesign-v2 Fase 12] Wild dispatcher per sub-type (site.local_map_template):
+# - "bandit_camp"    → _gen_bandit_camp
+# - "creature_lair"  → _gen_creature_lair
+# - "surface_ruins"  → _gen_surface_ruins
+# - "" o sconosciuto → fallback _gen_wild_generic (vecchio stub)
 func _gen_wild_template(map_id: String, site_id: String, site: Site) -> MapData:
+	var sub_type: String = site.local_map_template if site != null else ""
+	match sub_type:
+		"bandit_camp":   return _gen_bandit_camp(map_id, site_id, site)
+		"creature_lair": return _gen_creature_lair(map_id, site_id, site)
+		"surface_ruins": return _gen_surface_ruins(map_id, site_id, site)
+	return _gen_wild_generic(map_id, site_id, site)
+
+
+# Seed deterministico da site_id (riproducibile)
+func _wild_seed(site_id: String) -> int:
+	var world_seed: int = GameState.world_seed if GameState.world_seed > 0 else 0
+	return world_seed ^ (site_id.hash() & 0x7FFFFFFF)
+
+
+# Helper: piazza N enemy in posizioni random non sovrapposte
+func _scatter_enemies(data: MapData, rng: RandomNumberGenerator,
+		count: int, enemy_id: String, x_min: int, x_max: int,
+		y_min: int, y_max: int, placed: Dictionary) -> void:
+	var attempts: int = 0
+	var i: int = 0
+	while i < count and attempts < 100:
+		attempts += 1
+		var x: int = rng.randi_range(x_min, x_max)
+		var y: int = rng.randi_range(y_min, y_max)
+		var p := Vector2i(x, y)
+		if placed.has(p):
+			continue
+		placed[p] = true
+		var uid: String = "%s_e_%d" % [enemy_id, i]
+		data.add_entity("enemy", uid, p, {
+			"id":             enemy_id,
+			"detection_range": 5,
+		})
+		i += 1
+
+
+# ─── Bandit camp ────────────────────────────────────────────────────────────
+# 30×30, alcune tende come muri, 4-6 bandit + 1-2 kobold/goblin, 4 uscite.
+func _gen_bandit_camp(map_id: String, site_id: String, site: Site) -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.type = _STUB_TYPE
+	data.width = 30
+	data.height = 30
+	data.player_start = Vector2i(15, 25)   # spawn vicino al sud per non finire dentro al campo
+	data.add_border_walls()
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _wild_seed(site_id)
+
+	# "Tende": 3 piccoli rect 3x3 sparsi nel campo (zona nord)
+	for tent_v in [Vector2i(8, 8), Vector2i(18, 8), Vector2i(13, 14)]:
+		var t: Vector2i = tent_v as Vector2i
+		data.add_blocked_rect(t, Vector2i(3, 3))
+
+	# Bandits (4-6) e qualche kobold sussidiario (1-2)
+	var placed: Dictionary = {}
+	placed[data.player_start] = true
+	var bandit_count: int = rng.randi_range(4, 6)
+	var kobold_count: int = rng.randi_range(1, 2)
+	_scatter_enemies(data, rng, bandit_count, "bandit", 5, 24, 4, 18, placed)
+	_scatter_enemies(data, rng, kobold_count, "kobold", 5, 24, 4, 18, placed)
+
+	# 1 chest con loot misero del campo
+	for pos_v in [Vector2i(15, 10), Vector2i(8, 18)]:
+		var p: Vector2i = pos_v as Vector2i
+		if not placed.has(p):
+			data.add_entity("chest", "%s_chest" % site_id, p, {})
+			placed[p] = true
+			break
+
+	_add_4_exits(data, site)
+	data.metadata = {
+		"name":      _site_display_name(site, site_id),
+		"site_id":   site_id,
+		"site_type": "wild",
+		"sub_type":  "bandit_camp",
+		"stub":      true,
+	}
+	return data
+
+
+# ─── Creature lair ──────────────────────────────────────────────────────────
+# 30×30, layout aperto, 3-5 creature in base all'ecoregione del sito.
+func _gen_creature_lair(map_id: String, site_id: String, site: Site) -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.type = _STUB_TYPE
+	data.width = 30
+	data.height = 30
+	data.player_start = Vector2i(15, 25)
+	data.add_border_walls()
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _wild_seed(site_id)
+
+	# Layout: alcuni "macigni" sparsi come ostacoli (1-tile walls random)
+	for i in 10:
+		var ox: int = rng.randi_range(5, 24)
+		var oy: int = rng.randi_range(4, 18)
+		var op := Vector2i(ox, oy)
+		if op != data.player_start:
+			data.walls.append(op)
+
+	# Pool nemici per ecoregione (lookup da site.position su WorldData)
+	var enemy_pool: Array = _lair_enemy_pool_for_site(site)
+	var count: int = rng.randi_range(3, 5)
+	var placed: Dictionary = {}
+	placed[data.player_start] = true
+	for i in count:
+		var enemy_id: String = str(enemy_pool[rng.randi() % enemy_pool.size()])
+		_scatter_enemies(data, rng, 1, enemy_id, 5, 24, 4, 18, placed)
+
+	_add_4_exits(data, site)
+	data.metadata = {
+		"name":      _site_display_name(site, site_id),
+		"site_id":   site_id,
+		"site_type": "wild",
+		"sub_type":  "creature_lair",
+		"stub":      true,
+	}
+	return data
+
+
+# Pool nemici per lair, in base all'ecoregione del sito sull'overworld.
+func _lair_enemy_pool_for_site(site: Site) -> Array:
+	if site == null or not WorldData.is_initialized:
+		return ["spider", "rat"]
+	var eco_idx: int = int(WorldData.ecoregion[site.position.y * _OvConsts_WORLD_SIZE() + site.position.x])
+	var ECO_NAMES: Array = OverworldConstants.ECOREGION_NAMES
+	var eco: String = str(ECO_NAMES[eco_idx])
+	match eco:
+		"mountain", "mountain_peak", "highlands":
+			return ["bat", "spider", "giant_spider"]
+		"forest", "dense_forest":
+			return ["spider", "giant_spider", "bat"]
+		"wetlands":
+			return ["slime", "zombie", "rat"]
+		"dry_hills":
+			return ["spider", "skeleton", "rat"]
+	return ["rat", "spider"]
+
+
+func _OvConsts_WORLD_SIZE() -> int:
+	return OverworldConstants.WORLD_SIZE_TILES
+
+
+# ─── Surface ruins ──────────────────────────────────────────────────────────
+# 25×25, alcune mura "rotte" + 3-4 chest, 1-2 nemici scheletro/zombie (rare).
+func _gen_surface_ruins(map_id: String, site_id: String, site: Site) -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.type = _STUB_TYPE
+	data.width = 25
+	data.height = 25
+	data.player_start = Vector2i(12, 20)
+	data.add_border_walls()
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _wild_seed(site_id)
+
+	# Mura "rotte" — frammenti di mura sparsi (pattern di rovina)
+	# Pseudo-rect con buchi
+	for x in range(5, 12):
+		if rng.randf() > 0.3:
+			data.walls.append(Vector2i(x, 6))
+	for x in range(13, 20):
+		if rng.randf() > 0.3:
+			data.walls.append(Vector2i(x, 6))
+	for y in range(7, 14):
+		if rng.randf() > 0.3:
+			data.walls.append(Vector2i(5, y))
+		if rng.randf() > 0.3:
+			data.walls.append(Vector2i(19, y))
+
+	# 3-4 chest (loot abbondante = compensa low combat)
+	var placed: Dictionary = {}
+	placed[data.player_start] = true
+	var chest_positions: Array = [
+		Vector2i( 8, 10), Vector2i(16, 10),
+		Vector2i(12, 13), Vector2i( 8, 17), Vector2i(16, 17),
+	]
+	var chest_count: int = rng.randi_range(3, 4)
+	for i in chest_count:
+		var p: Vector2i = chest_positions[i] as Vector2i
+		if not placed.has(p):
+			data.add_entity("chest", "%s_chest_%d" % [site_id, i], p, {})
+			placed[p] = true
+
+	# 1-2 nemici "rovina" (skeleton/zombie)
+	var undead_count: int = rng.randi_range(1, 2)
+	var undead_pool: Array = ["skeleton", "zombie"]
+	for i in undead_count:
+		var pick: String = str(undead_pool[rng.randi() % undead_pool.size()])
+		_scatter_enemies(data, rng, 1, pick, 5, 19, 7, 17, placed)
+
+	_add_4_exits(data, site)
+	data.metadata = {
+		"name":      _site_display_name(site, site_id),
+		"site_id":   site_id,
+		"site_type": "wild",
+		"sub_type":  "surface_ruins",
+		"stub":      true,
+	}
+	return data
+
+
+# ─── Wild generic fallback ──────────────────────────────────────────────────
+func _gen_wild_generic(map_id: String, site_id: String, site: Site) -> MapData:
 	var data := MapData.new()
 	data.id = map_id
 	data.type = _STUB_TYPE
@@ -297,6 +511,7 @@ func _gen_wild_template(map_id: String, site_id: String, site: Site) -> MapData:
 		"name":      _site_display_name(site, site_id),
 		"site_id":   site_id,
 		"site_type": "wild",
+		"sub_type":  "generic",
 		"stub":      true,
 	}
 	return data
