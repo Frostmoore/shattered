@@ -255,16 +255,19 @@ const _OW_FOV_RADIUS: int = 12
 func _draw_overworld(map: BaseMap) -> void:
 	draw_rect(Rect2(0, 0, map.map_width * _cell, map.map_height * _cell), _OW_BG)
 
-	# Compute viewport visible rect in tile coords
-	var canvas_xf: Transform2D = get_canvas_transform()
-	var view_size: Vector2 = get_viewport_rect().size / canvas_xf.get_scale()
-	var view_origin: Vector2 = -canvas_xf.origin / canvas_xf.get_scale()
-	var x0: int = max(0, int(floor(view_origin.x / float(_cell))) - 1)
-	var y0: int = max(0, int(floor(view_origin.y / float(_cell))) - 1)
-	var x1: int = min(map.map_width - 1, int(ceil((view_origin.x + view_size.x) / float(_cell))) + 1)
-	var y1: int = min(map.map_height - 1, int(ceil((view_origin.y + view_size.y) / float(_cell))) + 1)
-
+	# [redesign-v2 Fase 8 hotfix2] Calcolo viewport rect direttamente dal player
+	# (camera2D follow lo tiene centrato). Il canvas_transform al primo draw post-
+	# load può non essere ancora sincronizzato → tutto nero. Player position +
+	# viewport size è più robusto.
 	var p: Vector2i = GameState.player_position
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var half_tiles_x: int = int(ceil(viewport_size.x / float(_cell) * 0.5)) + 2
+	var half_tiles_y: int = int(ceil(viewport_size.y / float(_cell) * 0.5)) + 2
+	var x0: int = max(0, p.x - half_tiles_x)
+	var y0: int = max(0, p.y - half_tiles_y)
+	var x1: int = min(map.map_width - 1, p.x + half_tiles_x)
+	var y1: int = min(map.map_height - 1, p.y + half_tiles_y)
+
 	var fov2: int = _OW_FOV_RADIUS * _OW_FOV_RADIUS
 
 	for y in range(y0, y1 + 1):

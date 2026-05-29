@@ -25,12 +25,18 @@ func populate(_data: MapData, _state: LocationState) -> void:
 	# Skip allocazione _visible_tiles/_seen_tiles per 90k cells
 	# (overrideremo is_tile_seen/is_tile_visible).
 
-	# Spawn iniziale: cattedra se esiste, altrimenti prima city, altrimenti centro.
-	var spawn: Vector2i = _find_initial_spawn()
-	if spawn != Vector2i(-1, -1):
-		GameState.player_position = spawn
+	# [redesign-v2 Fase 8 hotfix2] Usa player_position esistente se valida (load di
+	# save), altrimenti spawn iniziale alla cattedra (new game).
+	var cur: Vector2i = GameState.player_position
+	var needs_spawn: bool = not WorldData.is_initialized \
+			or not WorldData.in_bounds(cur.x, cur.y) \
+			or not WorldData.is_walkable(cur.x, cur.y)
+	if needs_spawn:
+		var spawn: Vector2i = _find_initial_spawn()
+		if spawn != Vector2i(-1, -1):
+			GameState.player_position = spawn
 
-	# Reveal area iniziale
+	# Reveal area iniziale (utile sia per new game sia per load — è idempotente)
 	if WorldData.is_initialized:
 		WorldData.reveal_around(GameState.player_position.x, GameState.player_position.y, FOV_RADIUS_OW)
 
