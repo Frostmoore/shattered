@@ -14,11 +14,11 @@ extends RefCounted
 # ── Scala mondo ──────────────────────────────────────────────────────────────
 const OVERWORLD_TILE_SIZE_M : int = 100   # metri per tile (cosmetico)
 
-# [redesign-v2 Fase 6] Overworld v2 = 300×300 tile (90.000 tile, tutto in RAM).
-const WORLD_SIZE_TILES   : int = 300
-const WORLD_TOTAL_TILES  : int = 90_000   # WORLD_SIZE_TILES * WORLD_SIZE_TILES
-# FOW bitmask: 1 bit/tile = WORLD_TOTAL_TILES / 8 = 11.250 byte
-const FOW_BYTES          : int = 11_250
+# [redesign-v2 Fase 16a] Overworld v2 = 400×400 tile (160.000 tile, tutto in RAM).
+const WORLD_SIZE_TILES   : int = 400
+const WORLD_TOTAL_TILES  : int = 160_000  # WORLD_SIZE_TILES * WORLD_SIZE_TILES
+# FOW bitmask: 1 bit/tile = WORLD_TOTAL_TILES / 8 = 20.000 byte
+const FOW_BYTES          : int = 20_000
 
 # Legacy WORLD_*_TILES per FOW bitmask GameState (verrà sostituito in Fase 8 con WORLD_SIZE_TILES).
 const WORLD_WIDTH_TILES  : int = 12000
@@ -76,19 +76,21 @@ enum Ecoregion {
 	MOUNTAIN = 9,
 	MOUNTAIN_PEAK = 10,
 	DRY_HILLS = 11,
+	LAKE = 12,
 }
 
 # Mapping enum ↔ stringa per persistenza/serialization
 const ECOREGION_NAMES : Array[String] = [
 	"sea", "coast", "plains", "riverland", "hills",
 	"forest", "dense_forest", "wetlands", "highlands",
-	"mountain", "mountain_peak", "dry_hills",
+	"mountain", "mountain_peak", "dry_hills", "lake",
 ]
 
 const ECOREGION_LOCALE_KEYS : Array[String] = [
 	"ECOREGION_SEA", "ECOREGION_COAST", "ECOREGION_PLAINS", "ECOREGION_RIVERLAND",
 	"ECOREGION_HILLS", "ECOREGION_FOREST", "ECOREGION_DENSE_FOREST", "ECOREGION_WETLANDS",
 	"ECOREGION_HIGHLANDS", "ECOREGION_MOUNTAIN", "ECOREGION_MOUNTAIN_PEAK", "ECOREGION_DRY_HILLS",
+	"ECOREGION_LAKE",
 ]
 
 # Caratteri ASCII per rendering
@@ -105,6 +107,7 @@ const ECOREGION_CHARS : Dictionary = {
 	"mountain_peak":  "▲",
 	"dry_hills":      "\"",
 	"sea":            "~",
+	"lake":           "~",
 }
 
 # Colori rendering per ecoregione (palette giorno)
@@ -121,6 +124,7 @@ const ECOREGION_COLORS : Dictionary = {
 	"mountain_peak":  Color(0.40, 0.40, 0.40),
 	"dry_hills":      Color(0.65, 0.55, 0.30),
 	"sea":            Color(0.15, 0.35, 0.70),
+	"lake":           Color(0.20, 0.40, 0.65),
 }
 
 # Carattere e colore per overlay strada (sovrapposto al tile)
@@ -130,6 +134,14 @@ const ROAD_COLOR : Color  = Color(0.70, 0.65, 0.45)
 # Carattere e colore per overlay fiume (sovrapposto al tile)
 const RIVER_CHAR : String = "~"
 const RIVER_COLOR: Color  = Color(0.25, 0.50, 0.85)
+
+# Big river (FLAG_BIG_RIVER): più saturo del normale
+const BIG_RIVER_CHAR  : String = "~"
+const BIG_RIVER_COLOR : Color  = Color(0.15, 0.40, 0.85)
+
+# Bridge overlay (FLAG_BRIDGE): sostituisce il char del fiume
+const BRIDGE_CHAR  : String = "="
+const BRIDGE_COLOR : Color  = Color(0.55, 0.40, 0.20)
 
 # ── Day phase ────────────────────────────────────────────────────────────────
 enum DayPhase { DAY = 0, SUNSET = 1, NIGHT = 2 }

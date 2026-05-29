@@ -8,13 +8,15 @@ const _SiteScript = preload("res://scripts/world/Site.gd")
 
 # ── Format binario ────────────────────────────────────────────────────────────
 const MAGIC_BYTES:     Array = [0x57, 0x44, 0x41, 0x54]  # "WDAT"
-const FORMAT_VERSION:  int   = 1
+const FORMAT_VERSION:  int   = 2  # v2: 400×400 + LAKE eco + FLAG_BIG_RIVER + FLAG_BRIDGE
 
 # ── Flag bits (ecoregion tile flags) ──────────────────────────────────────────
-const FLAG_RIVER: int = 1
-const FLAG_COAST: int = 2
-const FLAG_ROAD:  int = 4
-const FLAG_LAKE:  int = 8
+const FLAG_RIVER:     int = 1
+const FLAG_COAST:     int = 2
+const FLAG_ROAD:      int = 4
+const FLAG_LAKE:      int = 8
+const FLAG_BIG_RIVER: int = 16
+const FLAG_BRIDGE:    int = 32
 
 # ── Stato ─────────────────────────────────────────────────────────────────────
 var is_initialized: bool = false
@@ -22,7 +24,7 @@ var world_seed: int = 0
 
 # Storage piatto (indicizzato come y * WORLD_SIZE_TILES + x).
 # Tutti dimensionati a WORLD_TOTAL_TILES (90.000) dopo initialize().
-var ecoregion: PackedByteArray    = PackedByteArray()    # indice in _OvConsts.Ecoregion (0..11)
+var ecoregion: PackedByteArray    = PackedByteArray()    # indice in _OvConsts.Ecoregion (0..12)
 var elevation: PackedFloat32Array = PackedFloat32Array() # 0.0..1.0
 var flags:     PackedByteArray    = PackedByteArray()    # bitmask FLAG_RIVER/COAST/ROAD/LAKE
 var power_id:  PackedByteArray    = PackedByteArray()    # 0=nessuno, 1+ = signoria index
@@ -30,7 +32,7 @@ var power_id:  PackedByteArray    = PackedByteArray()    # 0=nessuno, 1+ = signo
 # Sites: Array di Site (~50-70 entries dopo generation)
 var sites: Array[Site] = []
 
-# FOW bitmask globale (1 bit/tile). Dimensione = FOW_BYTES (11.250 byte).
+# FOW bitmask globale (1 bit/tile). Dimensione = FOW_BYTES (20.000 byte).
 var world_revealed_tiles: PackedByteArray = PackedByteArray()
 
 
@@ -104,14 +106,22 @@ func get_tile(x: int, y: int) -> Dictionary:
 	}
 
 
-# Walkability: tile camminabile (no sea, no peak, no dense_forest).
+# Walkability v2: SEA/LAKE/MOUNTAIN_PEAK/DENSE_FOREST sempre impassable.
+# RIVER impassable a meno che non abbia FLAG_BRIDGE.
 func is_walkable(x: int, y: int) -> bool:
 	if not is_initialized or not in_bounds(x, y):
 		return false
-	var eco: int = ecoregion[idx(x, y)]
-	return eco != _OvConsts.Ecoregion.SEA \
-			and eco != _OvConsts.Ecoregion.MOUNTAIN_PEAK \
-			and eco != _OvConsts.Ecoregion.DENSE_FOREST
+	var i: int = idx(x, y)
+	var eco: int = ecoregion[i]
+	if eco == _OvConsts.Ecoregion.SEA \
+			or eco == _OvConsts.Ecoregion.LAKE \
+			or eco == _OvConsts.Ecoregion.MOUNTAIN_PEAK \
+			or eco == _OvConsts.Ecoregion.DENSE_FOREST:
+		return false
+	var f: int = flags[i]
+	if (f & FLAG_RIVER) != 0 and (f & FLAG_BRIDGE) == 0:
+		return false
+	return true
 
 
 # ── Sites ─────────────────────────────────────────────────────────────────────
@@ -230,8 +240,8 @@ func load_from_file(path: String) -> bool:
 		f.close()
 		return false
 	var version: int = f.get_32()
-	if version > FORMAT_VERSION:
-		push_error("WorldData.load_from_file: unsupported version %d (max %d)" % [version, FORMAT_VERSION])
+	if version != FORMAT_VERSION:
+		push_warning("WorldData.load_from_file: version %d != %d, world will be regenerated" % [version, FORMAT_VERSION])
 		f.close()
 		return false
 	world_seed = f.get_64()
