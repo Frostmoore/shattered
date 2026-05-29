@@ -191,6 +191,13 @@ func _try_interact() -> void:
 	var map: BaseMap = WorldManager.get_current_map() as BaseMap
 	if map == null:
 		return
+	# [redesign-v2 Fase 8 hotfix] Overworld: stub interazione site (Fase 9 vera).
+	if map.map_type == "overworld" and WorldData.is_initialized:
+		var s: Site = WorldData.get_site_at(grid_position)
+		if s != null:
+			EventBus.notification_shown.emit(Notification.warning(
+				"%s — entry non ancora implementato (Fase 9)" % s.display_name))
+			return
 	# Save point: player stands on it and presses interact.
 	if map.has_save_point_at(grid_position):
 		_use_save_point()

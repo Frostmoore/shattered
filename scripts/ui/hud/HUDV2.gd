@@ -146,6 +146,9 @@ func _wire_eventbus() -> void:
 	EventBus.time_advanced.connect(func(_m: int): _worldinfo.refresh_time())
 	# [redesign-v2 Fase 2b] Indicatore HUD meteo
 	EventBus.weather_changed.connect(func(_w: int): _worldinfo.refresh_weather())
+	# [redesign-v2 Fase 8 hotfix] Ecoregione + signoria HUD
+	EventBus.ecoregion_changed.connect(func(_a: String, _b: String): _worldinfo.refresh_ecoregion())
+	EventBus.signoria_changed.connect(func(_a: String, _b: String): _worldinfo.refresh_ecoregion())
 
 	EventBus.inventory_changed.connect(func(): _slots.refresh())
 	EventBus.quick_slots_changed.connect(func(): _slots.refresh())
@@ -211,6 +214,7 @@ func _refresh_all() -> void:
 	_worldinfo.refresh_zone(GameState.current_map_id)
 	_worldinfo.refresh_time()
 	_worldinfo.refresh_weather()
+	_worldinfo.refresh_ecoregion()
 	_slots.refresh()
 	_quest.refresh()
 

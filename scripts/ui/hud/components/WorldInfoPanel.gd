@@ -13,8 +13,31 @@ const _WEATHER_COLORS: Array[Color] = [
 ]
 
 var _zone_lbl:    Label = null
+var _eco_lbl:     Label = null   # [redesign-v2 Fase 8 hotfix] ecoregione + signoria su overworld
 var _weather_lbl: Label = null
 var _time_lbl:    Label = null
+
+# Nomi localizzati ecoregione (chiavi ECOREGION_LOCALE_KEYS)
+const _ECO_NAMES_IT: Dictionary = {
+	"sea":           "Mare",
+	"coast":         "Costa",
+	"plains":        "Pianura",
+	"riverland":     "Fiumi",
+	"hills":         "Colline",
+	"forest":        "Foresta",
+	"dense_forest":  "Foresta Fitta",
+	"wetlands":      "Paludi",
+	"highlands":     "Altopiano",
+	"mountain":      "Montagna",
+	"mountain_peak": "Vetta",
+	"dry_hills":     "Colline Aride",
+}
+const _SIGNORIA_NAMES: Dictionary = {
+	"cattedra_canone":   "Canone",
+	"signoria_almerici": "Almerici",
+	"signoria_valtieri": "Valtieri",
+	"signoria_malcorvi": "Malcorvi",
+}
 
 
 func _ready() -> void:
@@ -49,6 +72,15 @@ func _build_ui() -> void:
 	_zone_lbl.text = "—"
 	hbox.add_child(_zone_lbl)
 
+	# [redesign-v2 Fase 8 hotfix] Ecoregione + signoria (mostrata solo su overworld)
+	_eco_lbl = Label.new()
+	_eco_lbl.name = "EcoLabel"
+	_eco_lbl.add_theme_font_override("font", load(_FONT_REG))
+	_eco_lbl.add_theme_font_size_override("font_size", 11)
+	_eco_lbl.add_theme_color_override("font_color", Color(0.55, 0.78, 0.45))
+	_eco_lbl.text = ""
+	hbox.add_child(_eco_lbl)
+
 	# [redesign-v2 Fase 2b] Meteo: glyph + nome localizzato
 	_weather_lbl = Label.new()
 	_weather_lbl.name = "WeatherLabel"
@@ -82,6 +114,24 @@ func refresh_zone(map_id: String) -> void:
 
 func refresh_time() -> void:
 	_time_lbl.text = TimeManager.format_time()
+
+
+# [redesign-v2 Fase 8 hotfix] Refresh ecoregione + signoria (solo overworld).
+func refresh_ecoregion() -> void:
+	if GameState.current_map_id != "overworld":
+		_eco_lbl.text = ""
+		return
+	var eco_id: String = GameState.current_ecoregion
+	var sig_id: String = GameState.current_signoria_id
+	if eco_id == "" and sig_id == "":
+		_eco_lbl.text = ""
+		return
+	var eco_name: String = str(_ECO_NAMES_IT.get(eco_id, eco_id))
+	var sig_name: String = str(_SIGNORIA_NAMES.get(sig_id, ""))
+	if sig_name != "":
+		_eco_lbl.text = "%s · %s" % [eco_name, sig_name]
+	else:
+		_eco_lbl.text = eco_name
 
 
 # [redesign-v2 Fase 2b] Refresh display meteo da GameState.current_weather

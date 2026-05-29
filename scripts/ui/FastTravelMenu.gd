@@ -142,8 +142,8 @@ func _build_entry(s: Site, player_pos: Vector2i) -> Button:
 	btn.add_theme_font_size_override("font_size", 11)
 	var label: String = str(_SITE_LABELS.get(s.site_type, s.site_type))
 	var dist: int = int((s.position - player_pos).length())
-	var name: String = s.display_name if s.display_name != "" else s.id
-	btn.text = "  %-22s  %s  ·  %d tile" % [name, label, dist]
+	var site_name: String = s.display_name if s.display_name != "" else s.id
+	btn.text = "  %-22s  %s  ·  %d tile" % [site_name, label, dist]
 	# Color per type
 	match s.site_type:
 		_SiteCls.TYPE_CITY:             btn.add_theme_color_override("font_color", Color(1.0, 0.85, 0.20))
@@ -155,12 +155,21 @@ func _build_entry(s: Site, player_pos: Vector2i) -> Button:
 
 
 func _on_destination_picked(s: Site) -> void:
+	# [redesign-v2 Fase 8 hotfix] Early exit se sei già lì.
+	if s.position == GameState.player_position:
+		EventBus.notification_shown.emit(Notification.warning("Sei già qui."))
+		close()
+		return
 	# Teleport sul tile del sito
 	GameState.player_position = s.position
 	# Reveal area di destinazione
 	WorldData.reveal_around(s.position.x, s.position.y, 12)
-	# Time advance cosmetico
-	TimeManager.advance(FAST_TRAVEL_TIME_MIN)
-	# Emette signal di movement per refresh HUD/minimap/eco
+	# Emette player_moved PRIMA del time advance: aggiorna prima ecoregion/signoria
+	# nel listener OverworldMap, poi avanza il tempo cosmetico.
 	EventBus.player_moved.emit(s.position)
+	TimeManager.advance(FAST_TRAVEL_TIME_MIN)
+	# Sync visuale Player + camera
+	var map: BaseMap = WorldManager.get_current_map() as BaseMap
+	if map != null and map.has_method("sync_player_to_position"):
+		map.call("sync_player_to_position", s.position)
 	close()

@@ -103,13 +103,19 @@ func _on_player_moved(pos: Vector2i) -> void:
 			GameState.current_signoria_id = new_sig
 			EventBus.signoria_changed.emit(old_sig, new_sig)
 
-		# Site discovery: se siamo su un tile sito non scoperto, marca discovered
-		var sid: String = str(tile.get("site_id", ""))
-		if sid != "":
-			var s: Site = WorldData.get_site_by_id(sid)
-			if s != null and not s.discovered:
+		# [redesign-v2 Fase 8 hotfix] Site discovery: scopre tutti i siti entro
+		# FOV_RADIUS_OW dal player (non solo quello esatto sotto i piedi).
+		# Così settlement/dungeon/wild diventano visibili man mano che esplori.
+		var fov2: int = FOV_RADIUS_OW * FOV_RADIUS_OW
+		for s_v in WorldData.sites:
+			var s: Site = s_v as Site
+			if s.discovered:
+				continue
+			var dx: int = s.position.x - pos.x
+			var dy: int = s.position.y - pos.y
+			if dx * dx + dy * dy <= fov2:
 				s.discovered = true
-				EventBus.location_revealed.emit(sid)
+				EventBus.location_revealed.emit(s.id)
 
 
 func _faction_for_pid(pid: int) -> String:
@@ -136,4 +142,13 @@ func _compute_fov(_origin: Vector2i, _radius: int) -> void:
 
 func _get_player_fov_radius() -> int:
 	return FOV_RADIUS_OW
+
+
+# [redesign-v2 Fase 8 hotfix] Sync visuale del Player + camera dopo fast travel.
+func sync_player_to_position(pos: Vector2i) -> void:
+	if _player == null or not is_instance_valid(_player):
+		return
+	_player.grid_position = pos
+	if _player.has_method("snap_to_grid"):
+		_player.snap_to_grid()
 
