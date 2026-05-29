@@ -59,6 +59,18 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 10 ✅ — Local map templates (city/settlement/dungeon_entrance/wild)**:
+- `LocationRegistry._generate_local_map_stub(map_id, site_id)` riscritta come dispatcher per `site.site_type`:
+  - **city** → `_gen_city_template`: 50×50, 4 case interne (`add_blocked_rect`), save_point al centro (etichetta "Piazza"), 6 NPC sparsi + 2 vendor (Fabbro + Mercante), `signoria` + `city_id` metadata, 4 uscite.
+  - **settlement** → `_gen_settlement_template`: 30×30, 2 case interne, save_point ("Fontana"), 3 NPC + 1 vendor, 4 uscite.
+  - **dungeon_entrance** → `_gen_dungeon_entrance_template`: 20×20, stair-down centrale → `dungeon_01_floor_1` (riusa dungeon procedurale esistente), 4 uscite verso overworld. No NPC.
+  - **wild** → `_gen_wild_template`: 25×25, alcuni alberi/ostacoli random, 4 uscite. No save, no NPC (zona selvatica).
+- Helper condivisi: `_site_overworld_target`, `_site_display_name`, `_add_4_exits(data, site)` posiziona 4 transition cardinal sui bordi mediani.
+- Tutti i template mantengono `type = "local_map_stub"` per scene routing (riusa VillageMap.tscn).
+- NPC con `dialogue_id = "village_npc_01"` (esistente in `data/dialogue/`) + `primary_faction_id` = signoria del sito. Discorso e behaviour ancora placeholder.
+- Vendor sono NPC con dialogue placeholder (Fase 13 collegherà CraftingMenu / VendorMenu reali).
+- `dungeon_01_floor_1` esiste già (generato in `WorldSaveManager.generate_new_world` come dungeon procedurale). Tutti i `dungeon_entrance` stubs ci portano per ora — in futuro avranno dungeon dedicati per ognuno.
+
 **Fase 9 ✅ — Site → local map transition system (stub)**:
 - `Site.gd` — aggiunto `get_local_map_id() -> String` ritorna `"loc_" + id`. Prefisso `loc_` per distinguere dai map_id legacy.
 - `LocationRegistry.get_or_generate(id)` — riconosce `loc_*` non registrato → auto-genera stub on-demand via `_generate_local_map_stub(map_id, site_id)` e auto-registra (così save/load lo trova). Tipo registrato: `"local_map_stub"`.

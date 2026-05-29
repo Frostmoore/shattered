@@ -67,31 +67,222 @@ func get_or_generate(id: String) -> MapData:
 	return data2
 
 
-# [redesign-v2 Fase 9] Stub local map: stanza 20x20 vuota con una transizione
-# di ritorno all'overworld sul tile sud. Placeholder finche' Fase 10+ non
-# costruisce i template handcrafted veri.
+# [redesign-v2 Fase 10] Dispatcher per site_type: city / settlement /
+# dungeon_entrance / wild_site. Ogni tipo ha un layout templated procedurale
+# diverso. Non sono ancora "veri" template handcrafted .tscn ma sono ricchi
+# abbastanza per testare il gameplay loop. Sostituire con file JSON via
+# city_builder addon in fasi future.
 func _generate_local_map_stub(map_id: String, site_id: String) -> MapData:
+	var site: Site = WorldData.get_site_by_id(site_id) if WorldData.is_initialized else null
+	var site_type: String = site.site_type if site != null else "wild"
+	match site_type:
+		"city":             return _gen_city_template(map_id, site_id, site)
+		"settlement":       return _gen_settlement_template(map_id, site_id, site)
+		"dungeon_entrance": return _gen_dungeon_entrance_template(map_id, site_id, site)
+		_:                  return _gen_wild_template(map_id, site_id, site)
+
+
+# ── Helper comuni ─────────────────────────────────────────────────────────────
+
+const _STUB_TYPE: String = "local_map_stub"
+
+
+func _site_overworld_target(site: Site) -> Vector2i:
+	return site.position if site != null else Vector2i.ZERO
+
+
+func _site_display_name(site: Site, site_id: String) -> String:
+	return site.display_name if site != null else site_id
+
+
+# Aggiunge 4 transizioni di uscita (nord/sud/est/ovest) verso l'overworld.
+# pos_center_y e pos_center_x sono indipendenti per supportare mappe non quadrate.
+func _add_4_exits(data: MapData, site: Site) -> void:
+	var w: int = data.width
+	var h: int = data.height
+	var target: Vector2i = _site_overworld_target(site)
+	var cx: int = int(w * 0.5)
+	var cy: int = int(h * 0.5)
+	data.add_transition(Vector2i(cx, 1),     "overworld", "overworld", target)
+	data.add_transition(Vector2i(cx, h - 2), "overworld", "overworld", target)
+	data.add_transition(Vector2i(1, cy),     "overworld", "overworld", target)
+	data.add_transition(Vector2i(w - 2, cy), "overworld", "overworld", target)
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# CITY template — 50x50, 4 buildings (case interne), 1 save point, 6 NPC,
+# 2 vendor (placeholder), 4 uscite.
+# ═══════════════════════════════════════════════════════════════════════════
+
+func _gen_city_template(map_id: String, site_id: String, site: Site) -> MapData:
 	var data := MapData.new()
 	data.id = map_id
-	data.type = "local_map_stub"
+	data.type = _STUB_TYPE
+	data.width = 50
+	data.height = 50
+	data.player_start = Vector2i(25, 25)
+	data.add_border_walls()
+
+	# 4 "case" disposte attorno alla piazza centrale (8x6 ognuna)
+	data.add_blocked_rect(Vector2i( 8,  8), Vector2i(8, 6))
+	data.add_blocked_rect(Vector2i(34,  8), Vector2i(8, 6))
+	data.add_blocked_rect(Vector2i( 8, 36), Vector2i(8, 6))
+	data.add_blocked_rect(Vector2i(34, 36), Vector2i(8, 6))
+
+	# Save point al centro (fontana / piazza)
+	data.add_entity("save_point", "sp_" + site_id, Vector2i(25, 25), {"label": "Piazza"})
+
+	# NPC sparsi (placeholder — dialogue_id ancora generico)
+	var faction_id: String = site.faction_id if site != null else "cattedra_canone"
+	var npc_positions: Array = [
+		Vector2i(20, 20), Vector2i(30, 20),
+		Vector2i(20, 30), Vector2i(30, 30),
+		Vector2i(25, 18), Vector2i(25, 32),
+	]
+	for i in npc_positions.size():
+		var pos: Vector2i = npc_positions[i]
+		data.add_entity("npc", "%s_npc_%d" % [site_id, i], pos, {
+			"id":               "city_npc_%d" % i,
+			"name":             "Cittadino",
+			"dialogue_id":      "village_npc_01",
+			"primary_faction_id": faction_id,
+		})
+
+	# Vendor placeholder (1 fabbro + 1 generico)
+	data.add_entity("npc", "%s_vendor_blacksmith" % site_id, Vector2i(18, 25), {
+		"id":               "vendor_blacksmith",
+		"name":             "Fabbro",
+		"dialogue_id":      "village_npc_01",
+		"primary_faction_id": faction_id,
+	})
+	data.add_entity("npc", "%s_vendor_general" % site_id, Vector2i(32, 25), {
+		"id":               "vendor_general",
+		"name":             "Mercante",
+		"dialogue_id":      "village_npc_01",
+		"primary_faction_id": faction_id,
+	})
+
+	_add_4_exits(data, site)
+	data.metadata = {
+		"name":      _site_display_name(site, site_id),
+		"site_id":   site_id,
+		"site_type": "city",
+		"signoria":  faction_id,
+		"city_id":   map_id,
+		"stub":      true,
+	}
+	return data
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SETTLEMENT template — 30x30, 2 buildings, save point, 3 NPC, 1 vendor,
+# 4 uscite. Più piccolo della city ma giocabile.
+# ═══════════════════════════════════════════════════════════════════════════
+
+func _gen_settlement_template(map_id: String, site_id: String, site: Site) -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.type = _STUB_TYPE
+	data.width = 30
+	data.height = 30
+	data.player_start = Vector2i(15, 15)
+	data.add_border_walls()
+
+	# 2 case interne
+	data.add_blocked_rect(Vector2i( 6,  6), Vector2i(6, 5))
+	data.add_blocked_rect(Vector2i(18, 18), Vector2i(6, 5))
+
+	# Save point centro
+	data.add_entity("save_point", "sp_" + site_id, Vector2i(15, 15), {"label": "Fontana"})
+
+	# NPCs
+	var faction_id: String = site.faction_id if site != null else ""
+	var npc_positions: Array = [
+		Vector2i(10, 12), Vector2i(20, 12), Vector2i(15, 22),
+	]
+	for i in npc_positions.size():
+		var pos: Vector2i = npc_positions[i]
+		data.add_entity("npc", "%s_npc_%d" % [site_id, i], pos, {
+			"id":               "settlement_npc_%d" % i,
+			"name":             "Abitante",
+			"dialogue_id":      "village_npc_01",
+			"primary_faction_id": faction_id,
+		})
+
+	# Vendor placeholder (1 generico)
+	data.add_entity("npc", "%s_vendor" % site_id, Vector2i(12, 18), {
+		"id":               "vendor_settlement",
+		"name":             "Mercante locale",
+		"dialogue_id":      "village_npc_01",
+		"primary_faction_id": faction_id,
+	})
+
+	_add_4_exits(data, site)
+	data.metadata = {
+		"name":      _site_display_name(site, site_id),
+		"site_id":   site_id,
+		"site_type": "settlement",
+		"signoria":  faction_id,
+		"city_id":   map_id,
+		"stub":      true,
+	}
+	return data
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# DUNGEON ENTRANCE template — 20x20, una "stair down" centrale che porta
+# al dungeon procedurale esistente. 4 uscite verso overworld. No NPC.
+# ═══════════════════════════════════════════════════════════════════════════
+
+func _gen_dungeon_entrance_template(map_id: String, site_id: String, site: Site) -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.type = _STUB_TYPE
 	data.width = 20
 	data.height = 20
-	# Player al centro così la stanza è centrata nel viewport
 	data.player_start = Vector2i(10, 10)
 	data.add_border_walls()
-	# Recupera il sito per leggere position e display_name
-	var site: Site = WorldData.get_site_by_id(site_id) if WorldData.is_initialized else null
-	var overworld_target: Vector2i = site.position if site != null else Vector2i.ZERO
-	var site_name: String = site.display_name if site != null else site_id
-	# 4 uscite (una per lato) così è facile uscire ovunque tu vada
-	data.add_transition(Vector2i(10, 18), "overworld", "overworld", overworld_target)
-	data.add_transition(Vector2i(10,  1), "overworld", "overworld", overworld_target)
-	data.add_transition(Vector2i( 1, 10), "overworld", "overworld", overworld_target)
-	data.add_transition(Vector2i(18, 10), "overworld", "overworld", overworld_target)
+
+	# Stair down centrale → dungeon procedurale floor 1.
+	# Riusiamo il dungeon "dungeon_01" generato in WorldSaveManager.generate_new_world.
+	data.add_transition(Vector2i(10, 10), "dungeon_01_floor_1", "dungeon", Vector2i(2, 2))
+
+	# Uscite ai bordi (no center perché c'è la scala)
+	_add_4_exits(data, site)
 	data.metadata = {
-		"name": site_name,
-		"site_id": site_id,
-		"stub": true,
+		"name":      _site_display_name(site, site_id),
+		"site_id":   site_id,
+		"site_type": "dungeon_entrance",
+		"stub":      true,
+	}
+	return data
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# WILD template — 25x25, area aperta con qualche ostacolo, 4 uscite.
+# Niente NPC/save (è una zona selvatica). In futuro: spawn nemici loot.
+# ═══════════════════════════════════════════════════════════════════════════
+
+func _gen_wild_template(map_id: String, site_id: String, site: Site) -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.type = _STUB_TYPE
+	data.width = 25
+	data.height = 25
+	data.player_start = Vector2i(12, 12)
+	data.add_border_walls()
+
+	# Qualche "albero" / ostacolo random per dare carattere
+	for p_v in [Vector2i(6, 8), Vector2i(18, 8), Vector2i(6, 18), Vector2i(18, 18),
+			Vector2i(12, 6), Vector2i(12, 18)]:
+		data.walls.append(p_v as Vector2i)
+
+	_add_4_exits(data, site)
+	data.metadata = {
+		"name":      _site_display_name(site, site_id),
+		"site_id":   site_id,
+		"site_type": "wild",
+		"stub":      true,
 	}
 	return data
 
