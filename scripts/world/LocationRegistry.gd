@@ -240,7 +240,8 @@ func _gen_dungeon_entrance_template(map_id: String, site_id: String, site: Site)
 	data.type = _STUB_TYPE
 	data.width = 20
 	data.height = 20
-	data.player_start = Vector2i(10, 10)
+	# Spawn DIVERSO dalla tile della scala così il player può camminarci sopra
+	data.player_start = Vector2i(10, 5)
 	data.add_border_walls()
 
 	# Stair down centrale → dungeon procedurale floor 1.

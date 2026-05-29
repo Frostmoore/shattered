@@ -42,9 +42,15 @@ func change_map(location_id: String, spawn_position: Vector2i) -> void:
 		_current_map_node = null
 
 	GameState.current_map_id  = location_id
-	GameState.player_position = spawn_position
 
 	var data: MapData       = LocationRegistry.get_or_generate(location_id)
+	# [redesign-v2 Fase 10 hotfix] Se spawn_position è il sentinel (-1, -1),
+	# usa il MapData.player_start del template. Cosi' i caller non devono
+	# conoscere la dimensione/layout di ogni template per fare l'entry.
+	if spawn_position == Vector2i(-1, -1):
+		GameState.player_position = data.player_start
+	else:
+		GameState.player_position = spawn_position
 	GameState.current_location_faction_id = str(data.metadata.get("signoria", ""))
 	var state: LocationState = LocationRegistry.get_state(location_id)
 

@@ -374,8 +374,9 @@ func _resolve_initial_spawn() -> Dictionary:
 	GameState.player_position = chosen.position
 	# Marca discovered: la cattedra/start site è scoperta subito
 	chosen.discovered = true
-	# Spawn dentro la stub al centro (10, 10) come da Player._try_interact
-	return {"map_id": chosen.get_local_map_id(), "pos": Vector2i(10, 10)}
+	# [redesign-v2 Fase 10 hotfix] Sentinel (-1,-1) → WorldManager userà
+	# MapData.player_start del template city (es. 25, 25 per 50×50).
+	return {"map_id": chosen.get_local_map_id(), "pos": Vector2i(-1, -1)}
 
 
 func _reset_game_state(world_name: String, char_name: String, permadeath: bool = false,

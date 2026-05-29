@@ -196,9 +196,9 @@ func _try_interact() -> void:
 		var s: Site = WorldData.get_site_at(grid_position)
 		if s != null:
 			var local_map_id: String = s.get_local_map_id()
-			# Stub center entry — coerente con player_start del MapData stub
-			var entry: Vector2i = Vector2i(10, 10)
-			WorldManager.change_map(local_map_id, entry)
+			# [redesign-v2 Fase 10 hotfix] Sentinel (-1,-1) → WorldManager.change_map
+			# usa MapData.player_start del template (varia per site_type).
+			WorldManager.change_map(local_map_id, Vector2i(-1, -1))
 			return
 	# Save point: player stands on it and presses interact.
 	if map.has_save_point_at(grid_position):
