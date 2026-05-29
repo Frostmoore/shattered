@@ -101,3 +101,21 @@ func get_implemented() -> Array[Dictionary]:
 
 func has_class_id(id: String) -> bool:
 	return _classes.has(id)
+
+
+# [redesign-v2 Fase 16l] Branching tree: ogni classe ha un campo `evolves_to`
+# che lista gli id delle classi successive raggiungibili. T0 (contadino) →
+# tutte le T1; T6 (divinita) non ha evoluzioni.
+func get_evolutions(class_id: String) -> Array[String]:
+	var data: Dictionary = _classes.get(class_id, {}) as Dictionary
+	var raw: Variant = data.get("evolves_to", [])
+	var result: Array[String] = []
+	if raw is Array:
+		for v: Variant in (raw as Array):
+			result.append(str(v))
+	return result
+
+
+# Restituisce true se `to_class` è una evoluzione legale di `from_class`.
+func can_evolve(from_class: String, to_class: String) -> bool:
+	return get_evolutions(from_class).has(to_class)

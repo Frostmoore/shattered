@@ -120,7 +120,14 @@ func _populate_grid(grid: GridContainer) -> void:
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
 	if not reg:
 		return
+	# [16l] Branching tree: il character parte come contadino. Il picker mostra
+	# solo le classi raggiungibili (evoluzioni di contadino = tutte le T1).
+	# Filtra inoltre per unlock (milestone) e implementation status.
+	var allowed_ids: Array[String] = reg.call("get_evolutions", "contadino")
 	var implemented: Array = reg.call("get_implemented")
+	implemented = implemented.filter(func(data: Dictionary) -> bool:
+		return allowed_ids.has(str(data.get("id", "")))
+	)
 	implemented.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ta: int = int(a.get("tier", 0))
 		var tb: int = int(b.get("tier", 0))
@@ -208,7 +215,7 @@ func _on_confirm() -> void:
 	if _selected_class.is_empty():
 		return
 	visible = false
-	class_confirmed.emit(str(_selected_class.get("id", "noob")))
+	class_confirmed.emit(str(_selected_class.get("id", "contadino")))
 
 
 # ── testo tooltip ─────────────────────────────────────────────────────────────

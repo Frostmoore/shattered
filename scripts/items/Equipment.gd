@@ -164,10 +164,10 @@ func find_instance(item_id: String) -> Dictionary:
 # ── private helpers ────────────────────────────────────────────────────────────
 
 # Returns true if item_type is in the current class's allowed_item_types.
-# Always returns true for "noob" (special_id: noob_adaptability) or if class has no restrictions.
+# Always true per "contadino" (special_id: contadino_adattamento) o se classe senza restrizioni.
 func _check_class_restriction(base: Dictionary) -> bool:
 	var class_id: String = GameState.current_class
-	if class_id == "noob":
+	if class_id == "contadino":
 		return true
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
 	if reg == null:

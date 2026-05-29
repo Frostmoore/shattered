@@ -51,10 +51,10 @@ func _check_class(d: Dictionary, path: String, valid_archetypes: Dictionary,
 		return
 	var label: String = "[%s]" % id
 
-	if id == "noob":
+	if id == "contadino":
 		var special: String = d.get("special_id", "")
-		if special != "noob_adaptability":
-			errors.append("%s deve avere special_id='noob_adaptability', trovato '%s'" % [label, special])
+		if special != "contadino_adattamento":
+			errors.append("%s deve avere special_id='contadino_adattamento', trovato '%s'" % [label, special])
 		return
 
 	var ait: Variant = d.get("allowed_item_types", null)

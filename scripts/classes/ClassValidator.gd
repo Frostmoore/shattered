@@ -47,6 +47,20 @@ static func validate(classes: Dictionary) -> void:
 			if utype not in VALID_UNLOCK_TYPES:
 				errors.append(prefix + "unlock.type non valido: '%s'" % utype)
 
+		# [16l] evolves_to: tutti gli id devono esistere; il tier deve essere
+		# coerente (target tier == self.tier + 1, salvo T0 → T1 e T6 senza).
+		var ev_raw: Variant = d.get("evolves_to", [])
+		if ev_raw is Array:
+			var self_tier: int = int(d.get("tier", 0))
+			for target_v: Variant in (ev_raw as Array):
+				var target_id: String = str(target_v)
+				if not classes.has(target_id):
+					errors.append(prefix + "evolves_to punta a id sconosciuto: '%s'" % target_id)
+					continue
+				var target_tier: int = int((classes[target_id] as Dictionary).get("tier", 0))
+				if target_tier != self_tier + 1:
+					errors.append(prefix + "evolves_to '%s' tier %d (atteso %d)" % [target_id, target_tier, self_tier + 1])
+
 	if errors.is_empty():
 		print("ClassValidator: OK (%d classi)" % classes.size())
 	else:

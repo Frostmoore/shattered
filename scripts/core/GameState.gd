@@ -26,7 +26,7 @@ var effective_attributes: Dictionary = {
 	"str": 5, "dex": 5, "int": 5, "vit": 5, "wil": 5
 }
 
-var current_class: String     = "noob"
+var current_class: String     = "contadino"
 var run_milestones: Dictionary = {}
 var permanent_allies: Array   = []   # [{type, display_name, hp, max_hp, atk_mult}]
 

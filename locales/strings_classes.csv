@@ -219,10 +219,10 @@ CLASS_NEGROMANTE_NAME,Negromante
 CLASS_NEGROMANTE_DESC,"La morte non è una fine, è una risorsa."
 CLASS_NEGROMANTE_SPECIAL_NAME,Risurrezione
 CLASS_NEGROMANTE_SPECIAL_DESC,Rianima l'ultimo nemico ucciso come alleato per INT/2 turni. Costo: 10 MP.
-CLASS_NOOB_NAME,Noob
-CLASS_NOOB_DESC,"Nessuna specializzazione. Sopravvive a tutto, eccelle in niente."
-CLASS_NOOB_SPECIAL_NAME,Adattamento
-CLASS_NOOB_SPECIAL_DESC,Nessun requisito di classe su equipaggiamento. Può usare la Licenza di Classe senza penalità.
+CLASS_CONTADINO_NAME,Contadino
+CLASS_CONTADINO_DESC,"Nessuna specializzazione. Sopravvive a tutto, eccelle in niente."
+CLASS_CONTADINO_SPECIAL_NAME,Adattamento
+CLASS_CONTADINO_SPECIAL_DESC,Nessun requisito di classe su equipaggiamento. Può usare la Licenza di Classe senza penalità.
 CLASS_ORACOLO_NAME,Oracolo
 CLASS_ORACOLO_DESC,"Vede il futuro prossimo. Non abbastanza da evitarlo, ma abbastanza da prepararsi."
 CLASS_ORACOLO_SPECIAL_NAME,Presagio

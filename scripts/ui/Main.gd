@@ -216,7 +216,7 @@ func _on_class_picker_cancelled() -> void:
 
 
 func _start_new_game(world_name: String, char_name: String,
-		permadeath_enabled: bool = false, class_id: String = "noob") -> void:
+		permadeath_enabled: bool = false, class_id: String = "contadino") -> void:
 	get_tree().paused = false
 	WorldManager.discard_current_map()
 	var start_minutes: int = 480
@@ -382,7 +382,7 @@ func _resolve_initial_spawn() -> Dictionary:
 
 
 func _reset_game_state(world_name: String, char_name: String, permadeath: bool = false,
-		class_id: String = "noob", start_minutes: int = 480) -> void:
+		class_id: String = "contadino", start_minutes: int = 480) -> void:
 	GameState.world_name      = world_name
 	GameState.character_name  = char_name
 	GameState.permadeath      = permadeath

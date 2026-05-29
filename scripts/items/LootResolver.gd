@@ -5,7 +5,7 @@ extends Node
 func resolve(ctx: Dictionary) -> Array:
 	var floor_num:   int    = int(ctx.get("floor", 0))
 	var tier:        int    = clampi(floor_num / 10 + 1, 1, 6)
-	var class_id:    String = str(ctx.get("player_class", "noob"))
+	var class_id:    String = str(ctx.get("player_class", "contadino"))
 	var player_lv:   int    = int(ctx.get("player_level", GameState.level))
 	var source_type: String = str(ctx.get("source_type", "enemy"))
 

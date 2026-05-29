@@ -19,7 +19,7 @@ const _DEFAULTS: Dictionary = {
 	"save_points_used":            0,
 	"class_respec_count":          0,
 	"completed_classes":           [],
-	"unlocked_classes":            ["noob"],
+	"unlocked_classes":            ["contadino"],
 }
 
 var _data: Dictionary = {}
@@ -77,7 +77,7 @@ func is_class_completed(class_id: String) -> bool:
 
 
 func get_unlocked_classes() -> Array:
-	return (_data.get("unlocked_classes", ["noob"]) as Array).duplicate()
+	return (_data.get("unlocked_classes", ["contadino"]) as Array).duplicate()
 
 
 func get_completed_classes() -> Array:

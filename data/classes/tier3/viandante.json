@@ -4,15 +4,51 @@
 	"desc": "Ha visto tutto. Sa dove andare. I nemici non lo sentono arrivare.",
 	"tier": 3,
 	"combat_type": "ranged",
-	"primary": ["dex", "wil"],
-	"growth": { "str": 0, "dex": 2, "int": 1, "vit": 1, "wil": 2 },
-	"respec_bonus": { "str": 0, "dex": 8, "int": 3, "vit": 3, "wil": 8 },
+	"primary": [
+		"dex",
+		"wil"
+	],
+	"growth": {
+		"str": 0,
+		"dex": 2,
+		"int": 1,
+		"vit": 1,
+		"wil": 2
+	},
+	"respec_bonus": {
+		"str": 0,
+		"dex": 8,
+		"int": 3,
+		"vit": 3,
+		"wil": 8
+	},
 	"special_id": "wanderer_stealth",
 	"special_type": "passive",
 	"special_name": "Passo Furtivo",
 	"special_desc": "I nemici non si allertano entro 2 tile. Detection range nemici verso player dimezzato.",
-	"unlock": { "type": "overworld_zones_visited", "value": 3, "trigger_scope": "global", "reward_scope": "global" },
-	"implementation": { "status": "planned" },
+	"unlock": {
+		"type": "overworld_zones_visited",
+		"value": 3,
+		"trigger_scope": "global",
+		"reward_scope": "global"
+	},
+	"implementation": {
+		"status": "planned"
+	},
 	"loot_archetype": "ranger",
-	"allowed_item_types": ["pugnale", "arco", "armatura_leggera", "elmo", "stivali", "bracciali", "anello", "amuleto", "accessorio"]
+	"allowed_item_types": [
+		"pugnale",
+		"arco",
+		"armatura_leggera",
+		"elmo",
+		"stivali",
+		"bracciali",
+		"anello",
+		"amuleto",
+		"accessorio"
+	],
+	"evolves_to": [
+		"spettro",
+		"maestro_tempo"
+	]
 }

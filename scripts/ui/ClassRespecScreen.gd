@@ -220,7 +220,7 @@ func _on_confirm() -> void:
 	if _selected_class.is_empty():
 		return
 	visible = false
-	class_confirmed.emit(str(_selected_class.get("id", "noob")))
+	class_confirmed.emit(str(_selected_class.get("id", "contadino")))
 
 
 # ── tooltip text ──────────────────────────────────────────────────────────────

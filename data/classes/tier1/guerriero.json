@@ -1,23 +1,63 @@
-﻿{
+{
 	"id": "guerriero",
 	"name": "Guerriero",
 	"desc": "Combattente diretto. Più è in pericolo, più è pericoloso.",
 	"tier": 1,
 	"combat_type": "melee",
-	"primary": ["str", "vit"],
-	"growth": { "str": 2, "dex": 1, "int": 0, "vit": 2, "wil": 1 },
-	"respec_bonus": { "str": 8, "dex": 3, "int": 0, "vit": 8, "wil": 3 },
+	"primary": [
+		"str",
+		"vit"
+	],
+	"growth": {
+		"str": 2,
+		"dex": 1,
+		"int": 0,
+		"vit": 2,
+		"wil": 1
+	},
+	"respec_bonus": {
+		"str": 8,
+		"dex": 3,
+		"int": 0,
+		"vit": 8,
+		"wil": 3
+	},
 	"special_id": "warrior_fury",
 	"special_type": "passive",
 	"special_name": "Furia",
 	"special_desc": "Sotto 30% HP: ATK ×1.5, glyph rosso acceso.",
-	"unlock": { "type": "damage_dealt_total", "value": 100, "trigger_scope": "global", "reward_scope": "global" },
-	"implementation": { "status": "implemented" },
+	"unlock": {
+		"type": "damage_dealt_total",
+		"value": 100,
+		"trigger_scope": "global",
+		"reward_scope": "global"
+	},
+	"implementation": {
+		"status": "implemented"
+	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [
-		"spada", "ascia", "mazza", "spadone", "ascia_bipenne", "martello_guerra", "lancia",
+		"spada",
+		"ascia",
+		"mazza",
+		"spadone",
+		"ascia_bipenne",
+		"martello_guerra",
+		"lancia",
 		"scudo",
-		"armatura_leggera", "armatura_media", "armatura_pesante",
-		"elmo", "stivali", "bracciali", "anello", "amuleto", "accessorio"
+		"armatura_leggera",
+		"armatura_media",
+		"armatura_pesante",
+		"elmo",
+		"stivali",
+		"bracciali",
+		"anello",
+		"amuleto",
+		"accessorio"
+	],
+	"evolves_to": [
+		"cavaliere",
+		"paladino",
+		"gladiatore"
 	]
 }

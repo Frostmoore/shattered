@@ -161,7 +161,9 @@ func _apply_save_data(data: Dictionary, world_name: String, char_name: String) -
 		var pos: Dictionary = raw_pos as Dictionary
 		GameState.player_position = Vector2i(int(pos.get("x", 5)), int(pos.get("y", 5)))
 
-	GameState.current_class = str(data.get("current_class", "noob"))
+	# [16l] Migration: save v1 con "noob" → "contadino" (rename Fase 16l).
+	var raw_class: String = str(data.get("current_class", "contadino"))
+	GameState.current_class = "contadino" if raw_class == "noob" else raw_class
 
 	var raw_base: Variant = data.get("base_attributes", data.get("attributes", {}))
 	if raw_base is Dictionary:
