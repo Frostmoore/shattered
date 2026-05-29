@@ -423,6 +423,13 @@ func has_location(id: String) -> bool:
 	# procede a chiamare get_or_generate().
 	if id.begins_with("loc_") and WorldData.is_initialized:
 		return WorldData.get_site_by_id(id.substr(4)) != null
+	# [redesign-v2 Fase 11] dungeon_<site_id>_floor_<n> auto-generabili al
+	# primo accesso (via _generate_site_dungeon). Risponde true cosi'
+	# WorldManager.change_map procede.
+	if id.begins_with("dungeon_") and "_floor_" in id and WorldData.is_initialized:
+		var sep_idx: int = id.find("_floor_")
+		var site_id: String = id.substr(8, sep_idx - 8)   # tra "dungeon_" e "_floor_"
+		return WorldData.get_site_by_id(site_id) != null
 	return false
 
 
