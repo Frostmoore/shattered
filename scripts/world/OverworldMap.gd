@@ -64,6 +64,12 @@ func is_blocked_tile(pos: Vector2i) -> bool:
 	return not WorldData.is_walkable(pos.x, pos.y)
 
 
+# Override: BaseMap.is_walkable controlla _blocked_tiles (vuoto su overworld).
+# Delega a WorldData.is_walkable per coerenza con is_blocked_tile.
+func is_walkable(pos: Vector2i) -> bool:
+	return WorldData.is_walkable(pos.x, pos.y)
+
+
 func is_tile_seen(pos: Vector2i) -> int:
 	return 1 if WorldData.is_tile_revealed(pos.x, pos.y) else 0
 

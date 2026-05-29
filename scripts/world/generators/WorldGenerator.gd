@@ -19,12 +19,14 @@ const SEED_SITES:   int = 0xA0C0_E351
 const SEED_ROADS:   int = 0x20AD_5CD2
 
 # ── Parametri generali ────────────────────────────────────────────────────────
+# [redesign-v2 Fase 16g] Counters scalati 1.78× per mappa 400×400 (vs 300×300).
+# Cities restano 4 (signorie fisse). MIN_SITE_DIST aumentato per spread reale.
 const N_POWER_CENTERS:     int = 4
-const N_SETTLEMENTS:       int = 20
-const N_DUNGEON_ENTRANCES: int = 10
-const N_WILD_SITES:        int = 25
-const MIN_SITE_DIST:       int = 12
-const MIN_CITY_DIST:       int = 45
+const N_SETTLEMENTS:       int = 36
+const N_DUNGEON_ENTRANCES: int = 18
+const N_WILD_SITES:        int = 45
+const MIN_SITE_DIST:       int = 20
+const MIN_CITY_DIST:       int = 90
 
 # ── Shape v2 ─────────────────────────────────────────────────────────────────
 const N_BLOBS_MIN:          int   = 2
@@ -38,10 +40,11 @@ const WARP_AMPLITUDE:       float = 25.0
 const DETAIL_NOISE_AMP:     float = 0.30
 
 # ── Elevation v2 ─────────────────────────────────────────────────────────────
-const N_RIDGES_MIN:           int   = 2
-const N_RIDGES_MAX:           int   = 3
-const RIDGE_INFLUENCE_RADIUS: float = 35.0
-const RIDGE_BONUS_WEIGHT:     float = 0.55
+# [redesign-v2 Fase 16g] Più ridges, bonus più alto → più area montagna/peak.
+const N_RIDGES_MIN:           int   = 3
+const N_RIDGES_MAX:           int   = 5
+const RIDGE_INFLUENCE_RADIUS: float = 30.0
+const RIDGE_BONUS_WEIGHT:     float = 0.70
 const BASE_ELEV:              float = 0.20
 const COAST_ELEV_CAP:         float = 0.12
 
@@ -53,12 +56,10 @@ const LAKE_DEPTH_MIN: float = 0.02
 const LAKE_MIN_AREA:  int   = 8
 
 # ── Rivers ────────────────────────────────────────────────────────────────────
-const RIVER_THRESHOLD:     int = 80
-const BIG_RIVER_THRESHOLD: int = 400
-
-# ── Bridges ───────────────────────────────────────────────────────────────────
-const MAX_BRIDGE_DIST:    int = 20
-const MIN_BRIDGE_SPACING: int = 8
+# [redesign-v2 Fase 16g] Soglie alzate per ridurre densità fiumi (era 80/400 troppo
+# basso per mappa 160k tile).
+const RIVER_THRESHOLD:     int = 250
+const BIG_RIVER_THRESHOLD: int = 1000
 
 # ── Faction IDs ───────────────────────────────────────────────────────────────
 const FACTION_CATTEDRA: String = "cattedra_canone"
@@ -80,8 +81,7 @@ const STEP_PROGRESS: Array = [
 	{"label": "Centri di potere…",         "frac": 0.70},
 	{"label": "Confini delle signorie…",   "frac": 0.89},
 	{"label": "Insediamenti…",             "frac": 0.93},
-	{"label": "Ponti…",                    "frac": 0.94},
-	{"label": "Strade…",                   "frac": 1.00},
+	{"label": "Strade e ponti…",           "frac": 1.00},
 ]
 
 # ── Stato transiente (rilasciato dopo generate()) ────────────────────────────
@@ -205,12 +205,10 @@ func generate(world_seed: int) -> void:
 	_emit_step(11)
 	await get_tree().process_frame
 
-	_step_bridges()
-	_emit_step(12)
-	await get_tree().process_frame
-
+	# [redesign-v2 Fase 16g] Bridges integrati in _step_roads: i ponti vengono
+	# piazzati esattamente sui tile river attraversati dal road A*.
 	_step_roads(world_seed ^ SEED_ROADS)
-	_emit_step(13)
+	_emit_step(12)
 
 	# Rilascia stato transiente
 	_flow_dir          = PackedInt32Array()
@@ -622,14 +620,15 @@ func _step_flow_accumulation() -> void:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# STEP 8 — Rivers v2 (threshold + big river thickening + lake outflow)
+# STEP 8 — Rivers v2 (threshold + lake outflow)
 # ═══════════════════════════════════════════════════════════════════════════════
 
 func _step_rivers_v2() -> void:
-	var w: int = _OvConsts.WORLD_SIZE_TILES
 	var n: int = _OvConsts.WORLD_TOTAL_TILES
 
 	# 8a. Marca river/big_river per soglia accumulo
+	# [redesign-v2 Fase 16g] Thickening rimosso: distinzione big/normal è già visiva
+	# tramite colore (BIG_RIVER_COLOR più saturo), non serve raddoppiare i tile.
 	for i: int in n:
 		var eco: int = WorldData.ecoregion[i]
 		if eco == _OvConsts.Ecoregion.SEA or eco == _OvConsts.Ecoregion.LAKE:
@@ -638,38 +637,6 @@ func _step_rivers_v2() -> void:
 			WorldData.flags[i] = WorldData.flags[i] | WorldData.FLAG_RIVER | WorldData.FLAG_BIG_RIVER
 		elif _flow_accum[i] >= RIVER_THRESHOLD:
 			WorldData.flags[i] = WorldData.flags[i] | WorldData.FLAG_RIVER
-
-	# 8b. Big river thickening: espandi 1 tile perpendicolare al flow
-	var snapshot_flags: PackedByteArray = WorldData.flags.duplicate()
-	for i: int in n:
-		if (snapshot_flags[i] & WorldData.FLAG_BIG_RIVER) == 0:
-			continue
-		var fd: int = _flow_dir[i]
-		if fd == -1:
-			continue
-		var cx: int = i % w
-		var cy: int = i / w
-		var fx: int = fd % w
-		var fy: int = fd / w
-		var dx: int = fx - cx
-		var dy: int = fy - cy
-		var perp: Vector2i
-		if (cx + cy) % 2 == 0:
-			perp = Vector2i(-dy, dx)
-		else:
-			perp = Vector2i(dy, -dx)
-		var nx: int = cx + perp.x
-		var ny: int = cy + perp.y
-		if nx < 0 or ny < 0 or nx >= w or ny >= w:
-			continue
-		var n_idx: int = ny * w + nx
-		var neco: int = WorldData.ecoregion[n_idx]
-		if neco == _OvConsts.Ecoregion.SEA or neco == _OvConsts.Ecoregion.LAKE \
-				or neco == _OvConsts.Ecoregion.MOUNTAIN_PEAK:
-			continue
-		if (snapshot_flags[n_idx] & WorldData.FLAG_RIVER) != 0:
-			continue
-		WorldData.flags[n_idx] = WorldData.flags[n_idx] | WorldData.FLAG_RIVER
 
 	# 8c. Lake outflow: garantisce river in uscita da ogni lago
 	for cluster: Variant in _lake_clusters:
@@ -713,10 +680,18 @@ func _step_ecoregions(phase_seed: int) -> void:
 	var dist_sea: PackedInt32Array    = _bfs_distance_from_flag(true, false)
 	var dist_river: PackedInt32Array  = _bfs_distance_from_flag(false, true)
 
+	# [redesign-v2 Fase 16g] Due noise: medium-scale + large-scale "clima".
+	# Aumenta peso del noise nella moisture per più varietà ecologica
+	# (prima 0.15 → quasi tutto PLAINS/FOREST; ora 0.40 → fasce dry/wet visibili).
 	var noise := FastNoiseLite.new()
 	noise.seed = phase_seed ^ 0xF0
 	noise.frequency = 0.025
 	noise.fractal_octaves = 3
+
+	var biome_noise := FastNoiseLite.new()
+	biome_noise.seed = phase_seed ^ 0xB10
+	biome_noise.frequency = 0.005  # large-scale: bande regionali ~200 tile
+	biome_noise.fractal_octaves = 2
 
 	for y: int in w:
 		for x: int in w:
@@ -730,7 +705,10 @@ func _step_ecoregions(phase_seed: int) -> void:
 			var sea_moist: float = 1.0 - ds
 			var riv_moist: float = 1.0 - dr
 			var n_moist: float   = (noise.get_noise_2d(float(x), float(y)) + 1.0) * 0.5
-			var moisture: float  = clampf(0.20 + 0.40 * sea_moist + 0.40 * riv_moist + 0.15 * n_moist, 0.0, 1.0)
+			var b_moist: float   = (biome_noise.get_noise_2d(float(x), float(y)) + 1.0) * 0.5
+			# Moisture bilanciato: sea+river contano meno (0.30+0.30), noise locali
+			# 0.25, biome 0.30 → bande climatiche distinguibili.
+			var moisture: float  = clampf(0.10 + 0.30 * sea_moist + 0.30 * riv_moist + 0.25 * n_moist + 0.30 * b_moist - 0.25, 0.0, 1.0)
 
 			var elev: float = WorldData.elevation[i]
 			var f: int      = WorldData.flags[i]
@@ -740,25 +718,26 @@ func _step_ecoregions(phase_seed: int) -> void:
 				new_eco = _OvConsts.Ecoregion.COAST
 			elif (f & WorldData.FLAG_RIVER) != 0:
 				new_eco = _OvConsts.Ecoregion.RIVERLAND
-			elif elev > 0.88:
+			# [redesign-v2 Fase 16g] Soglie abbassate per più mountain/peak area.
+			elif elev > 0.80:
 				new_eco = _OvConsts.Ecoregion.MOUNTAIN_PEAK
-			elif elev > 0.70:
+			elif elev > 0.62:
 				new_eco = _OvConsts.Ecoregion.MOUNTAIN
-			elif elev > 0.55:
+			elif elev > 0.48:
 				new_eco = _OvConsts.Ecoregion.HIGHLANDS
-			elif elev > 0.38:
-				if moisture > 0.65:
+			elif elev > 0.34:
+				if moisture > 0.62:
 					new_eco = _OvConsts.Ecoregion.FOREST
-				elif moisture < 0.30:
+				elif moisture < 0.38:
 					new_eco = _OvConsts.Ecoregion.DRY_HILLS
 				else:
 					new_eco = _OvConsts.Ecoregion.HILLS
 			else:
-				if elev < 0.15 and moisture > 0.70:
+				if elev < 0.15 and moisture > 0.68:
 					new_eco = _OvConsts.Ecoregion.WETLANDS
-				elif moisture > 0.65:
+				elif moisture > 0.62:
 					new_eco = _OvConsts.Ecoregion.FOREST
-				elif moisture < 0.25:
+				elif moisture < 0.35:
 					new_eco = _OvConsts.Ecoregion.DRY_HILLS
 				else:
 					new_eco = _OvConsts.Ecoregion.PLAINS
@@ -863,12 +842,16 @@ func _bfs_distance_from_lake() -> PackedInt32Array:
 
 func _step_power_centers(phase_seed: int) -> Array:
 	var w: int = _OvConsts.WORLD_SIZE_TILES
+	var half: int = w / 2
 	var rng := RandomNumberGenerator.new()
 	rng.seed = phase_seed
 
 	var dist_sea: PackedInt32Array  = _bfs_distance_from_flag(true, false)
 	var dist_lake: PackedInt32Array = _bfs_distance_from_lake()
-	var candidates: Array = []
+
+	# [redesign-v2 Fase 16g] Quadrant-based picking: 1 city per quadrante (NW/NE/SW/SE)
+	# Garantisce spread reale invece di sortire per centroide (che addensava al centro).
+	var by_quadrant: Array = [[], [], [], []]
 
 	for y: int in range(8, w - 8):
 		for x: int in range(8, w - 8):
@@ -902,62 +885,46 @@ func _step_power_centers(phase_seed: int) -> Array:
 			score -= edge_pen
 			score += rng.randf() * 0.3
 			if score > 1.5:
-				candidates.append({"pos": Vector2i(x, y), "score": score})
+				var qi: int = (1 if x >= half else 0) + (2 if y >= half else 0)
+				(by_quadrant[qi] as Array).append({"pos": Vector2i(x, y), "score": score})
 
-	candidates.sort_custom(func(a: Variant, b: Variant) -> bool:
-		return (a as Dictionary)["score"] > (b as Dictionary)["score"]
-	)
+	# Ordina ciascun quadrante per score desc
+	for qi: int in 4:
+		(by_quadrant[qi] as Array).sort_custom(func(a: Variant, b: Variant) -> bool:
+			return (a as Dictionary)["score"] > (b as Dictionary)["score"]
+		)
 
+	# Picking: 1 per quadrante, MIN_CITY_DIST come constraint inter-quadrante
 	var picked: Array = []
-	for c: Variant in candidates:
-		if picked.size() >= N_POWER_CENTERS:
-			break
-		var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
-		var too_close: bool = false
-		for p: Variant in picked:
-			if (pos - ((p as Dictionary)["pos"] as Vector2i)).length() < MIN_CITY_DIST:
-				too_close = true
-				break
-		if not too_close:
-			picked.append(c)
-
-	if picked.size() < N_POWER_CENTERS:
-		picked.clear()
-		for c: Variant in candidates:
-			if picked.size() >= N_POWER_CENTERS:
-				break
+	for qi: int in 4:
+		var quad: Array = by_quadrant[qi] as Array
+		var found: bool = false
+		for c: Variant in quad:
 			var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
 			var too_close: bool = false
 			for p: Variant in picked:
-				if (pos - ((p as Dictionary)["pos"] as Vector2i)).length() < float(MIN_CITY_DIST) * 0.7:
+				if (pos - ((p as Dictionary)["pos"] as Vector2i)).length() < float(MIN_CITY_DIST):
 					too_close = true
 					break
 			if not too_close:
 				picked.append(c)
+				found = true
+				break
+		# Fallback se MIN_CITY_DIST troppo restrittivo: rilascia a 0.7×
+		if not found:
+			for c: Variant in quad:
+				var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
+				var too_close: bool = false
+				for p: Variant in picked:
+					if (pos - ((p as Dictionary)["pos"] as Vector2i)).length() < float(MIN_CITY_DIST) * 0.7:
+						too_close = true
+						break
+				if not too_close:
+					picked.append(c)
+					break
 
+	# Faction assignment ordine fisso NW=Cattedra, NE=Almerici, SW=Valtieri, SE=Malcorvi
 	var factions: Array = [FACTION_CATTEDRA, FACTION_ALMERICI, FACTION_VALTIERI, FACTION_MALCORVI]
-
-	# Centroide mainland (escluso LAKE e SEA)
-	var land_count: int = 0
-	var sum_x: int = 0
-	var sum_y: int = 0
-	for y: int in w:
-		for x: int in w:
-			var eco: int = WorldData.ecoregion[y * w + x]
-			if eco != _OvConsts.Ecoregion.SEA and eco != _OvConsts.Ecoregion.LAKE:
-				sum_x += x
-				sum_y += y
-				land_count += 1
-	var cx: float = float(sum_x) / max(1.0, float(land_count))
-	var cy: float = float(sum_y) / max(1.0, float(land_count))
-
-	picked.sort_custom(func(a: Variant, b: Variant) -> bool:
-		var pa: Vector2i = (a as Dictionary)["pos"] as Vector2i
-		var pb: Vector2i = (b as Dictionary)["pos"] as Vector2i
-		var da: float = Vector2(float(pa.x) - cx, float(pa.y) - cy).length()
-		var db: float = Vector2(float(pb.x) - cx, float(pb.y) - cy).length()
-		return da < db
-	)
 
 	var result: Array = []
 	for pid: int in picked.size():
@@ -1189,57 +1156,10 @@ func _nearest_walkable(center: Vector2i, radius: int) -> Vector2i:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# STEP 11c — Bridges (ponti sui fiumi vicini agli insediamenti)
-# ═══════════════════════════════════════════════════════════════════════════════
-
-func _step_bridges() -> void:
-	var w: int = _OvConsts.WORLD_SIZE_TILES
-	var n: int = _OvConsts.WORLD_TOTAL_TILES
-
-	var candidate_bridges: Array = []
-	for site: Site in WorldData.sites:
-		if site.site_type != _SiteCls.TYPE_CITY and site.site_type != _SiteCls.TYPE_SETTLEMENT:
-			continue
-		var sp: Vector2i = site.position
-		var best_idx: int = -1
-		var best_dist: int = MAX_BRIDGE_DIST + 1
-		for i: int in n:
-			if (WorldData.flags[i] & WorldData.FLAG_RIVER) == 0:
-				continue
-			if WorldData.ecoregion[i] == _OvConsts.Ecoregion.LAKE:
-				continue
-			var rx: int = i % w
-			var ry: int = i / w
-			var d: int = abs(rx - sp.x) + abs(ry - sp.y)
-			if d < best_dist:
-				best_dist = d
-				best_idx = i
-		if best_idx != -1 and best_dist <= MAX_BRIDGE_DIST:
-			candidate_bridges.append({"river_idx": best_idx, "dist": best_dist})
-
-	candidate_bridges.sort_custom(func(a: Variant, b: Variant) -> bool:
-		return int((a as Dictionary)["dist"]) < int((b as Dictionary)["dist"])
-	)
-
-	var placed_positions: Array = []
-	for c: Variant in candidate_bridges:
-		var river_idx: int = int((c as Dictionary)["river_idx"])
-		var pos: Vector2i = Vector2i(river_idx % w, river_idx / w)
-		var too_close: bool = false
-		for p: Variant in placed_positions:
-			var pp: Vector2i = p as Vector2i
-			var ddx: int = pos.x - pp.x
-			var ddy: int = pos.y - pp.y
-			if ddx * ddx + ddy * ddy < MIN_BRIDGE_SPACING * MIN_BRIDGE_SPACING:
-				too_close = true
-				break
-		if not too_close:
-			WorldData.flags[river_idx] = WorldData.flags[river_idx] | WorldData.FLAG_BRIDGE
-			placed_positions.append(pos)
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# STEP 11d — Roads (A* MST, LAKE/RIVER-senza-bridge impassable, bridge cost=1.0)
+# STEP 11c — Roads + Bridges (A* MST; river-crossing del path → FLAG_BRIDGE)
+# [redesign-v2 Fase 16g] Ponti non più piazzati a priori vicino ai siti, ma
+# esattamente dove l'A* attraversa un fiume → niente ponti orfani, niente città
+# isolate da fiumi senza ponte.
 # ═══════════════════════════════════════════════════════════════════════════════
 
 func _step_roads(_phase_seed: int) -> void:
@@ -1278,6 +1198,8 @@ func _step_roads(_phase_seed: int) -> void:
 			if mst_edges.size() == cities.size() - 1:
 				break
 
+	# [redesign-v2 Fase 16g] Path A* attraversa river con costo alto ma non bloccante;
+	# i tile river attraversati ricevono FLAG_BRIDGE oltre a FLAG_ROAD.
 	for e: Variant in mst_edges:
 		var ed: Dictionary = e as Dictionary
 		var from: Vector2i = cities[int(ed["a"])] as Vector2i
@@ -1286,7 +1208,12 @@ func _step_roads(_phase_seed: int) -> void:
 		for pos_v: Variant in path:
 			var pos: Vector2i = pos_v as Vector2i
 			var i: int = pos.y * w + pos.x
-			WorldData.flags[i] = WorldData.flags[i] | WorldData.FLAG_ROAD
+			var existing: int = WorldData.flags[i]
+			var new_flags: int = existing | WorldData.FLAG_ROAD
+			# Se il tile è river senza bridge, piazzane uno qui: la road ci passa sopra.
+			if (existing & WorldData.FLAG_RIVER) != 0 and (existing & WorldData.FLAG_BRIDGE) == 0:
+				new_flags = new_flags | WorldData.FLAG_BRIDGE
+			WorldData.flags[i] = new_flags
 
 
 func _uf_find(parent: PackedInt32Array, x: int) -> int:
@@ -1356,11 +1283,13 @@ func _astar_road(from: Vector2i, to: Vector2i) -> Array:
 
 
 func _road_cost(eco: int, flags: int) -> float:
-	# Fiume senza ponte = impassabile per road
+	# [redesign-v2 Fase 16g] Fiume senza ponte: costo alto ma traversabile.
+	# L'A* preferirà ponti esistenti / passaggi naturali, ma se deve attraversare
+	# (es. città isolate da un fiume) lo fa e _step_roads piazza FLAG_BRIDGE.
 	if (flags & WorldData.FLAG_RIVER) != 0:
 		if (flags & WorldData.FLAG_BRIDGE) != 0:
-			return 1.0  # ponte: costo basso, le strade ci convergono
-		return 1e9
+			return 1.0
+		return 8.0  # costo "attraversare fiume e costruire ponte"
 	match eco:
 		_OvConsts.Ecoregion.SEA:           return 1e9
 		_OvConsts.Ecoregion.LAKE:          return 1e9
