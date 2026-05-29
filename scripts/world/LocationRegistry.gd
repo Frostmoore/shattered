@@ -76,14 +76,18 @@ func _generate_local_map_stub(map_id: String, site_id: String) -> MapData:
 	data.type = "local_map_stub"
 	data.width = 20
 	data.height = 20
-	data.player_start = Vector2i(10, 17)
+	# Player al centro così la stanza è centrata nel viewport
+	data.player_start = Vector2i(10, 10)
 	data.add_border_walls()
 	# Recupera il sito per leggere position e display_name
 	var site: Site = WorldData.get_site_by_id(site_id) if WorldData.is_initialized else null
 	var overworld_target: Vector2i = site.position if site != null else Vector2i.ZERO
 	var site_name: String = site.display_name if site != null else site_id
-	# Transizione di ritorno overworld (al tile sud, davanti al player start)
+	# 4 uscite (una per lato) così è facile uscire ovunque tu vada
 	data.add_transition(Vector2i(10, 18), "overworld", "overworld", overworld_target)
+	data.add_transition(Vector2i(10,  1), "overworld", "overworld", overworld_target)
+	data.add_transition(Vector2i( 1, 10), "overworld", "overworld", overworld_target)
+	data.add_transition(Vector2i(18, 10), "overworld", "overworld", overworld_target)
 	data.metadata = {
 		"name": site_name,
 		"site_id": site_id,

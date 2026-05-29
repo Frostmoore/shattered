@@ -196,8 +196,8 @@ func _try_interact() -> void:
 		var s: Site = WorldData.get_site_at(grid_position)
 		if s != null:
 			var local_map_id: String = s.get_local_map_id()
-			# player_start del template = entry tile interno
-			var entry: Vector2i = Vector2i(10, 17)
+			# Stub center entry — coerente con player_start del MapData stub
+			var entry: Vector2i = Vector2i(10, 10)
 			WorldManager.change_map(local_map_id, entry)
 			return
 	# Save point: player stands on it and presses interact.

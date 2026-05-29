@@ -116,8 +116,10 @@ func can_save_here() -> bool:
 	var current_map: BaseMap = WorldManager.get_current_map()
 	if current_map == null:
 		return false
-	# [redesign-v2 Fase 8 hotfix] Overworld: save sempre disponibile (no save points).
-	if current_map.map_type == "overworld":
+	# [redesign-v2 Fase 8/9 hotfix] Overworld + local_map_stub: save sempre disponibile.
+	# Sull'overworld non esistono save points. Negli stub neanche; in attesa che
+	# i template handcrafted (Fase 10+) introducano save points specifici.
+	if current_map.map_type in ["overworld", "local_map_stub"]:
 		return true
 	return current_map.has_save_point_at(GameState.player_position)
 
