@@ -178,21 +178,30 @@ func _trigger_random_encounter(pos: Vector2i) -> void:
 	WorldManager.change_map(s.get_local_map_id(), Vector2i(-1, -1))
 
 
-# Stessa logica di WorldGenerator._pick_wild_subtype (duplicata per disaccoppiare
-# OverworldMap dal generator). Bias per ecoregion: bandit più freq in plains/coast,
-# creature più freq in foreste/mountain.
+# Weighted picker a 3 vie: tutti i sub_type spawnano ovunque, solo con pesi
+# diversi per ecoregion. Evita il "monopolio" di un sub_type in una zona.
+# Stessa logica di WorldGenerator._pick_wild_subtype (vedi commento lì).
 func _pick_encounter_subtype(eco_name: String) -> String:
-	if randf() < 0.20:
-		return "surface_ruins"
-	var bandit_bias: float = 0.50
+	var weights: Dictionary
 	match eco_name:
-		"plains", "coast", "riverland":         bandit_bias = 0.75
-		"hills", "dry_hills":                   bandit_bias = 0.60
-		"forest":                                bandit_bias = 0.40
-		"dense_forest", "highlands":             bandit_bias = 0.15
-		"wetlands", "mountain", "mountain_peak": bandit_bias = 0.10
-	if randf() < bandit_bias:
-		return "bandit_camp"
+		"plains", "coast", "riverland":
+			weights = {"bandit_camp": 50, "creature_lair": 25, "surface_ruins": 25}
+		"hills", "dry_hills":
+			weights = {"bandit_camp": 45, "creature_lair": 30, "surface_ruins": 25}
+		"forest":
+			weights = {"bandit_camp": 30, "creature_lair": 45, "surface_ruins": 25}
+		"dense_forest", "highlands":
+			weights = {"bandit_camp": 20, "creature_lair": 55, "surface_ruins": 25}
+		"wetlands", "mountain", "mountain_peak":
+			weights = {"bandit_camp": 15, "creature_lair": 60, "surface_ruins": 25}
+		_:
+			weights = {"bandit_camp": 33, "creature_lair": 33, "surface_ruins": 34}
+	var r: int = randi() % 100
+	var acc: int = 0
+	for key: String in ["bandit_camp", "creature_lair", "surface_ruins"]:
+		acc += int(weights[key])
+		if r < acc:
+			return key
 	return "creature_lair"
 
 

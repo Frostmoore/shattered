@@ -23,8 +23,8 @@ const SEED_ROADS:   int = 0x20AD_5CD2
 # Cities restano 4 (signorie fisse). MIN_SITE_DIST aumentato per spread reale.
 const N_POWER_CENTERS:     int = 4
 const N_SETTLEMENTS:       int = 36
-const N_DUNGEON_ENTRANCES: int = 18
-const N_WILD_SITES:        int = 45
+const N_DUNGEON_ENTRANCES: int = 33
+const N_WILD_SITES:        int = 30
 const MIN_SITE_DIST:       int = 20
 const MIN_CITY_DIST:       int = 90
 
@@ -1327,18 +1327,30 @@ func _faction_for_power_id(pid: int, power_centers: Array) -> String:
 	return ""
 
 
+# [redesign-v2 Fase 16h.1] Weighted picker a 3 vie: tutti i sub_type spawnano
+# ovunque, solo con pesi differenti per ecoregion. Niente più "monopolio" di un
+# sub_type in una zona (es. solo creature_lair in foresta).
 func _pick_wild_subtype(eco_name: String, rng: RandomNumberGenerator) -> String:
-	if rng.randf() < 0.20:
-		return "surface_ruins"
-	var bandit_bias: float = 0.50
+	var weights: Dictionary
 	match eco_name:
-		"plains", "coast", "riverland": bandit_bias = 0.75
-		"hills", "dry_hills":           bandit_bias = 0.60
-		"forest":                        bandit_bias = 0.40
-		"dense_forest", "highlands":     bandit_bias = 0.15
-		"wetlands", "mountain", "mountain_peak": bandit_bias = 0.10
-	if rng.randf() < bandit_bias:
-		return "bandit_camp"
+		"plains", "coast", "riverland":
+			weights = {"bandit_camp": 50, "creature_lair": 25, "surface_ruins": 25}
+		"hills", "dry_hills":
+			weights = {"bandit_camp": 45, "creature_lair": 30, "surface_ruins": 25}
+		"forest":
+			weights = {"bandit_camp": 30, "creature_lair": 45, "surface_ruins": 25}
+		"dense_forest", "highlands":
+			weights = {"bandit_camp": 20, "creature_lair": 55, "surface_ruins": 25}
+		"wetlands", "mountain", "mountain_peak":
+			weights = {"bandit_camp": 15, "creature_lair": 60, "surface_ruins": 25}
+		_:
+			weights = {"bandit_camp": 33, "creature_lair": 33, "surface_ruins": 34}
+	var r: int = rng.randi_range(0, 99)
+	var acc: int = 0
+	for key: String in ["bandit_camp", "creature_lair", "surface_ruins"]:
+		acc += int(weights[key])
+		if r < acc:
+			return key
 	return "creature_lair"
 
 
