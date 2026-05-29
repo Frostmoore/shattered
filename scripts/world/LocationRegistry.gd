@@ -33,6 +33,15 @@ func register_prebuilt(id: String, data: MapData) -> void:
 func get_or_generate(id: String) -> MapData:
 	if _cache.has(id):
 		return _cache[id] as MapData
+	# [redesign-v2 Fase 9] IDs "loc_<site_id>" → generano local map stub on-demand
+	# anche se mai registrate (i Site del WorldData non si auto-registrano).
+	if id.begins_with("loc_") and not _definitions.has(id):
+		var site_id: String = id.substr(4)
+		var data: MapData = _generate_local_map_stub(id, site_id)
+		_cache[id] = data
+		# Auto-register cosi' save/load la trovano. Type custom per scene routing.
+		_definitions[id] = {"type": "local_map_stub", "params": {"site_id": site_id}}
+		return data
 	if not _definitions.has(id):
 		push_error("LocationRegistry: unknown location: " + id)
 		return null
@@ -45,10 +54,41 @@ func get_or_generate(id: String) -> MapData:
 			return _prebuilt[id] as MapData
 		push_error("LocationRegistry: prebuilt data missing for: " + id)
 		return null
+	if type == "local_map_stub":
+		# Re-generate (cheap stub) ogni volta che il cache lo richiede.
+		var site_id: String = str((def["params"] as Dictionary).get("site_id", id.substr(4)))
+		var data: MapData = _generate_local_map_stub(id, site_id)
+		_cache[id] = data
+		return data
 	var p: Dictionary = (def["params"] as Dictionary).duplicate(true)
 	p["id"] = id
-	var data: MapData = _generate(type, p)
-	_cache[id] = data
+	var data2: MapData = _generate(type, p)
+	_cache[id] = data2
+	return data2
+
+
+# [redesign-v2 Fase 9] Stub local map: stanza 20x20 vuota con una transizione
+# di ritorno all'overworld sul tile sud. Placeholder finche' Fase 10+ non
+# costruisce i template handcrafted veri.
+func _generate_local_map_stub(map_id: String, site_id: String) -> MapData:
+	var data := MapData.new()
+	data.id = map_id
+	data.type = "local_map_stub"
+	data.width = 20
+	data.height = 20
+	data.player_start = Vector2i(10, 17)
+	data.add_border_walls()
+	# Recupera il sito per leggere position e display_name
+	var site: Site = WorldData.get_site_by_id(site_id) if WorldData.is_initialized else null
+	var overworld_target: Vector2i = site.position if site != null else Vector2i.ZERO
+	var site_name: String = site.display_name if site != null else site_id
+	# Transizione di ritorno overworld (al tile sud, davanti al player start)
+	data.add_transition(Vector2i(10, 18), "overworld", "overworld", overworld_target)
+	data.metadata = {
+		"name": site_name,
+		"site_id": site_id,
+		"stub": true,
+	}
 	return data
 
 

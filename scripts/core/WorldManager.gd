@@ -13,10 +13,12 @@ func _update_tile_size(_ignore: Variant = null) -> void:
 	tile_size = int(BASE_tile_size * SettingsManager.zoom_level)
 
 const TYPE_SCENES: Dictionary = {
-	"overworld": "res://scenes/world/OverworldMap.tscn",
-	"village":   "res://scenes/world/VillageMap.tscn",
-	"dungeon":   "res://scenes/world/DungeonMap.tscn",
-	"building":  "res://scenes/world/BuildingMap.tscn",
+	"overworld":       "res://scenes/world/OverworldMap.tscn",
+	"village":         "res://scenes/world/VillageMap.tscn",
+	"dungeon":         "res://scenes/world/DungeonMap.tscn",
+	"building":        "res://scenes/world/BuildingMap.tscn",
+	# [redesign-v2 Fase 9] Stub local map riusa la scena village (BaseMap base).
+	"local_map_stub":  "res://scenes/world/VillageMap.tscn",
 }
 
 var _current_map_node: BaseMap = null

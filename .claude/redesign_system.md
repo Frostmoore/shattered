@@ -1038,7 +1038,7 @@ Fasi 1-14 ✅.
 | 7 | WorldGenerator pipeline completa | ✅ |
 | 8 | OverworldMap v2 + rendering + FOW + FOV + fast-travel | ✅ |
 | 8b | Viewport weather effects (rain/snow/lightning) | ⏳ |
-| 9 | Site → local map transition | ⏳ |
+| 9 | Site → local map transition | ✅ |
 | 10 | Local map templates handcrafted (settlement + city) | ⏳ |
 | 11 | Dungeon entrance + bridge | ⏳ |
 | 12 | Wild site procedurale | ⏳ |

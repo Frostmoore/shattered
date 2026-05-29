@@ -20,6 +20,12 @@ const TYPE_WILD:             String = "wild"
 @export var local_map_state: Dictionary = {}   # state persistente dopo l'ingresso
 
 
+# [redesign-v2 Fase 9] Helper: id mappa locale registrata in LocationRegistry.
+# Prefisso "loc_" per riconoscimento facile + collisioni evitate con altri map_id.
+func get_local_map_id() -> String:
+	return "loc_" + id
+
+
 # Serializzazione binaria-friendly: Vector2i → [x, y] Array per JSON.
 func to_dict() -> Dictionary:
 	return {

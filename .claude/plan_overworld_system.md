@@ -194,11 +194,12 @@ class_name Site extends Resource
 - [x] River overlay `~`, road overlay `=`
 - [x] Aggiorna `current_ecoregion` + `current_signoria_id` su player move
 
-### Fase 4 — Siti + ingresso local map
+### Fase 4 — Siti + ingresso local map (Fase 9 redesign ✅ infrastruttura)
 - [x] Site placement nel WorldGenerator (Fase 7 redesign)
-- [ ] Player su tile sito → premi E → carica local map del sito (Fase 9 redesign)
-- [ ] Salvataggio `local_map_state` del sito al ritorno sull'overworld (Fase 9 redesign)
-- [ ] Fast-travel UI → spostato in Fase 8 redesign (parte del rendering overworld)
+- [x] Player su tile sito → premi E → carica local map del sito (stub Fase 9)
+- [x] Salvataggio `local_map_state` del sito al ritorno sull'overworld (via LocationRegistry._states)
+- [x] Fast-travel UI → spostato in Fase 8 redesign (parte del rendering overworld)
+- [ ] Template handcrafted veri (Fase 10-12 redesign): settlement, city, dungeon_entrance, wild_site
 
 ### Fase 5 — Save/load
 - [ ] Salva `WorldData` interamente (è piccolo, niente streaming)

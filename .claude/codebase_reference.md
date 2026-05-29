@@ -59,6 +59,17 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 9 ✅ — Site → local map transition system (stub)**:
+- `Site.gd` — aggiunto `get_local_map_id() -> String` ritorna `"loc_" + id`. Prefisso `loc_` per distinguere dai map_id legacy.
+- `LocationRegistry.get_or_generate(id)` — riconosce `loc_*` non registrato → auto-genera stub on-demand via `_generate_local_map_stub(map_id, site_id)` e auto-registra (così save/load lo trova). Tipo registrato: `"local_map_stub"`.
+- `_generate_local_map_stub(map_id, site_id)` — stub 20×20 con border walls, `player_start = (10, 17)`, una transition a (10, 18) target `("overworld", "overworld", site.position)`. Metadata `{name: site.display_name, site_id, stub: true}`.
+- `WorldManager.TYPE_SCENES` — aggiunto `"local_map_stub" → "res://scenes/world/VillageMap.tscn"` (riusa BaseMap-only scene).
+- `Player._try_interact` su overworld + site tile → `WorldManager.change_map(site.get_local_map_id(), Vector2i(10, 17))`. Sostituisce la notifica stub precedente.
+- **Flusso**: overworld → E su sito → carica stub local map 20×20 → player a (10, 17) → walk south su (10, 18) = transition → return overworld al tile del site.
+- **Persistence**: LocationRegistry._cache + _states salvano stato per ogni `loc_<id>`. Re-entry stessa local map preserva (anche se lo stub corrente è vuoto). Save/load: `_definitions` con type `"local_map_stub"` deserializzato → rigenera stub on demand al primo accesso post-load.
+- **Theme rendering**: stub usa fallback "dungeon" in MapRenderer._get_theme (grigio scuro). Va bene per placeholder. Sostituito quando templates handcrafted arrivano in Fase 10+.
+- **Niente NPC/nemici/loot/save-point** nello stub. Just infrastructure per la transizione.
+
 **Fase 8 ✅ — OverworldMap v2 + rendering + FOW + FOV + fast-travel**:
 - `scripts/world/OverworldMap.gd` — riscritto da empty stub. Override `populate(_data, _state)` legge `WorldData`, ignora MapData entity_defs/walls. `is_blocked_tile(pos)` query `WorldData.is_walkable`. `is_tile_seen(pos)` query `WorldData.is_tile_revealed`. `is_tile_visible(pos)` check radius `FOV_RADIUS_OW = 12` da player. Override `_compute_fov` (no-op), `_on_day_slot_changed` (no light sources), `_get_player_fov_radius`. `_find_initial_spawn` → cattedra > prima city > centro mappa.
 - `_on_player_moved(pos)` su overworld: `WorldData.reveal_around(x, y, 12)` (FOW bit), aggiorna `current_ecoregion` + `current_signoria_id` (lookup via `city_<pid>` site), emette `EventBus.ecoregion_changed` / `signoria_changed` / `location_revealed` su discovery sito.

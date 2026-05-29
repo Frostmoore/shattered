@@ -191,12 +191,14 @@ func _try_interact() -> void:
 	var map: BaseMap = WorldManager.get_current_map() as BaseMap
 	if map == null:
 		return
-	# [redesign-v2 Fase 8 hotfix] Overworld: stub interazione site (Fase 9 vera).
+	# [redesign-v2 Fase 9] Overworld: E su tile sito → entra in local map.
 	if map.map_type == "overworld" and WorldData.is_initialized:
 		var s: Site = WorldData.get_site_at(grid_position)
 		if s != null:
-			EventBus.notification_shown.emit(Notification.warning(
-				"%s — entry non ancora implementato (Fase 9)" % s.display_name))
+			var local_map_id: String = s.get_local_map_id()
+			# player_start del template = entry tile interno
+			var entry: Vector2i = Vector2i(10, 17)
+			WorldManager.change_map(local_map_id, entry)
 			return
 	# Save point: player stands on it and presses interact.
 	if map.has_save_point_at(grid_position):
