@@ -22,6 +22,25 @@ func generate_new_world(world_name: String, world_seed: int = -1) -> void:
 	# `generate()` chiama internamente `WorldData.initialize(seed)`.
 	WorldGenerator.generate(seed)
 
+	# [redesign-v2 Fase 9 hotfix3] Spawn iniziale alla cattedra. Senza questo,
+	# GameState.player_position parte a (0, 0) → in molti seed quel tile è
+	# walkable (terra a nord) → OverworldMap.populate non rileva needs_spawn
+	# e il player resta in alto a sinistra invece di andare alla cattedra.
+	var spawn_set: bool = false
+	for s_v in WorldData.sites:
+		var s: Site = s_v as Site
+		if s.site_type == "city" and s.faction_id == "cattedra_canone":
+			GameState.player_position = s.position
+			spawn_set = true
+			break
+	if not spawn_set:
+		for s_v in WorldData.sites:
+			var s: Site = s_v as Site
+			if s.site_type == "city":
+				GameState.player_position = s.position
+				spawn_set = true
+				break
+
 	# ── Generate procedural dungeon (all floors) before registering overworld,
 	#    so we know where floor 1's entrance is (needed for overworld transition target).
 	var dungeon_id: String = "dungeon_01"
