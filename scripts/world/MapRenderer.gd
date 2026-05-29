@@ -282,16 +282,25 @@ func _draw_overworld(map: BaseMap) -> void:
 			var ch: String
 			var col: Color
 
-			# Sea → bg blu solido (no char)
+			# Sea / Lake → bg solido (no char)
 			if eco == _OvConstsR.Ecoregion.SEA:
 				draw_rect(Rect2(x * _cell, y * _cell, _cell, _cell), _OW_SEA)
 				continue
+			if eco == _OvConstsR.Ecoregion.LAKE:
+				draw_rect(Rect2(x * _cell, y * _cell, _cell, _cell),
+						_OvConstsR.ECOREGION_COLORS.get("lake", Color(0.20, 0.40, 0.65)) as Color)
+				continue
 
-			# Road overlay (priorità sopra eco)
+			# Ordine overlay: road > bridge > big_river > river > ecoregion
 			if (f & WorldData.FLAG_ROAD) != 0:
 				ch  = _OvConstsR.ROAD_CHAR
 				col = _OvConstsR.ROAD_COLOR
-			# River overlay
+			elif (f & WorldData.FLAG_BRIDGE) != 0:
+				ch  = _OvConstsR.BRIDGE_CHAR
+				col = _OvConstsR.BRIDGE_COLOR
+			elif (f & WorldData.FLAG_BIG_RIVER) != 0:
+				ch  = _OvConstsR.BIG_RIVER_CHAR
+				col = _OvConstsR.BIG_RIVER_COLOR
 			elif (f & WorldData.FLAG_RIVER) != 0:
 				ch  = _OvConstsR.RIVER_CHAR
 				col = _OvConstsR.RIVER_COLOR

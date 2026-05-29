@@ -226,9 +226,11 @@ func _start_new_game(world_name: String, char_name: String,
 		_reset_game_state(world_name, char_name, permadeath_enabled, class_id, start_minutes)
 		WorldSaveManager.load_world(world_name)
 		LocationRegistry.clear_states()
+		if not WorldData.is_initialized:
+			await WorldSaveManager.generate_new_world(world_name)
 	else:
 		_reset_game_state(world_name, char_name, permadeath_enabled, class_id)
-		WorldSaveManager.generate_new_world(world_name)
+		await WorldSaveManager.generate_new_world(world_name)
 	# [redesign-v2 Fase 9 hotfix4] Spawn iniziale nella stub della cattedra
 	# (insediamento di partenza). Quando il player esce torna sull'overworld
 	# al tile della cattedra. Fallback: prima city. Fallback finale: overworld (5, 5).
@@ -338,7 +340,7 @@ func _on_restart() -> void:
 		return
 	WorldManager.discard_current_map()
 	_reset_game_state(world_name, char_name, was_permadeath)
-	WorldSaveManager.generate_new_world(world_name)
+	await WorldSaveManager.generate_new_world(world_name)
 	get_tree().paused = false
 	game_over.hide_panel()
 	# [redesign-v2 Fase 9 hotfix4] Spawn nella stub della cattedra anche dopo restart

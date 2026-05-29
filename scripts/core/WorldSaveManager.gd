@@ -15,14 +15,18 @@ func get_world_data_path(world_name: String) -> String:
 func generate_new_world(world_name: String, world_seed: int = -1) -> void:
 	LocationRegistry.clear()
 	GameState.world_name = world_name
-	var seed: int = world_seed if world_seed >= 0 else randi()
-	GameState.world_seed = seed
+	var gen_seed: int = world_seed if world_seed >= 0 else randi()
+	GameState.world_seed = gen_seed
 
-	# [redesign-v2 Fase 7] Genera overworld v2 (300×300) via pipeline 8-step.
-	# `generate()` chiama internamente `WorldData.initialize(seed)`.
-	# Lo spawn iniziale del player viene risolto in Main._resolve_initial_spawn
-	# (Fase 9 hotfix4): spawna direttamente dentro la stub della cattedra.
-	WorldGenerator.generate(seed)
+	# [redesign-v2 Fase 16f] LoadingScreen modale durante generazione async.
+	var loading: Node = load("res://scripts/ui/LoadingScreen.gd").new()
+	get_tree().root.add_child(loading)
+	loading.call("show_with_seed", gen_seed)
+	WorldGenerator.progress_updated.connect(loading.on_progress)
+	WorldGenerator.generation_finished.connect(loading.on_finished)
+
+	# Pipeline v2 asincrona: await garantisce che lo spawn avvenga dopo il completamento.
+	await WorldGenerator.generate(gen_seed)
 
 	# [redesign-v2 Fase 11] Dungeon non più hardcoded a "dungeon_01": ogni
 	# dungeon_entrance site ha il proprio dungeon dedicato, generato lazy al
@@ -32,7 +36,7 @@ func generate_new_world(world_name: String, world_seed: int = -1) -> void:
 	# Default GameBalance values per persistenza (saved with the world).
 	# (Verranno aggiornati nei singoli dungeon a generazione lazy.)
 	var meta_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	meta_rng.seed = seed ^ 0x9E3779B9
+	meta_rng.seed = gen_seed ^ 0x9E3779B9
 	var player_level: int = GameState.level
 	var enemy_balance: Dictionary = GameBalance.roll_enemy_balance(meta_rng, player_level)
 	GameState.danger_rating = int(enemy_balance.get("danger_rating", 1))
@@ -170,7 +174,10 @@ func load_world(world_name: String) -> bool:
 	# Save vecchi pre-Fase 6 non hanno world_data.bin: WorldData resta non-inizializzato.
 	var wd_path: String = get_world_data_path(world_name)
 	if FileAccess.file_exists(wd_path):
-		WorldData.load_from_file(wd_path)
+		if not WorldData.load_from_file(wd_path):
+			# Version mismatch (e.g. v1 save loaded with v2 code): reset.
+			# Caller può rilevare via !WorldData.is_initialized e rigenerare.
+			WorldData.reset()
 	else:
 		WorldData.reset()
 
