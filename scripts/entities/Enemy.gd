@@ -14,7 +14,10 @@ func setup(data: Dictionary) -> void:
 	display_name    = EnemyRegistry.get_display_name(enemy_data_id)
 	level           = int(data.get("level", GameState.level))
 	dex             = int(data.get("dex", 5))
-	xp_reward       = data.get("xp_reward", 0)
+	xp_reward = int(data.get("xp_reward", 0))
+	if xp_reward == 0:
+		var _tpl: Dictionary = EnemyRegistry.get_enemy_data(enemy_data_id)
+		xp_reward = int(_tpl.get("xp_reward", 0))
 	is_boss         = bool(data.get("boss", false))
 	detection_range = int(data.get("detection_range", 5))
 	faction = str(EnemyRegistry.get_enemy_data(enemy_data_id).get("faction_id", "enemy"))
