@@ -42,6 +42,17 @@ func get_or_generate(id: String) -> MapData:
 		# Auto-register cosi' save/load la trovano. Type custom per scene routing.
 		_definitions[id] = {"type": "local_map_stub", "params": {"site_id": site_id}}
 		return data
+	# [redesign-v2 Fase 11] IDs "dungeon_<site_id>_floor_<n>" → genera tutto il
+	# dungeon on demand al primo accesso del floor 1 (o qualsiasi piano). Tutti
+	# i piani vengono prebuilt+registered. Lazy = no costo all'inizio della partita.
+	if id.begins_with("dungeon_") and "_floor_" in id and not _definitions.has(id):
+		var sep_idx: int = id.find("_floor_")
+		var dungeon_prefix: String = id.substr(0, sep_idx)   # "dungeon_<site_id>"
+		_generate_site_dungeon(dungeon_prefix)
+		if _cache.has(id):
+			return _cache[id] as MapData
+		push_error("LocationRegistry: failed to lazy-generate " + id)
+		return null
 	if not _definitions.has(id):
 		push_error("LocationRegistry: unknown location: " + id)
 		return null
@@ -244,12 +255,12 @@ func _gen_dungeon_entrance_template(map_id: String, site_id: String, site: Site)
 	data.player_start = Vector2i(10, 5)
 	data.add_border_walls()
 
-	# Stair down centrale → dungeon procedurale floor 1.
-	# Riusiamo il dungeon "dungeon_01" generato in WorldSaveManager.generate_new_world.
-	# Sentinel target (-1, -1) → WorldManager userà MapData.player_start del floor 1
-	# (settato a entrance_pos da FloorGenerator) invece di hardcoded (2, 2) che
-	# spesso cade su un muro.
-	data.add_transition(Vector2i(10, 10), "dungeon_01_floor_1", "dungeon", Vector2i(-1, -1))
+	# [redesign-v2 Fase 11] Stair down centrale → dungeon dedicato per questo site.
+	# Lazy generation: la prima volta che il player ci entra, LocationRegistry
+	# genera tutti i floor del dungeon. Sentinel target (-1, -1) = usa
+	# MapData.player_start del floor 1 (entrance_pos).
+	var dungeon_floor1_id: String = "dungeon_%s_floor_1" % site_id
+	data.add_transition(Vector2i(10, 10), dungeon_floor1_id, "dungeon", Vector2i(-1, -1))
 
 	# Uscite ai bordi (no center perché c'è la scala)
 	_add_4_exits(data, site)
@@ -289,6 +300,99 @@ func _gen_wild_template(map_id: String, site_id: String, site: Site) -> MapData:
 		"stub":      true,
 	}
 	return data
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# [redesign-v2 Fase 11] Per-site dungeon generation (lazy)
+# ═══════════════════════════════════════════════════════════════════════════
+# Quando il player entra per la prima volta in un dungeon_<site_id>_floor_<n>,
+# genera TUTTI i floor del dungeon (multi-piano via FloorGenerator esistente)
+# con seed deterministico derivato da world_seed + site_id.
+# Tutti i floor vengono register_prebuilt → cached + serializzati al save.
+# Floor 1 stair UP target = "loc_<site_id>" (stub di origine, alla tile (10,10)
+# che è la posizione della scala down dentro la stub di dungeon_entrance).
+
+const _STUB_STAIR_DOWN_POS: Vector2i = Vector2i(10, 10)
+
+
+func _generate_site_dungeon(dungeon_prefix: String) -> void:
+	# dungeon_prefix = "dungeon_<site_id>"
+	var site_id: String = dungeon_prefix.substr(8)   # rimuovo "dungeon_"
+	var stub_id: String = "loc_" + site_id
+
+	# Seed deterministico: world_seed XOR hash(site_id)
+	var world_seed: int = GameState.world_seed
+	var dungeon_seed: int = world_seed ^ (site_id.hash() & 0x7FFFFFFF)
+
+	var player_level: int = GameState.level
+
+	var meta_rng := RandomNumberGenerator.new()
+	meta_rng.seed = dungeon_seed ^ 0x9E3779B9
+
+	var floor_count: int = GameBalance.roll_floor_count(meta_rng, player_level)
+	var enemy_balance: Dictionary = GameBalance.roll_enemy_balance(meta_rng, player_level)
+
+	# Pressure budgets (stessa logica di WorldSaveManager)
+	var danger_rating: int  = int(enemy_balance.get("danger_rating", 1))
+	var budget_curve: String = str(enemy_balance.get("budget_curve", "rising"))
+	var total: int      = GameBalance.total_pressure_budget(danger_rating, floor_count)
+	var boss_res: int   = roundi(float(total) * GameBalance.BOSS_RESERVE_RATIO)
+	var elite_res: int  = roundi(float(total) * GameBalance.ELITE_RESERVE_RATIO)
+	var available: int  = total - boss_res - elite_res
+	var budgets: Array[int] = GameBalance.floor_pressure_budgets(available, floor_count, budget_curve, meta_rng)
+	enemy_balance["floor_budgets"]           = budgets
+	enemy_balance["total_pressure_budget"]   = total
+	enemy_balance["boss_pressure_reserved"]  = boss_res
+	enemy_balance["elite_pressure_reserved"] = elite_res
+
+	# Genera tutti i floor
+	var floors: Array = []
+	var floor_rng := RandomNumberGenerator.new()
+	for i: int in floor_count:
+		floor_rng.seed = dungeon_seed + i * GameBalance.FLOOR_SEED_STRIDE
+		var result: Dictionary = FloorGenerator.generate(floor_rng, i + 1, floor_count, player_level, enemy_balance)
+		(result["data"] as MapData).id = "%s_floor_%d" % [dungeon_prefix, i + 1]
+		floors.append(result)
+
+	# Link transitions tra i floor + UP/DOWN agli estremi
+	for i: int in floor_count:
+		var floor_data: MapData = floors[i]["data"] as MapData
+
+		# transitions[0] = stair UP
+		if i == 0:
+			# Floor 1 UP → stub di origine alla tile (10, 10) (posizione della
+			# scala down del dungeon_entrance). Il player può scendere di nuovo
+			# o uscire dalla stub via altre transition cardinali.
+			floor_data.transitions[0]["target_id"]       = stub_id
+			floor_data.transitions[0]["target_type"]     = "local_map_stub"
+			floor_data.transitions[0]["target_position"] = _STUB_STAIR_DOWN_POS
+		else:
+			var prev_id: String     = "%s_floor_%d" % [dungeon_prefix, i]
+			var prev_exit: Vector2i = floors[i - 1]["exit_pos"] as Vector2i
+			floor_data.transitions[0]["target_id"]       = prev_id
+			floor_data.transitions[0]["target_type"]     = "dungeon"
+			floor_data.transitions[0]["target_position"] = prev_exit
+
+		# transitions[1] = stair DOWN
+		if i == floor_count - 1:
+			# Ultimo floor: DOWN ritorna anche al stub (no piani sotto).
+			# Visivamente sembra una scala chiusa ma funzionale come exit.
+			floor_data.transitions[1]["target_id"]       = stub_id
+			floor_data.transitions[1]["target_type"]     = "local_map_stub"
+			floor_data.transitions[1]["target_position"] = _STUB_STAIR_DOWN_POS
+		else:
+			var next_id: String          = "%s_floor_%d" % [dungeon_prefix, i + 2]
+			var next_entrance: Vector2i  = floors[i + 1]["entrance_pos"] as Vector2i
+			floor_data.transitions[1]["target_id"]       = next_id
+			floor_data.transitions[1]["target_type"]     = "dungeon"
+			floor_data.transitions[1]["target_position"] = next_entrance
+
+	# Register tutti i floor come prebuilt
+	for i: int in floor_count:
+		var floor_id: String = "%s_floor_%d" % [dungeon_prefix, i + 1]
+		register_prebuilt(floor_id, floors[i]["data"] as MapData)
+
+	print("[LocationRegistry] generated dungeon %s with %d floors" % [dungeon_prefix, floor_count])
 
 
 func _generate(type: String, params: Dictionary) -> MapData:

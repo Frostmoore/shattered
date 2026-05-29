@@ -24,103 +24,33 @@ func generate_new_world(world_name: String, world_seed: int = -1) -> void:
 	# (Fase 9 hotfix4): spawna direttamente dentro la stub della cattedra.
 	WorldGenerator.generate(seed)
 
-	# ── Generate procedural dungeon (all floors) before registering overworld,
-	#    so we know where floor 1's entrance is (needed for overworld transition target).
-	var dungeon_id: String = "dungeon_01"
-	var player_level: int = GameState.level
+	# [redesign-v2 Fase 11] Dungeon non più hardcoded a "dungeon_01": ogni
+	# dungeon_entrance site ha il proprio dungeon dedicato, generato lazy al
+	# primo ingresso (LocationRegistry._generate_site_dungeon). Rimossi tutti
+	# i blocchi che pre-generavano dungeon_01 e calcolavano overworld_return_pos.
+
+	# Default GameBalance values per persistenza (saved with the world).
+	# (Verranno aggiornati nei singoli dungeon a generazione lazy.)
 	var meta_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	meta_rng.seed = seed ^ 0x9E3779B9  # separate seed so floor-count roll doesn't consume floor seeds
-	var floor_count: int      = GameBalance.roll_floor_count(meta_rng, player_level)
+	meta_rng.seed = seed ^ 0x9E3779B9
+	var player_level: int = GameState.level
 	var enemy_balance: Dictionary = GameBalance.roll_enemy_balance(meta_rng, player_level)
+	GameState.danger_rating = int(enemy_balance.get("danger_rating", 1))
+	GameState.budget_curve  = str(enemy_balance.get("budget_curve", "rising"))
 
-	# ── DungeonPressureProfile: pre-compute per-floor budgets ─────────────────
-	var danger_rating: int  = int(enemy_balance.get("danger_rating", 1))
-	var budget_curve: String = str(enemy_balance.get("budget_curve", "rising"))
-	GameState.danger_rating = danger_rating
-	GameState.budget_curve  = budget_curve
-
-	var total: int      = GameBalance.total_pressure_budget(danger_rating, floor_count)
-	var boss_res: int   = roundi(float(total) * GameBalance.BOSS_RESERVE_RATIO)
-	var elite_res: int  = roundi(float(total) * GameBalance.ELITE_RESERVE_RATIO)
-	var available: int  = total - boss_res - elite_res
-	var budgets: Array[int] = GameBalance.floor_pressure_budgets(available, floor_count, budget_curve, meta_rng)
-
-	enemy_balance["floor_budgets"]           = budgets
-	enemy_balance["total_pressure_budget"]   = total
-	enemy_balance["boss_pressure_reserved"]  = boss_res
-	enemy_balance["elite_pressure_reserved"] = elite_res
-
-	# Position on the overworld that leads into the dungeon
-	var overworld_dungeon_tile: Vector2i = Vector2i(18, 14)
-	# Position on the overworld where the player lands after exiting the dungeon
-	var overworld_return_pos: Vector2i   = Vector2i(17, 14)
-
-	var floors: Array = _generate_dungeon_floors(seed, dungeon_id, floor_count, player_level, enemy_balance)
-	_link_floor_transitions(floors, dungeon_id, floor_count, overworld_return_pos)
-
-	# Register overworld with the correct dungeon floor-1 entrance position
-	var floor1_entrance: Vector2i = floors[0]["entrance_pos"] as Vector2i
+	# Register overworld (Fase 8: gli unici metadata usati da OverworldMap sono
+	# minimap_enabled; il resto è legacy).
 	LocationRegistry.register("overworld", "overworld", {
-		"transition_village":    "village_01",
-		"transition_dungeon":    dungeon_id + "_floor_1",
-		"dungeon_target_pos_x":  floor1_entrance.x,
-		"dungeon_target_pos_y":  floor1_entrance.y,
-		"overworld_dungeon_tile_x": overworld_dungeon_tile.x,
-		"overworld_dungeon_tile_y": overworld_dungeon_tile.y,
-		"minimap_enabled":        true,
-	})
-	LocationRegistry.register("village_01", "village", {
-		"transition_overworld": "overworld"
+		"minimap_enabled": true,
 	})
 
-	# Register all generated floor MapData as prebuilt entries
-	for i: int in range(floor_count):
-		var floor_id: String = dungeon_id + "_floor_" + str(i + 1)
-		var floor_data: MapData = floors[i]["data"] as MapData
-		LocationRegistry.register_prebuilt(floor_id, floor_data)
-
-	print("World '%s' generated (seed: %d, floors: %d)" % [world_name, seed, floor_count])
+	print("World '%s' generated (seed: %d)" % [world_name, seed])
 
 
-func _generate_dungeon_floors(seed: int, dungeon_id: String, floor_count: int, player_level: int, enemy_balance: Dictionary) -> Array:
-	var floors: Array = []
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	for i: int in range(floor_count):
-		rng.seed = seed + i * GameBalance.FLOOR_SEED_STRIDE
-		var result: Dictionary = FloorGenerator.generate(rng, i + 1, floor_count, player_level, enemy_balance)
-		result["data"].id = dungeon_id + "_floor_" + str(i + 1)
-		floors.append(result)
-	return floors
-
-
-func _link_floor_transitions(floors: Array, dungeon_id: String, floor_count: int, overworld_return_pos: Vector2i) -> void:
-	for i: int in range(floor_count):
-		var floor_data: MapData = floors[i]["data"] as MapData
-
-		# transitions[0] = stair UP
-		if i == 0:
-			floor_data.transitions[0]["target_id"]       = "overworld"
-			floor_data.transitions[0]["target_type"]     = "overworld"
-			floor_data.transitions[0]["target_position"] = overworld_return_pos
-		else:
-			var prev_id: String         = dungeon_id + "_floor_" + str(i)
-			var prev_exit: Vector2i     = floors[i - 1]["exit_pos"] as Vector2i
-			floor_data.transitions[0]["target_id"]       = prev_id
-			floor_data.transitions[0]["target_type"]     = "dungeon"
-			floor_data.transitions[0]["target_position"] = prev_exit
-
-		# transitions[1] = stair DOWN
-		if i == floor_count - 1:
-			floor_data.transitions[1]["target_id"]       = "overworld"
-			floor_data.transitions[1]["target_type"]     = "overworld"
-			floor_data.transitions[1]["target_position"] = overworld_return_pos
-		else:
-			var next_id: String          = dungeon_id + "_floor_" + str(i + 2)
-			var next_entrance: Vector2i  = floors[i + 1]["entrance_pos"] as Vector2i
-			floor_data.transitions[1]["target_id"]       = next_id
-			floor_data.transitions[1]["target_type"]     = "dungeon"
-			floor_data.transitions[1]["target_position"] = next_entrance
-
+# [redesign-v2 Fase 11] _generate_dungeon_floors e _link_floor_transitions
+# rimosse — la logica è ora in LocationRegistry._generate_site_dungeon, che
+# genera dungeon lazy per ogni dungeon_entrance site invece di un unico
+# dungeon_01 hardcoded.
 
 
 func _read_character_timestamps(world_name: String) -> Dictionary:

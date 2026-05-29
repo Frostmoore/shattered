@@ -1040,7 +1040,7 @@ Fasi 1-14 ✅.
 | 8b | Viewport weather effects (rain/snow/lightning) | ⏳ |
 | 9 | Site → local map transition | ✅ |
 | 10 | Local map templates handcrafted (settlement + city) | ✅ |
-| 11 | Dungeon entrance + bridge | ⏳ |
+| 11 | Dungeon entrance + bridge | ✅ |
 | 12 | Wild site procedurale | ⏳ |
 | 13 | Crafting system | ⏳ |
 | 14 | Adventurer's Guild + Crime retarget + Maghi | ⏳ |

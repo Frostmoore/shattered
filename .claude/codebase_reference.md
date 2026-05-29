@@ -59,6 +59,16 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 11 ✅ — Per-site dungeon (lazy) + stub bridge**:
+- Ogni `dungeon_entrance` site ora ha **il proprio dungeon dedicato** identificato come `dungeon_<site_id>_floor_<n>`. Niente più dungeon hardcoded condiviso.
+- `LocationRegistry._generate_site_dungeon(dungeon_prefix)`: lazy generation al primo accesso di un floor. Seed deterministico = `world_seed XOR hash(site_id)`. Genera tutti i floor in un colpo (roll_floor_count + pressure budgets + FloorGenerator per floor + link transition). Tutti registrati come `register_prebuilt` (serializzati al save).
+- `LocationRegistry.get_or_generate(id)` detecta IDs `dungeon_<site_id>_floor_<n>` non registrati → invoca `_generate_site_dungeon(prefix)`.
+- **Floor 1 stair UP** target = `loc_<site_id>` stub (la dungeon_entrance) alla tile (10, 10) = posizione della scala down dentro la stub. Il player esce dal dungeon nella stub e da lì può scendere di nuovo o uscire via transition cardinali.
+- **Last floor stair DOWN** target = stub (`loc_<site_id>` (10, 10)) come safety exit (in futuro: boss room/dead end).
+- `_gen_dungeon_entrance_template` ora setta target del down stair su `dungeon_<site_id>_floor_1` (era `dungeon_01_floor_1` condiviso).
+- `WorldSaveManager.generate_new_world`: rimossa la pre-generazione di `dungeon_01` (60+ righe). Sostituita da default `GameBalance.roll_enemy_balance` per persistenza danger_rating/budget_curve. Rimosse `_generate_dungeon_floors` e `_link_floor_transitions` (logica spostata in LocationRegistry).
+- `WorldManager._rewrite_dungeon_exit_if_from_stub` (hotfix Fase 10) rimossa — non più necessaria perché ogni dungeon ha già target corretto al generation time.
+
 **Fase 10 ✅ — Local map templates (city/settlement/dungeon_entrance/wild)**:
 - `LocationRegistry._generate_local_map_stub(map_id, site_id)` riscritta come dispatcher per `site.site_type`:
   - **city** → `_gen_city_template`: 50×50, 4 case interne (`add_blocked_rect`), save_point al centro (etichetta "Piazza"), 6 NPC sparsi + 2 vendor (Fabbro + Mercante), `signoria` + `city_id` metadata, 4 uscite.

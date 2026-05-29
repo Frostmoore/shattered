@@ -34,11 +34,6 @@ func change_map(location_id: String, spawn_position: Vector2i) -> void:
 		push_error("WorldManager: unknown location: " + location_id)
 		return
 
-	# [redesign-v2 Fase 10 hotfix3] Cattura previous map_id PRIMA di sovrascrivere.
-	# Necessario per riscrivere dinamicamente la stair UP del dungeon floor 1
-	# quando l'utente entra da una stub di dungeon_entrance.
-	var prev_map_id: String = GameState.current_map_id
-
 	# Save state and unload current map.
 	if _current_map_node != null and is_instance_valid(_current_map_node):
 		TurnManager.deactivate()
@@ -49,7 +44,6 @@ func change_map(location_id: String, spawn_position: Vector2i) -> void:
 	GameState.current_map_id  = location_id
 
 	var data: MapData       = LocationRegistry.get_or_generate(location_id)
-	_rewrite_dungeon_exit_if_from_stub(location_id, data, prev_map_id)
 	# [redesign-v2 Fase 10 hotfix] Se spawn_position è il sentinel (-1, -1),
 	# usa il MapData.player_start del template. Cosi' i caller non devono
 	# conoscere la dimensione/layout di ogni template per fare l'entry.
@@ -102,36 +96,11 @@ func _on_leave_city(city_id: String) -> void:
 		CrimeSystem.apply_post_crime_rep_on_flee()
 
 
-# [redesign-v2 Fase 10 hotfix3] Quando l'utente entra nel dungeon floor 1 da
-# una stub di dungeon_entrance (es. "loc_dungeon_X_Y"), riscrive
-# dinamicamente il target_position della stair UP del floor 1 in modo che
-# l'uscita dal dungeon riporti al site.position sull'overworld.
-#
-# Senza questo, il floor 1 UP punta a overworld_return_pos hardcoded (17, 14)
-# settato in WorldSaveManager.generate_new_world (legacy del vecchio overworld).
-func _rewrite_dungeon_exit_if_from_stub(location_id: String, data: MapData,
-		prev_map_id: String) -> void:
-	if data == null:
-		return
-	if not location_id.ends_with("_floor_1"):
-		return
-	if not prev_map_id.begins_with("loc_"):
-		return
-	if not WorldData.is_initialized:
-		return
-	var prev_site_id: String = prev_map_id.substr(4)
-	var prev_site: Site = WorldData.get_site_by_id(prev_site_id)
-	if prev_site == null:
-		return
-	# transitions[0] = stair UP del piano (per convenzione FloorGenerator)
-	if data.transitions.size() == 0:
-		return
-	var t: Dictionary = data.transitions[0]
-	if str(t.get("target_id", "")) != "overworld":
-		return
-	t["target_position"] = prev_site.position
-	print("[WorldManager] dungeon UP rewritten to site %s @ %s" % [
-		prev_site_id, str(prev_site.position)])
+# [redesign-v2 Fase 11] _rewrite_dungeon_exit_if_from_stub rimossa.
+# Ogni dungeon_entrance ora ha il proprio dungeon dedicato (generato lazy in
+# LocationRegistry._generate_site_dungeon), con stair UP del floor 1 già
+# settata correttamente al stub di origine. Niente più rewrite dinamico
+# richiesto.
 
 
 func discard_current_map() -> void:
