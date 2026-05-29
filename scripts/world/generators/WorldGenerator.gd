@@ -741,19 +741,32 @@ static func _faction_for_power_id(pid: int, power_centers: Array) -> String:
 	return ""
 
 
-# [redesign-v2 Fase 12] Wild sub-type per ecoregione.
-# bandit_camp: zone abitabili (plains/hills/forest/dry_hills/coast)
-# creature_lair: zone selvagge (mountain/highlands/wetlands/dense_forest)
-# surface_ruins: ovunque, probabilità ~15% (rovine sparse)
+# [redesign-v2 Fase 12 hotfix] Wild sub-type bilanciato.
+# - 20% surface_ruins (qualunque ecoregione, "rovine sparse" rare)
+# - Restante 80%: bandit vs lair pesato per ecoregione.
+#   plains/coast/riverland → bias bandit (75%)
+#   hills/dry_hills        → bandit (60%)
+#   forest                 → bandit (40%)
+#   dense_forest/highlands → lair (15% bandit)
+#   wetlands               → lair (10% bandit)
 static func _pick_wild_subtype(eco_name: String, rng: RandomNumberGenerator) -> String:
-	if rng.randf() < 0.15:
+	if rng.randf() < 0.20:
 		return "surface_ruins"
+	var bandit_bias: float = 0.50
 	match eco_name:
-		"plains", "hills", "forest", "dry_hills", "coast", "riverland":
-			return "bandit_camp"
-		"mountain", "highlands", "wetlands", "dense_forest", "mountain_peak":
-			return "creature_lair"
-	return "bandit_camp"
+		"plains", "coast", "riverland":
+			bandit_bias = 0.75
+		"hills", "dry_hills":
+			bandit_bias = 0.60
+		"forest":
+			bandit_bias = 0.40
+		"dense_forest", "highlands":
+			bandit_bias = 0.15
+		"wetlands", "mountain", "mountain_peak":
+			bandit_bias = 0.10
+	if rng.randf() < bandit_bias:
+		return "bandit_camp"
+	return "creature_lair"
 
 
 static func _wild_display_name(sub_type: String) -> String:
