@@ -229,7 +229,11 @@ func _start_new_game(world_name: String, char_name: String,
 	else:
 		_reset_game_state(world_name, char_name, permadeath_enabled, class_id)
 		WorldSaveManager.generate_new_world(world_name)
-	_launch_game("overworld", Vector2i(5, 5))
+	# [redesign-v2 Fase 9 hotfix4] Spawn iniziale nella stub della cattedra
+	# (insediamento di partenza). Quando il player esce torna sull'overworld
+	# al tile della cattedra. Fallback: prima city. Fallback finale: overworld (5, 5).
+	var spawn: Dictionary = _resolve_initial_spawn()
+	_launch_game(str(spawn["map_id"]), spawn["pos"] as Vector2i)
 
 
 func _load_game(world_name: String, char_name: String) -> void:
@@ -337,7 +341,41 @@ func _on_restart() -> void:
 	WorldSaveManager.generate_new_world(world_name)
 	get_tree().paused = false
 	game_over.hide_panel()
-	_launch_game("overworld", Vector2i(5, 5))
+	# [redesign-v2 Fase 9 hotfix4] Spawn nella stub della cattedra anche dopo restart
+	var spawn: Dictionary = _resolve_initial_spawn()
+	_launch_game(str(spawn["map_id"]), spawn["pos"] as Vector2i)
+
+
+# [redesign-v2 Fase 9 hotfix4] Risolve dove far spawnare il player a inizio
+# partita. Idealmente nella stub della cattedra (insediamento di partenza).
+# Fallback su prima city. Fallback finale su overworld (5, 5) se WorldData non
+# è inizializzato.
+func _resolve_initial_spawn() -> Dictionary:
+	if not WorldData.is_initialized:
+		return {"map_id": "overworld", "pos": Vector2i(5, 5)}
+	var cattedra: Site = null
+	var first_city: Site = null
+	for s_v in WorldData.sites:
+		var s: Site = s_v as Site
+		if s.site_type != Site.TYPE_CITY:
+			continue
+		if first_city == null:
+			first_city = s
+		if s.faction_id == "cattedra_canone":
+			cattedra = s
+			break
+	var chosen: Site = cattedra if cattedra != null else first_city
+	if chosen == null:
+		return {"map_id": "overworld", "pos": Vector2i(5, 5)}
+	# Aggiorna anche current_signoria_id + current_ecoregion per coerenza HUD
+	# all'avvio (anche se siamo nella stub, conosciamo la signoria del sito).
+	GameState.current_signoria_id = chosen.faction_id
+	# Player position sull'overworld = posizione del sito (per quando uscirà dalla stub)
+	GameState.player_position = chosen.position
+	# Marca discovered: la cattedra/start site è scoperta subito
+	chosen.discovered = true
+	# Spawn dentro la stub al centro (10, 10) come da Player._try_interact
+	return {"map_id": chosen.get_local_map_id(), "pos": Vector2i(10, 10)}
 
 
 func _reset_game_state(world_name: String, char_name: String, permadeath: bool = false,
