@@ -24,9 +24,12 @@ const SEED_ROADS:   int = 0x20AD_5CD2
 const N_POWER_CENTERS:     int = 4
 const N_SETTLEMENTS:       int = 36
 const N_DUNGEON_ENTRANCES: int = 33
-const N_WILD_SITES:        int = 30
+const N_WILD_SITES:        int = 40
 const MIN_SITE_DIST:       int = 20
 const MIN_CITY_DIST:       int = 90
+# [redesign-v2 Fase 16i] Settlements/wild/dungeon devono stare almeno questo
+# range dai power center (capitali) per non sembrare loro sobborghi.
+const MIN_SETTLEMENT_FROM_CITY: int = 30
 
 # ── Shape v2 ─────────────────────────────────────────────────────────────────
 const N_BLOBS_MIN:          int   = 2
@@ -849,6 +852,12 @@ func _step_power_centers(phase_seed: int) -> Array:
 	var dist_sea: PackedInt32Array  = _bfs_distance_from_flag(true, false)
 	var dist_lake: PackedInt32Array = _bfs_distance_from_lake()
 
+	# [redesign-v2 Fase 16i] Manual capitals override: se CustomTemplateRegistry
+	# ha almeno una capital, usa SOLO quelle (niente fallback procedurale per
+	# signorie mancanti — scelta utente).
+	if CustomTemplateRegistry.has_any_capital():
+		return _place_manual_capitals(rng, dist_sea, dist_lake)
+
 	# [redesign-v2 Fase 16g] Quadrant-based picking: 1 city per quadrante (NW/NE/SW/SE)
 	# Garantisce spread reale invece di sortire per centroide (che addensava al centro).
 	var by_quadrant: Array = [[], [], [], []]
@@ -930,7 +939,107 @@ func _step_power_centers(phase_seed: int) -> Array:
 	for pid: int in picked.size():
 		var p: Dictionary = picked[pid] as Dictionary
 		var fid: String = factions[pid] if pid < factions.size() else ""
-		result.append({"id": pid + 1, "position": p["pos"], "faction_id": fid})
+		result.append({
+			"id": pid + 1,
+			"position": p["pos"],
+			"faction_id": fid,
+			"local_map_template": "",  # procedurale, nessun template manuale
+		})
+	return result
+
+
+# [redesign-v2 Fase 16i] Posiziona le capitali manuali (definite nel CityBuilder
+# con location_type="city" + capital=true). Una per signoria, MIN_CITY_DIST tra
+# di esse. Ogni Site city avrà local_map_template = id del template JSON.
+func _place_manual_capitals(rng: RandomNumberGenerator,
+		dist_sea: PackedInt32Array, dist_lake: PackedInt32Array) -> Array:
+	var w: int = _OvConsts.WORLD_SIZE_TILES
+
+	# Costruisci tutti i candidati con score (no quadrant constraint)
+	var candidates: Array = []
+	for y: int in range(8, w - 8):
+		for x: int in range(8, w - 8):
+			var i: int = y * w + x
+			var eco: int = WorldData.ecoregion[i]
+			if eco == _OvConsts.Ecoregion.SEA \
+					or eco == _OvConsts.Ecoregion.LAKE \
+					or eco == _OvConsts.Ecoregion.MOUNTAIN_PEAK \
+					or eco == _OvConsts.Ecoregion.DENSE_FOREST \
+					or eco == _OvConsts.Ecoregion.MOUNTAIN \
+					or eco == _OvConsts.Ecoregion.WETLANDS:
+				continue
+			if not WorldData.is_walkable(x, y):
+				continue
+			var score: float = 0.0
+			match eco:
+				_OvConsts.Ecoregion.PLAINS:    score = 4.0
+				_OvConsts.Ecoregion.RIVERLAND: score = 3.0
+				_OvConsts.Ecoregion.HILLS:     score = 2.0
+				_OvConsts.Ecoregion.COAST:     score = 1.5
+				_OvConsts.Ecoregion.FOREST:    score = 0.5
+				_OvConsts.Ecoregion.HIGHLANDS: score = 0.5
+				_OvConsts.Ecoregion.DRY_HILLS: score = 1.0
+			if (WorldData.flags[i] & WorldData.FLAG_RIVER) != 0:
+				score += 2.0
+			if dist_sea[i] > 30:
+				score += 1.5
+			if dist_lake[i] <= 5:
+				score += 1.5
+			var edge_pen: float = max(0.0, 50.0 - float(min(x, min(y, min(w - x, w - y))))) * 0.02
+			score -= edge_pen
+			score += rng.randf() * 0.3
+			if score > 1.5:
+				candidates.append({"pos": Vector2i(x, y), "score": score})
+
+	candidates.sort_custom(func(a: Variant, b: Variant) -> bool:
+		return (a as Dictionary)["score"] > (b as Dictionary)["score"]
+	)
+
+	# Ordine fisso delle signorie (mantiene determinismo)
+	var sig_order: Array = [FACTION_CATTEDRA, FACTION_ALMERICI, FACTION_VALTIERI, FACTION_MALCORVI]
+	var result: Array = []
+	var placed_positions: Array = []
+	var next_pid: int = 1
+
+	for sig: String in sig_order:
+		var template: Dictionary = CustomTemplateRegistry.get_capital_for_signoria(sig)
+		if template.is_empty():
+			continue  # signoria senza capital manuale → skippata (scelta utente)
+		var chosen: Vector2i = Vector2i(-1, -1)
+		for c: Variant in candidates:
+			var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
+			var too_close: bool = false
+			for pp: Variant in placed_positions:
+				if (pos - (pp as Vector2i)).length() < float(MIN_CITY_DIST):
+					too_close = true
+					break
+			if not too_close:
+				chosen = pos
+				break
+		if chosen == Vector2i(-1, -1):
+			# Fallback: rilascia MIN_CITY_DIST a 0.6×
+			for c: Variant in candidates:
+				var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
+				var too_close: bool = false
+				for pp: Variant in placed_positions:
+					if (pos - (pp as Vector2i)).length() < float(MIN_CITY_DIST) * 0.6:
+						too_close = true
+						break
+				if not too_close:
+					chosen = pos
+					break
+		if chosen == Vector2i(-1, -1):
+			push_warning("[WorldGenerator] no spot for capital signoria '%s'" % sig)
+			continue
+		placed_positions.append(chosen)
+		result.append({
+			"id": next_pid,
+			"position": chosen,
+			"faction_id": sig,
+			"local_map_template": str(template.get("id", "")),
+		})
+		next_pid += 1
+
 	return result
 
 
@@ -1009,7 +1118,7 @@ func _step_sites(phase_seed: int, power_centers: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = phase_seed
 
-	# Cities sui power centers (safety: sposta se impassabile)
+	# ── Cities sui power centers (safety: sposta se impassabile) ──────────────
 	for pc: Variant in power_centers:
 		var pcd: Dictionary = pc as Dictionary
 		var pos: Vector2i = pcd["position"] as Vector2i
@@ -1021,21 +1130,27 @@ func _step_sites(phase_seed: int, power_centers: Array) -> void:
 		s.id = "city_%d" % pid
 		s.position = pos
 		s.site_type = _SiteCls.TYPE_CITY
-		s.local_map_template = ""
+		s.local_map_template = str(pcd.get("local_map_template", ""))
 		s.faction_id = fid
-		s.display_name = _city_name_for_faction(fid)
+		# [16i] Se ha un template manuale, usa il display_name dal template
+		var cap_tpl: Dictionary = CustomTemplateRegistry.get_capital_for_signoria(fid)
+		s.display_name = str(cap_tpl.get("name", _city_name_for_faction(fid))) if not cap_tpl.is_empty() else _city_name_for_faction(fid)
 		WorldData.add_site(s)
 
 	var dist_lake: PackedInt32Array = _bfs_distance_from_lake()
 	var settlement_candidates: Array = _collect_walkable_with_score(dist_lake)
-	settlement_candidates.shuffle()
 
-	var settlements_placed: int = 0
+	# ── Settlements: prima manuali, poi procedurali fino a N_SETTLEMENTS ──────
+	var settlements_placed: int = _place_manual_settlements(power_centers, settlement_candidates)
+
+	settlement_candidates.shuffle()
 	for c: Variant in settlement_candidates:
 		if settlements_placed >= N_SETTLEMENTS:
 			break
 		var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
 		if _too_close_to_any_site(pos, MIN_SITE_DIST):
+			continue
+		if _too_close_to_capital(pos, power_centers, MIN_SETTLEMENT_FROM_CITY):
 			continue
 		var pid: int = int(WorldData.power_id[pos.y * w + pos.x])
 		var fid: String = _faction_for_power_id(pid, power_centers)
@@ -1048,7 +1163,9 @@ func _step_sites(phase_seed: int, power_centers: Array) -> void:
 		WorldData.add_site(s)
 		settlements_placed += 1
 
-	var dungeon_placed: int = 0
+	# ── Dungeon entrances: prima manuali, poi procedurali ─────────────────────
+	var dungeon_placed: int = _place_manual_dungeon_entrances(power_centers)
+
 	var dungeon_candidates: Array = _collect_wild_candidates(["forest", "mountain", "highlands", "dry_hills"])
 	dungeon_candidates.shuffle()
 	for pos_v: Variant in dungeon_candidates:
@@ -1056,6 +1173,8 @@ func _step_sites(phase_seed: int, power_centers: Array) -> void:
 			break
 		var pos: Vector2i = pos_v as Vector2i
 		if _too_close_to_any_site(pos, MIN_SITE_DIST):
+			continue
+		if _too_close_to_capital(pos, power_centers, MIN_SETTLEMENT_FROM_CITY):
 			continue
 		var pid: int = int(WorldData.power_id[pos.y * w + pos.x])
 		var fid: String = _faction_for_power_id(pid, power_centers)
@@ -1068,7 +1187,9 @@ func _step_sites(phase_seed: int, power_centers: Array) -> void:
 		WorldData.add_site(s)
 		dungeon_placed += 1
 
-	var wild_placed: int = 0
+	# ── Wild: prima manuali (per sub_type), poi procedurali ───────────────────
+	var wild_placed: int = _place_manual_wilds(power_centers, settlement_candidates)
+
 	settlement_candidates.shuffle()
 	for c: Variant in settlement_candidates:
 		if wild_placed >= N_WILD_SITES:
@@ -1093,6 +1214,139 @@ func _step_sites(phase_seed: int, power_centers: Array) -> void:
 	print("[WorldGenerator]   %d cities + %d settlements + %d dungeons + %d wild" % [
 		power_centers.size(), settlements_placed, dungeon_placed, wild_placed
 	])
+
+
+# ── [16i] Manual placement helpers ────────────────────────────────────────────
+
+# Posiziona i settlement manuali da CustomTemplateRegistry. Se il template ha
+# signoria, cerca un tile su power_id corrispondente; altrimenti su qualunque.
+# Ritorna il count piazzato.
+func _place_manual_settlements(power_centers: Array, candidates: Array) -> int:
+	var w: int = _OvConsts.WORLD_SIZE_TILES
+	var manuals: Array = CustomTemplateRegistry.get_all_settlements()
+	if manuals.is_empty():
+		return 0
+	var placed: int = 0
+	for template_v: Variant in manuals:
+		var template: Dictionary = template_v as Dictionary
+		var want_sig: String = str(template.get("signoria", ""))
+		var want_pid: int = _power_id_for_signoria(want_sig, power_centers) if want_sig != "" else -1
+		var chosen: Vector2i = Vector2i(-1, -1)
+		for c: Variant in candidates:
+			var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
+			if _too_close_to_any_site(pos, MIN_SITE_DIST):
+				continue
+			if _too_close_to_capital(pos, power_centers, MIN_SETTLEMENT_FROM_CITY):
+				continue
+			var pid_here: int = int(WorldData.power_id[pos.y * w + pos.x])
+			if want_pid >= 0 and pid_here != want_pid:
+				continue
+			chosen = pos
+			break
+		if chosen == Vector2i(-1, -1):
+			push_warning("[WorldGenerator] no spot for manual settlement '%s'" % str(template.get("id", "")))
+			continue
+		var pid_final: int = int(WorldData.power_id[chosen.y * w + chosen.x])
+		var s := _SiteCls.new()
+		s.id = "settlement_manual_%s" % str(template.get("id", ""))
+		s.position = chosen
+		s.site_type = _SiteCls.TYPE_SETTLEMENT
+		s.local_map_template = str(template.get("id", ""))
+		s.faction_id = want_sig if want_sig != "" else _faction_for_power_id(pid_final, power_centers)
+		s.display_name = str(template.get("name", "Insediamento"))
+		WorldData.add_site(s)
+		placed += 1
+	return placed
+
+
+# Posiziona i dungeon entrance manuali. Stessa logica dei settlement ma su
+# candidates dei wild_candidates (forest/mountain/highlands).
+func _place_manual_dungeon_entrances(power_centers: Array) -> int:
+	var w: int = _OvConsts.WORLD_SIZE_TILES
+	var manuals: Array = CustomTemplateRegistry.get_all_dungeon_entrances()
+	if manuals.is_empty():
+		return 0
+	var candidates: Array = _collect_wild_candidates(["forest", "mountain", "highlands", "dry_hills"])
+	candidates.shuffle()
+	var placed: int = 0
+	for template_v: Variant in manuals:
+		var template: Dictionary = template_v as Dictionary
+		var chosen: Vector2i = Vector2i(-1, -1)
+		for pos_v: Variant in candidates:
+			var pos: Vector2i = pos_v as Vector2i
+			if _too_close_to_any_site(pos, MIN_SITE_DIST):
+				continue
+			if _too_close_to_capital(pos, power_centers, MIN_SETTLEMENT_FROM_CITY):
+				continue
+			chosen = pos
+			break
+		if chosen == Vector2i(-1, -1):
+			push_warning("[WorldGenerator] no spot for manual dungeon '%s'" % str(template.get("id", "")))
+			continue
+		var pid: int = int(WorldData.power_id[chosen.y * w + chosen.x])
+		var s := _SiteCls.new()
+		s.id = "dungeon_manual_%s" % str(template.get("id", ""))
+		s.position = chosen
+		s.site_type = _SiteCls.TYPE_DUNGEON_ENTRANCE
+		s.local_map_template = str(template.get("id", ""))
+		s.faction_id = _faction_for_power_id(pid, power_centers)
+		s.display_name = str(template.get("name", "Ingresso"))
+		WorldData.add_site(s)
+		placed += 1
+	return placed
+
+
+# Posiziona i wild manuali (bandit/creature/ruins). Faction auto dal power_id
+# del tile (scelta utente: no campo signoria per i wild).
+func _place_manual_wilds(power_centers: Array, candidates: Array) -> int:
+	var w: int = _OvConsts.WORLD_SIZE_TILES
+	var placed: int = 0
+	for sub_type: String in ["bandit_camp", "creature_lair", "surface_ruins"]:
+		var manuals: Array = CustomTemplateRegistry.get_wilds_for_subtype(sub_type)
+		for template_v: Variant in manuals:
+			var template: Dictionary = template_v as Dictionary
+			var chosen: Vector2i = Vector2i(-1, -1)
+			for c: Variant in candidates:
+				var pos: Vector2i = (c as Dictionary)["pos"] as Vector2i
+				if _too_close_to_any_site(pos, 8):
+					continue
+				chosen = pos
+				break
+			if chosen == Vector2i(-1, -1):
+				push_warning("[WorldGenerator] no spot for manual wild '%s'" % str(template.get("id", "")))
+				continue
+			var pid: int = int(WorldData.power_id[chosen.y * w + chosen.x])
+			var s := _SiteCls.new()
+			s.id = "wild_manual_%s" % str(template.get("id", ""))
+			s.position = chosen
+			s.site_type = _SiteCls.TYPE_WILD
+			# local_map_template = sub_type per fallback procedurale del local map,
+			# OPPURE template.id se carichiamo direttamente. Per ora usiamo l'id del
+			# template manuale, e LocationRegistry distingue manual vs sub_type.
+			s.local_map_template = str(template.get("id", sub_type))
+			s.faction_id = _faction_for_power_id(pid, power_centers)
+			s.display_name = str(template.get("name", _wild_display_name(sub_type)))
+			WorldData.add_site(s)
+			placed += 1
+	return placed
+
+
+func _too_close_to_capital(pos: Vector2i, power_centers: Array, min_dist: int) -> bool:
+	var md2: int = min_dist * min_dist
+	for pc: Variant in power_centers:
+		var pcp: Vector2i = (pc as Dictionary)["position"] as Vector2i
+		var dx: int = pos.x - pcp.x
+		var dy: int = pos.y - pcp.y
+		if dx * dx + dy * dy < md2:
+			return true
+	return false
+
+
+func _power_id_for_signoria(sig: String, power_centers: Array) -> int:
+	for pc: Variant in power_centers:
+		if str((pc as Dictionary)["faction_id"]) == sig:
+			return int((pc as Dictionary)["id"])
+	return -1
 
 
 func _collect_walkable_with_score(dist_lake: PackedInt32Array) -> Array:

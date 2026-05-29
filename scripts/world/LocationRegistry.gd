@@ -80,17 +80,53 @@ func get_or_generate(id: String) -> MapData:
 
 # [redesign-v2 Fase 10] Dispatcher per site_type: city / settlement /
 # dungeon_entrance / wild_site. Ogni tipo ha un layout templated procedurale
-# diverso. Non sono ancora "veri" template handcrafted .tscn ma sono ricchi
-# abbastanza per testare il gameplay loop. Sostituire con file JSON via
-# city_builder addon in fasi future.
+# diverso.
+# [redesign-v2 Fase 16i] Se il Site ha `local_map_template` corrispondente a
+# un id in CustomTemplateRegistry, carica il template handcrafted (JSON dal
+# CityBuilder) invece del fallback procedurale.
 func _generate_local_map_stub(map_id: String, site_id: String) -> MapData:
 	var site: Site = WorldData.get_site_by_id(site_id) if WorldData.is_initialized else null
 	var site_type: String = site.site_type if site != null else "wild"
+
+	# [16i] Manual template lookup
+	if site != null and site.local_map_template != "":
+		var template: Dictionary = CustomTemplateRegistry.get_template_by_id(site.local_map_template)
+		if not template.is_empty():
+			return _load_manual_template(map_id, site_id, site, template)
+
 	match site_type:
 		"city":             return _gen_city_template(map_id, site_id, site)
 		"settlement":       return _gen_settlement_template(map_id, site_id, site)
 		"dungeon_entrance": return _gen_dungeon_entrance_template(map_id, site_id, site)
 		_:                  return _gen_wild_template(map_id, site_id, site)
+
+
+# [redesign-v2 Fase 16i] Carica un template handcrafted dal JSON via CityGenerator,
+# poi override id/type/metadata + transitions per integrarsi col flusso overworld.
+# Le 4 uscite ai bordi NON vengono aggiunte: l'utente disegna a mano i muri lungo
+# il bordo dove non vuole far uscire il player. L'exit avviene quando il player
+# tenta di muoversi fuori bounds (vedi Player._try_move 16i).
+func _load_manual_template(map_id: String, site_id: String, site: Site, template: Dictionary) -> MapData:
+	const _CityGen = preload("res://scripts/world/generators/CityGenerator.gd")
+	var data: MapData = _CityGen._from_json(template, 0)
+	data.id = map_id
+	data.type = _STUB_TYPE
+	# Player start: se il template ha uno spawn_point lo usa già (in _from_json);
+	# altrimenti default center.
+	if data.player_start == Vector2i.ZERO:
+		data.player_start = Vector2i(int(data.width * 0.5), int(data.height * 0.5))
+	# Metadata: identifica come manuale (utile per debug/save) ma usa lo stesso
+	# pattern dei stub procedurali per il resto.
+	data.metadata["site_id"]       = site_id
+	data.metadata["site_type"]     = site.site_type
+	data.metadata["city_id"]       = map_id
+	data.metadata["manual"]        = true
+	data.metadata["template_id"]   = str(template.get("id", ""))
+	if not data.metadata.has("signoria"):
+		data.metadata["signoria"] = site.faction_id
+	# Per il flag stub: false perché è handcrafted (non procedurale)
+	data.metadata["stub"] = false
+	return data
 
 
 # ── Helper comuni ─────────────────────────────────────────────────────────────
@@ -106,18 +142,12 @@ func _site_display_name(site: Site, site_id: String) -> String:
 	return site.display_name if site != null else site_id
 
 
-# Aggiunge 4 transizioni di uscita (nord/sud/est/ovest) verso l'overworld.
-# pos_center_y e pos_center_x sono indipendenti per supportare mappe non quadrate.
-func _add_4_exits(data: MapData, site: Site) -> void:
-	var w: int = data.width
-	var h: int = data.height
-	var target: Vector2i = _site_overworld_target(site)
-	var cx: int = int(w * 0.5)
-	var cy: int = int(h * 0.5)
-	data.add_transition(Vector2i(cx, 1),     "overworld", "overworld", target)
-	data.add_transition(Vector2i(cx, h - 2), "overworld", "overworld", target)
-	data.add_transition(Vector2i(1, cy),     "overworld", "overworld", target)
-	data.add_transition(Vector2i(w - 2, cy), "overworld", "overworld", target)
+# [redesign-v2 Fase 16i] _add_4_exits no-op: il trigger verde non è più usato.
+# L'exit avviene quando il player tenta di muoversi fuori dai bounds della
+# local map (Player._exit_to_overworld). I muri del template a mano definiscono
+# i lati dove non si può uscire.
+func _add_4_exits(_data: MapData, _site: Site) -> void:
+	pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -132,7 +162,9 @@ func _gen_city_template(map_id: String, site_id: String, site: Site) -> MapData:
 	data.width = 50
 	data.height = 50
 	data.player_start = Vector2i(25, 25)
-	data.add_border_walls()
+	# [16i] Border walls rimossi: bordo aperto → exit OOB. L'utente disegnerà
+	# i muri sui lati chiusi nei template handcrafted del CityBuilder.
+	pass
 
 	# 4 "case" disposte attorno alla piazza centrale (8x6 ognuna)
 	data.add_blocked_rect(Vector2i( 8,  8), Vector2i(8, 6))
@@ -208,7 +240,9 @@ func _gen_settlement_template(map_id: String, site_id: String, site: Site) -> Ma
 	data.width = 30
 	data.height = 30
 	data.player_start = Vector2i(15, 15)
-	data.add_border_walls()
+	# [16i] Border walls rimossi: bordo aperto → exit OOB. L'utente disegnerà
+	# i muri sui lati chiusi nei template handcrafted del CityBuilder.
+	pass
 
 	# 2 case interne
 	data.add_blocked_rect(Vector2i( 6,  6), Vector2i(6, 5))
@@ -265,7 +299,9 @@ func _gen_dungeon_entrance_template(map_id: String, site_id: String, site: Site)
 	data.height = 20
 	# Spawn DIVERSO dalla tile della scala così il player può camminarci sopra
 	data.player_start = Vector2i(10, 5)
-	data.add_border_walls()
+	# [16i] Border walls rimossi: bordo aperto → exit OOB. L'utente disegnerà
+	# i muri sui lati chiusi nei template handcrafted del CityBuilder.
+	pass
 
 	# [redesign-v2 Fase 11] Stair down centrale → dungeon dedicato per questo site.
 	# Lazy generation: la prima volta che il player ci entra, LocationRegistry
@@ -341,7 +377,9 @@ func _gen_bandit_camp(map_id: String, site_id: String, site: Site) -> MapData:
 	data.width = 30
 	data.height = 30
 	data.player_start = Vector2i(15, 25)   # spawn vicino al sud per non finire dentro al campo
-	data.add_border_walls()
+	# [16i] Border walls rimossi: bordo aperto → exit OOB. L'utente disegnerà
+	# i muri sui lati chiusi nei template handcrafted del CityBuilder.
+	pass
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _wild_seed(site_id)
@@ -387,7 +425,9 @@ func _gen_creature_lair(map_id: String, site_id: String, site: Site) -> MapData:
 	data.width = 30
 	data.height = 30
 	data.player_start = Vector2i(15, 25)
-	data.add_border_walls()
+	# [16i] Border walls rimossi: bordo aperto → exit OOB. L'utente disegnerà
+	# i muri sui lati chiusi nei template handcrafted del CityBuilder.
+	pass
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _wild_seed(site_id)
@@ -452,7 +492,9 @@ func _gen_surface_ruins(map_id: String, site_id: String, site: Site) -> MapData:
 	data.width = 25
 	data.height = 25
 	data.player_start = Vector2i(12, 20)
-	data.add_border_walls()
+	# [16i] Border walls rimossi: bordo aperto → exit OOB. L'utente disegnerà
+	# i muri sui lati chiusi nei template handcrafted del CityBuilder.
+	pass
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _wild_seed(site_id)
@@ -511,7 +553,9 @@ func _gen_wild_generic(map_id: String, site_id: String, site: Site) -> MapData:
 	data.width = 25
 	data.height = 25
 	data.player_start = Vector2i(12, 12)
-	data.add_border_walls()
+	# [16i] Border walls rimossi: bordo aperto → exit OOB. L'utente disegnerà
+	# i muri sui lati chiusi nei template handcrafted del CityBuilder.
+	pass
 
 	# Qualche "albero" / ostacolo random per dare carattere
 	for p_v in [Vector2i(6, 8), Vector2i(18, 8), Vector2i(6, 18), Vector2i(18, 18),

@@ -142,6 +142,16 @@ func _try_move(dir: Vector2i) -> void:
 		print("[Player] _try_move: map is null!")
 		return
 
+	# [redesign-v2 Fase 16i] Exit al bordo: se il player tenta di uscire dai
+	# bounds di una local map (non overworld, non dungeon), transition
+	# all'overworld al tile del site di origine. Niente trigger verde richiesto:
+	# basta camminare verso il bordo. I muri disegnati a mano bloccano i lati
+	# dove l'utente non vuole l'exit.
+	if map.map_type != "overworld" and map.map_type != "dungeon":
+		if target.x < 0 or target.y < 0 or target.x >= map.map_width or target.y >= map.map_height:
+			_exit_to_overworld()
+			return
+
 	var entity_at: Node = map.get_entity_at(target)
 	if entity_at != null:
 		if entity_at is Enemy:
@@ -185,6 +195,25 @@ func _try_move(dir: Vector2i) -> void:
 		_action_done(_get_move_cost_overworld())
 	else:
 		_action_done()
+
+
+# [redesign-v2 Fase 16i] Exit dalla local map al tile del Site corrispondente
+# sull'overworld. Recupera il site_id dai metadata della MapData corrente.
+# Fallback: nessun exit se non si trova il Site (es. legacy map senza site_id).
+func _exit_to_overworld() -> void:
+	if not WorldData.is_initialized:
+		return
+	var map_data: MapData = LocationRegistry.get_or_generate(GameState.current_map_id)
+	if map_data == null:
+		return
+	var site_id: String = str(map_data.metadata.get("site_id", ""))
+	if site_id == "":
+		return
+	var site: Site = WorldData.get_site_by_id(site_id)
+	if site == null:
+		return
+	_hold_dir = Vector2i.ZERO
+	WorldManager.change_map("overworld", site.position)
 
 
 func _try_interact() -> void:
