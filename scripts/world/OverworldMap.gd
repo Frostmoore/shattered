@@ -11,6 +11,14 @@ const _SiteCls  = preload("res://scripts/world/Site.gd")
 
 const FOV_RADIUS_OW: int = 12
 
+# [redesign-v2 Fase 16h] Random encounter durante esplorazione overworld.
+# 5% chance/step di triggerare un wild site (bandit/creature/ruins). Cooldown
+# 8 step per evitare back-to-back. No trigger se il player è già su un site.
+const RANDOM_ENCOUNTER_CHANCE: float        = 0.05
+const RANDOM_ENCOUNTER_COOLDOWN_STEPS: int  = 8
+
+var _encounter_cooldown: int = RANDOM_ENCOUNTER_COOLDOWN_STEPS
+
 
 # ── Override: populate ────────────────────────────────────────────────────────
 
@@ -128,6 +136,72 @@ func _on_player_moved(pos: Vector2i) -> void:
 			if dx * dx + dy * dy <= fov2:
 				s.discovered = true
 				EventBus.location_revealed.emit(s.id)
+
+	# [redesign-v2 Fase 16h] Random encounter check
+	_check_random_encounter(pos)
+
+
+# ── Random encounters (Fase 16h) ──────────────────────────────────────────────
+
+func _check_random_encounter(pos: Vector2i) -> void:
+	if _encounter_cooldown > 0:
+		_encounter_cooldown -= 1
+		return
+	# No encounter se siamo già su un site (city/settlement/dungeon/wild).
+	if WorldData.get_site_at(pos) != null:
+		return
+	if randf() >= RANDOM_ENCOUNTER_CHANCE:
+		return
+	_encounter_cooldown = RANDOM_ENCOUNTER_COOLDOWN_STEPS
+	# Deferred: change_map fa queue_free su questo nodo. Lascia che il
+	# _try_move/turn flow del Player completi prima della transition.
+	call_deferred("_trigger_random_encounter", pos)
+
+
+func _trigger_random_encounter(pos: Vector2i) -> void:
+	if not WorldData.is_initialized or not WorldData.in_bounds(pos.x, pos.y):
+		return
+	var i: int = WorldData.idx(pos.x, pos.y)
+	var eco_name: String = _OvConsts.ECOREGION_NAMES[int(WorldData.ecoregion[i])]
+	var sub_type: String = _pick_encounter_subtype(eco_name)
+	var pid: int = int(WorldData.power_id[i])
+	var s := Site.new()
+	s.id = "encounter_%d_%d" % [pos.x, pos.y]
+	s.position = pos
+	s.site_type = Site.TYPE_WILD
+	s.local_map_template = sub_type
+	s.faction_id = _faction_for_pid(pid)
+	s.display_name = _encounter_display_name(sub_type)
+	s.discovered = true
+	WorldData.add_site(s)
+	EventBus.location_revealed.emit(s.id)
+	WorldManager.change_map(s.get_local_map_id(), Vector2i(-1, -1))
+
+
+# Stessa logica di WorldGenerator._pick_wild_subtype (duplicata per disaccoppiare
+# OverworldMap dal generator). Bias per ecoregion: bandit più freq in plains/coast,
+# creature più freq in foreste/mountain.
+func _pick_encounter_subtype(eco_name: String) -> String:
+	if randf() < 0.20:
+		return "surface_ruins"
+	var bandit_bias: float = 0.50
+	match eco_name:
+		"plains", "coast", "riverland":         bandit_bias = 0.75
+		"hills", "dry_hills":                   bandit_bias = 0.60
+		"forest":                                bandit_bias = 0.40
+		"dense_forest", "highlands":             bandit_bias = 0.15
+		"wetlands", "mountain", "mountain_peak": bandit_bias = 0.10
+	if randf() < bandit_bias:
+		return "bandit_camp"
+	return "creature_lair"
+
+
+func _encounter_display_name(sub_type: String) -> String:
+	match sub_type:
+		"bandit_camp":   return "Accampamento Fuorilegge"
+		"creature_lair": return "Tana di Bestie"
+		"surface_ruins": return "Rovine"
+	return "Sito Selvaggio"
 
 
 func _faction_for_pid(pid: int) -> String:
