@@ -63,7 +63,7 @@ func _fill_template(tpl: Dictionary, idx: int, rng: RandomNumberGenerator) -> Di
 		"id":               quest_id,
 		"title":            str(tpl.get("title", "Commissione")),
 		"description":      desc,
-		"completion_mode":  "auto",
+		"completion_mode":  "turn_in",
 		"objectives":       objectives,
 		"rewards": {
 			"xp":          xp,

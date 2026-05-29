@@ -159,6 +159,8 @@ func _wire_eventbus() -> void:
 	EventBus.quest_started.connect(func(_id: String): _quest.refresh())
 	EventBus.quest_completed.connect(func(_id: String): _quest.refresh())
 	EventBus.quest_ready.connect(func(_id: String): _quest.refresh())
+	# [redesign-v2 Fase 14] Aggiorna tracker in tempo reale al progresso kill
+	EventBus.quest_progress_updated.connect(func(_id: String): _quest.refresh())
 
 	EventBus.combat_log.connect(func(t: String): _push_log(t, HUDState.LogCategory.COMBAT))
 	EventBus.quest_started.connect(func(id: String):

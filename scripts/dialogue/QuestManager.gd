@@ -80,6 +80,7 @@ func on_enemy_killed(enemy_id: String) -> void:
 				if not _kill_progress[qid].has(enemy_id):
 					_kill_progress[qid][enemy_id] = 0
 				_kill_progress[qid][enemy_id] = int(_kill_progress[qid][enemy_id]) + 1
+				EventBus.quest_progress_updated.emit(qid)
 				if int(_kill_progress[qid][enemy_id]) >= int(o.get("required", 1)):
 					var mode: String = quest.get("completion_mode", "auto")
 					if mode == "turn_in":

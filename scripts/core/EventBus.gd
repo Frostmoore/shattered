@@ -49,6 +49,7 @@ signal toggle_faction_screen()
 
 # [redesign-v2 Fase 14] Quest board
 signal quest_board_refreshed()
+signal quest_progress_updated(quest_id: String)
 
 # Crime system (Fase 12)
 signal crime_committed(city_id: String)
