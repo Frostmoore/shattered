@@ -1104,7 +1104,9 @@ func _collect_walkable_with_score(dist_lake: PackedInt32Array) -> Array:
 			if not WorldData.is_walkable(x, y):
 				continue
 			var eco: int = WorldData.ecoregion[i]
-			if eco == _OvConsts.Ecoregion.MOUNTAIN or eco == _OvConsts.Ecoregion.WETLANDS:
+			if eco == _OvConsts.Ecoregion.MOUNTAIN \
+					or eco == _OvConsts.Ecoregion.WETLANDS \
+					or eco == _OvConsts.Ecoregion.DENSE_FOREST:
 				continue
 			var score: float = 1.0
 			if (WorldData.flags[i] & WorldData.FLAG_RIVER) != 0:
@@ -1294,7 +1296,7 @@ func _road_cost(eco: int, flags: int) -> float:
 		_OvConsts.Ecoregion.SEA:           return 1e9
 		_OvConsts.Ecoregion.LAKE:          return 1e9
 		_OvConsts.Ecoregion.MOUNTAIN_PEAK: return 1e9
-		_OvConsts.Ecoregion.DENSE_FOREST:  return 1e9
+		_OvConsts.Ecoregion.DENSE_FOREST:  return 5.0
 		_OvConsts.Ecoregion.PLAINS:        return 1.0
 		_OvConsts.Ecoregion.COAST:         return 1.0
 		_OvConsts.Ecoregion.RIVERLAND:     return 1.2

@@ -106,8 +106,9 @@ func get_tile(x: int, y: int) -> Dictionary:
 	}
 
 
-# Walkability v2: SEA/LAKE/MOUNTAIN_PEAK/DENSE_FOREST sempre impassable.
+# Walkability v2: SEA/LAKE/MOUNTAIN_PEAK sempre impassable.
 # RIVER impassable a meno che non abbia FLAG_BRIDGE.
+# [16g.1] DENSE_FOREST è walkable (ostacola movimento via cost ma non blocca).
 func is_walkable(x: int, y: int) -> bool:
 	if not is_initialized or not in_bounds(x, y):
 		return false
@@ -115,8 +116,7 @@ func is_walkable(x: int, y: int) -> bool:
 	var eco: int = ecoregion[i]
 	if eco == _OvConsts.Ecoregion.SEA \
 			or eco == _OvConsts.Ecoregion.LAKE \
-			or eco == _OvConsts.Ecoregion.MOUNTAIN_PEAK \
-			or eco == _OvConsts.Ecoregion.DENSE_FOREST:
+			or eco == _OvConsts.Ecoregion.MOUNTAIN_PEAK:
 		return false
 	var f: int = flags[i]
 	if (f & FLAG_RIVER) != 0 and (f & FLAG_BRIDGE) == 0:
