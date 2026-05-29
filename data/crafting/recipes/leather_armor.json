@@ -1,0 +1,15 @@
+{
+  "id": "rec_leather_armor",
+  "result_item_id": "leather_armor",
+  "result_quantity": 1,
+  "category": "armor",
+  "subcategory": "chest",
+  "materials": [
+    {"item_id": "hide_deer",     "quantity": 2},
+    {"item_id": "leather_strip", "quantity": 2},
+    {"item_id": "cloth_linen",   "quantity": 1}
+  ],
+  "gold_cost": 15,
+  "required_vendor_type": "armorer",
+  "tier": 1
+}

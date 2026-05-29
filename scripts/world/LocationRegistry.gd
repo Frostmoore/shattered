@@ -159,18 +159,20 @@ func _gen_city_template(map_id: String, site_id: String, site: Site) -> MapData:
 			"primary_faction_id": faction_id,
 		})
 
-	# Vendor placeholder (1 fabbro + 1 generico)
-	data.add_entity("npc", "%s_vendor_blacksmith" % site_id, Vector2i(18, 25), {
-		"id":               "vendor_blacksmith",
-		"name":             "Fabbro",
-		"dialogue_id":      "village_npc_01",
+	# [redesign-v2 Fase 13] Vendor crafter: Fabbro (armi) + Armaiolo (armature)
+	data.add_entity("npc", "%s_blacksmith" % site_id, Vector2i(18, 25), {
+		"id":                 "blacksmith",
+		"name":               "Fabbro",
+		"dialogue_id":        "village_npc_01",
 		"primary_faction_id": faction_id,
+		"crafter_type":       "blacksmith",
 	})
-	data.add_entity("npc", "%s_vendor_general" % site_id, Vector2i(32, 25), {
-		"id":               "vendor_general",
-		"name":             "Mercante",
-		"dialogue_id":      "village_npc_01",
+	data.add_entity("npc", "%s_armorer" % site_id, Vector2i(32, 25), {
+		"id":                 "armorer",
+		"name":               "Armaiolo",
+		"dialogue_id":        "village_npc_01",
 		"primary_faction_id": faction_id,
+		"crafter_type":       "armorer",
 	})
 
 	_add_4_exits(data, site)
@@ -220,12 +222,13 @@ func _gen_settlement_template(map_id: String, site_id: String, site: Site) -> Ma
 			"primary_faction_id": faction_id,
 		})
 
-	# Vendor placeholder (1 generico)
-	data.add_entity("npc", "%s_vendor" % site_id, Vector2i(12, 18), {
-		"id":               "vendor_settlement",
-		"name":             "Mercante locale",
-		"dialogue_id":      "village_npc_01",
+	# [redesign-v2 Fase 13] Settlement ha solo 1 fabbro (no armaiolo separato)
+	data.add_entity("npc", "%s_blacksmith" % site_id, Vector2i(12, 18), {
+		"id":                 "blacksmith",
+		"name":               "Fabbro del villaggio",
+		"dialogue_id":        "village_npc_01",
 		"primary_faction_id": faction_id,
+		"crafter_type":       "blacksmith",
 	})
 
 	_add_4_exits(data, site)

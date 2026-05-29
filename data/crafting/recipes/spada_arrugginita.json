@@ -1,0 +1,14 @@
+{
+  "id": "rec_rusty_sword",
+  "result_item_id": "rusty_sword",
+  "result_quantity": 1,
+  "category": "weapon",
+  "subcategory": "sword",
+  "materials": [
+    {"item_id": "ingot_iron", "quantity": 1},
+    {"item_id": "wood_oak",   "quantity": 1}
+  ],
+  "gold_cost": 8,
+  "required_vendor_type": "blacksmith",
+  "tier": 1
+}

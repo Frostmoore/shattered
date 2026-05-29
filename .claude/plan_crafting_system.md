@@ -160,31 +160,29 @@ Tre opzioni:
 
 ## Fasi di implementazione
 
-### Fase 1 — Dati
-- [ ] Definire schema JSON ricette (vedi sopra)
-- [ ] Creare materiali base in `data/items/materials/` (ingot_iron, ingot_steel, wood_oak, hide_deer, leather_strip, cloth_linen, ring_iron, ecc.)
-- [ ] Definire 10-15 ricette starter (Tier 1)
+### Fase 1 — Dati ✅
+- [x] Definire schema JSON ricette
+- [x] Creare materiali base in `data/items/materials/` (ingot_iron, ingot_steel, wood_oak, hide_deer, leather_strip, cloth_linen — 6 file)
+- [x] Definire 7 ricette starter (Tier 1-3): rusty_sword, ascia_ferro, coltellino, ascia_acciaio, leather_armor, leather_helm, leather_boots
 
-### Fase 2 — Sistema runtime
-- [ ] `scripts/crafting/CraftingDB.gd` — autoload, carica e indicizza ricette per categoria
-- [ ] `scripts/crafting/CraftingService.gd` — `can_craft(recipe_id) -> bool`, `craft(recipe_id) -> Item`
-- [ ] Hook su inventory: rimuovi materiali, aggiungi item risultante
-- [ ] Notifica `NOTIF_ITEM_CRAFTED`
+### Fase 2 — Sistema runtime ✅
+- [x] `scripts/crafting/CraftingDB.gd` — autoload, scan ricorsivo + indici per id/vendor_type/category
+- [x] `scripts/crafting/CraftingService.gd` — `check(id)`, `craft(id)`. Consuma materiali + gold, produce risultato. Signal `recipe_crafted`.
 
-### Fase 3 — UI
-- [ ] `scenes/ui/CraftingMenu.tscn` + script
-- [ ] Tab armi/armature
-- [ ] Lista ricette con stato ✓/✗
-- [ ] Conferma craft (dialog)
+### Fase 3 — UI ✅
+- [x] `scripts/ui/CraftingMenu.gd` (no .tscn, costruita programmaticamente come altre UI redesign)
+- [x] Lista ricette per vendor_type con ✓/✗ + lista materiali
+- [x] Bottone Forgia disabilitato se non craftabile
 
-### Fase 4 — Integrazione NPC vendor
-- [ ] Tipo NPC `blacksmith`/`armorer` riconosciuti da NPC.interact()
-- [ ] Apre CraftingMenu filtrato per `required_vendor_type`
-- [ ] Almeno 2 fabbri / armaioli nelle 3 città principali
+### Fase 4 — Integrazione NPC vendor ✅
+- [x] Campo `crafter_type` su NPC.gd ("blacksmith" / "armorer")
+- [x] NPC.interact() apre CraftingMenu invece del dialogo se crafter_type ≠ ""
+- [x] City template: Fabbro + Armaiolo
+- [x] Settlement template: solo Fabbro
 
-### Fase 5 — Verifica
+### Fase 5 — Verifica (Da testare in Godot)
 - [ ] Player con materiali → cratta → item appare in inventario, materiali consumati
-- [ ] Player senza materiali → ricetta grigiata, lista mancanti visibile
+- [ ] Player senza materiali → bottone disabilitato, lista mancanti visibile
 - [ ] Crafter `blacksmith` mostra solo armi, `armorer` solo armature
 - [ ] Save/load preserva stato inventario post-crafting
 

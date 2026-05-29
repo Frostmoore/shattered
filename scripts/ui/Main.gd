@@ -431,3 +431,11 @@ func _reset_game_state(world_name: String, char_name: String, permadeath: bool =
 	var _test_leg: Dictionary = ItemGenerator.drop("spada_dell_alba", GameState.level)
 	Inventory.add_item_instance(_test_leg, false)
 	Inventory.add_item("pergamena_identificazione", 1, false)
+	# [redesign-v2 Fase 13] Materiali starter per testare il crafting
+	Inventory.add_item("ingot_iron",    5, false)
+	Inventory.add_item("ingot_steel",   2, false)
+	Inventory.add_item("wood_oak",      4, false)
+	Inventory.add_item("hide_deer",     3, false)
+	Inventory.add_item("leather_strip", 4, false)
+	Inventory.add_item("cloth_linen",   2, false)
+	GameState.player_stats["gold"] = int(GameState.player_stats.get("gold", 0)) + 100

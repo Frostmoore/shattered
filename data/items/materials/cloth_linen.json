@@ -1,0 +1,11 @@
+{
+  "id": "cloth_linen",
+  "name": "Telo di Lino",
+  "icon": "~",
+  "item_category": "material",
+  "item_type": "cloth",
+  "description": "Stoffa robusta. Imbottitura e fodere per armatura.",
+  "stackable": true,
+  "scalable": false,
+  "loot_weight": 0
+}

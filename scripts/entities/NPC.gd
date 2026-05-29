@@ -19,6 +19,8 @@ var faction_action_id: String = ""
 var is_guard_npc: bool = false
 var gender:       String = ""
 var is_child:     bool = false
+# [redesign-v2 Fase 13] Vendor crafter type. "blacksmith" / "armorer" / ""
+var crafter_type: String = ""
 
 
 func setup(data: Dictionary) -> void:
@@ -44,6 +46,7 @@ func setup(data: Dictionary) -> void:
 
 	vendor        = bool(data.get("vendor", false))
 	love_interest = bool(data.get("love_interest", false))
+	crafter_type  = str(data.get("crafter_type", ""))
 	var raw_inv: Variant = data.get("inventory", [])
 	if raw_inv is Array:
 		for entry: Variant in (raw_inv as Array):
@@ -96,9 +99,31 @@ func interact(_player: Node) -> void:
 			var fname: String = FactionDisplay.get_display_name(primary_faction_id)
 			EventBus.notification_shown.emit(Notification.faction_access_denied(fname))
 			return
+
+	# [redesign-v2 Fase 13] Vendor crafter: apre CraftingMenu invece di dialogo
+	if crafter_type == "blacksmith" or crafter_type == "armorer":
+		_open_crafting_menu()
+		return
+
 	var id: String = _pick_dialogue()
 	if id != "":
 		DialogueManager.start_dialogue(id)
+
+
+# [redesign-v2 Fase 13] Lazy-instantia CraftingMenu CanvasLayer come child di
+# /root/Main e lo apre per il tipo crafter di questo NPC.
+func _open_crafting_menu() -> void:
+	var main_node: Node = get_tree().root.get_node_or_null("Main")
+	if main_node == null:
+		push_error("NPC: cannot find /root/Main to host CraftingMenu")
+		return
+	var menu: CanvasLayer = main_node.get_node_or_null("CraftingMenu") as CanvasLayer
+	if menu == null:
+		var script: GDScript = load("res://scripts/ui/CraftingMenu.gd") as GDScript
+		menu = script.new()
+		menu.name = "CraftingMenu"
+		main_node.add_child(menu)
+	menu.call("open", crafter_type)
 
 
 func _pick_dialogue() -> String:

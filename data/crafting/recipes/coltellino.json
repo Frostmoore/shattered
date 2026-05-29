@@ -1,0 +1,14 @@
+{
+  "id": "rec_coltellino",
+  "result_item_id": "coltellino",
+  "result_quantity": 1,
+  "category": "weapon",
+  "subcategory": "dagger",
+  "materials": [
+    {"item_id": "ingot_iron",    "quantity": 1},
+    {"item_id": "leather_strip", "quantity": 1}
+  ],
+  "gold_cost": 4,
+  "required_vendor_type": "blacksmith",
+  "tier": 1
+}

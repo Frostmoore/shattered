@@ -1042,7 +1042,7 @@ Fasi 1-14 ✅.
 | 10 | Local map templates handcrafted (settlement + city) | ✅ |
 | 11 | Dungeon entrance + bridge | ✅ |
 | 12 | Wild site procedurale | ✅ |
-| 13 | Crafting system | ⏳ |
+| 13 | Crafting system | ✅ |
 | 14 | Adventurer's Guild + Crime retarget + Maghi | ⏳ |
 | 15 | Save/Load + balance + polish | ⏳ |
 

@@ -1,0 +1,11 @@
+{
+  "id": "wood_oak",
+  "name": "Legno di Quercia",
+  "icon": "l",
+  "item_category": "material",
+  "item_type": "wood",
+  "description": "Legno stagionato. Manici e fusti d'arma.",
+  "stackable": true,
+  "scalable": false,
+  "loot_weight": 0
+}

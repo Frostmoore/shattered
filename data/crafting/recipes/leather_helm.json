@@ -1,0 +1,14 @@
+{
+  "id": "rec_leather_helm",
+  "result_item_id": "leather_helm",
+  "result_quantity": 1,
+  "category": "armor",
+  "subcategory": "helmet",
+  "materials": [
+    {"item_id": "hide_deer",     "quantity": 1},
+    {"item_id": "leather_strip", "quantity": 1}
+  ],
+  "gold_cost": 6,
+  "required_vendor_type": "armorer",
+  "tier": 1
+}

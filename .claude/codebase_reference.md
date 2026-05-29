@@ -59,6 +59,17 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - Overworld v2 compatto 300×300 tile (`plan_overworld_system.md`)
 - Local map promosso a centrale (`plan_local_map_system.md`)
 
+**Fase 13 ✅ — Crafting system**:
+- **`data/items/materials/*.json`** (6 file): `ingot_iron`, `ingot_steel`, `wood_oak`, `hide_deer`, `leather_strip`, `cloth_linen`. Schema standard ItemDB con `item_category: "material"`. Stackable, `loot_weight: 0` (no drop random, sono materiali raccolti specifici).
+- **`data/crafting/recipes/*.json`** (7 file starter): `rec_rusty_sword`, `rec_ascia_ferro`, `rec_coltellino`, `rec_ascia_acciaio`, `rec_leather_armor`, `rec_leather_helm`, `rec_leather_boots`. Schema: `id`, `result_item_id` (item esistente), `result_quantity`, `category` (weapon/armor), `subcategory`, `materials[]`, `gold_cost`, `required_vendor_type` (blacksmith/armorer), `tier`.
+- **`scripts/crafting/CraftingDB.gd`** autoload: scan ricorsivo di `res://data/crafting/recipes`, indicizza per id / vendor_type / category. API: `get_recipe(id)`, `get_recipes_for_vendor(vt)`, `get_all_recipes()`.
+- **`scripts/crafting/CraftingService.gd`** autoload: `check(recipe_id) -> {ok, missing_materials, missing_gold}`, `craft(recipe_id) -> bool`. Consuma materiali via `Inventory.remove_item`, deduce gold via `GameState.modify_gold`, produce risultato via `Inventory.add_item`. Signal `recipe_crafted(recipe_id, item_id)`.
+- **`scripts/ui/CraftingMenu.gd`**: CanvasLayer panel modale. `open(vendor_type)` filtra ricette per quel tipo. Ogni entry mostra: nome risultato + tier + gold + ✓/✗, lista materiali (`name × N (hai M)` color-coded), bottone Forgia (disabilitato se non craftabile). ESC chiude.
+- **`scripts/entities/NPC.gd`**: nuovo campo `crafter_type: String` ("blacksmith" | "armorer" | ""). Su `interact()`, se `crafter_type` non vuoto → apre CraftingMenu invece del dialogo standard. Lazy-instantia il menu come child di `/root/Main`.
+- **`scripts/world/LocationRegistry.gd`**: city template ha 2 NPC con `crafter_type` (Fabbro + Armaiolo). Settlement template ha 1 (Fabbro).
+- **`scripts/ui/Main.gd._reset_game_state`**: aggiunti materiali starter (5×iron, 2×steel, 4×wood, ecc.) + 100g per testare crafting subito.
+- **`project.godot`**: `CraftingDB` e `CraftingService` registrati come autoload dopo `WorldData`.
+
 **Fase 12 ✅ — Wild site procedurale (bandit/lair/ruins)**:
 - `WorldGenerator._step_sites`: ogni wild_site riceve `local_map_template` deterministico in base a ecoregione + jitter:
   - `bandit_camp` per ecoregioni abitabili (plains/hills/forest/dry_hills/coast/riverland)

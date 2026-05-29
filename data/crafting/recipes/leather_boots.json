@@ -1,0 +1,13 @@
+{
+  "id": "rec_leather_boots",
+  "result_item_id": "leather_boots",
+  "result_quantity": 1,
+  "category": "armor",
+  "subcategory": "boots",
+  "materials": [
+    {"item_id": "leather_strip", "quantity": 2}
+  ],
+  "gold_cost": 4,
+  "required_vendor_type": "armorer",
+  "tier": 1
+}

@@ -1,0 +1,11 @@
+{
+  "id": "leather_strip",
+  "name": "Striscia di Cuoio",
+  "icon": "/",
+  "item_category": "material",
+  "item_type": "leather",
+  "description": "Cuoio conciato. Per stivali, guanti, cinghie.",
+  "stackable": true,
+  "scalable": false,
+  "loot_weight": 0
+}

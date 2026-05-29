@@ -1,0 +1,11 @@
+{
+  "id": "hide_deer",
+  "name": "Pelle di Cervo",
+  "icon": "p",
+  "item_category": "material",
+  "item_type": "hide",
+  "description": "Pelle grezza, da conciare.",
+  "stackable": true,
+  "scalable": false,
+  "loot_weight": 0
+}

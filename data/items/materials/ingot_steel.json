@@ -1,0 +1,11 @@
+{
+  "id": "ingot_steel",
+  "name": "Lingotto d'Acciaio",
+  "icon": "i",
+  "item_category": "material",
+  "item_type": "ingot",
+  "description": "Lega più dura del ferro. Per armi di tier superiore.",
+  "stackable": true,
+  "scalable": false,
+  "loot_weight": 0
+}

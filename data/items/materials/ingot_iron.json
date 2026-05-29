@@ -1,0 +1,11 @@
+{
+  "id": "ingot_iron",
+  "name": "Lingotto di Ferro",
+  "icon": "i",
+  "item_category": "material",
+  "item_type": "ingot",
+  "description": "Materiale da fabbro. Si usa per forgiare armi e armature di base.",
+  "stackable": true,
+  "scalable": false,
+  "loot_weight": 0
+}

@@ -1,0 +1,14 @@
+{
+  "id": "rec_ascia_acciaio",
+  "result_item_id": "ascia_acciaio",
+  "result_quantity": 1,
+  "category": "weapon",
+  "subcategory": "axe",
+  "materials": [
+    {"item_id": "ingot_steel", "quantity": 2},
+    {"item_id": "wood_oak",    "quantity": 1}
+  ],
+  "gold_cost": 30,
+  "required_vendor_type": "blacksmith",
+  "tier": 3
+}
