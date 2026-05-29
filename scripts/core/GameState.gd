@@ -44,6 +44,11 @@ var world_flags: Dictionary = {
 var active_quests:    Array = []
 var ready_quests:     Array = []
 var completed_quests: Array = []
+# [redesign-v2 Fase 14] Bacheca commissioni procedurali (Camere di Condotta).
+# Ogni elemento è un Dictionary con schema quest (id, title, objectives, rewards...).
+# Rigenerata automaticamente alla prima apertura e ogni BOARD_REFRESH_DAYS giorni.
+var board_quests:           Array = []
+var board_last_refresh_day: int   = -1
 var inventory:        Array = []
 
 var equipped: Dictionary = {

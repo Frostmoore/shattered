@@ -21,6 +21,8 @@ var gender:       String = ""
 var is_child:     bool = false
 # [redesign-v2 Fase 13] Vendor crafter type. "blacksmith" / "armorer" / ""
 var crafter_type: String = ""
+# [redesign-v2 Fase 14] NPC bacheca commissioni (Camere di Condotta)
+var quest_board: bool = false
 
 
 func setup(data: Dictionary) -> void:
@@ -47,6 +49,7 @@ func setup(data: Dictionary) -> void:
 	vendor        = bool(data.get("vendor", false))
 	love_interest = bool(data.get("love_interest", false))
 	crafter_type  = str(data.get("crafter_type", ""))
+	quest_board   = bool(data.get("quest_board", false))
 	var raw_inv: Variant = data.get("inventory", [])
 	if raw_inv is Array:
 		for entry: Variant in (raw_inv as Array):
@@ -105,6 +108,11 @@ func interact(_player: Node) -> void:
 		_open_crafting_menu()
 		return
 
+	# [redesign-v2 Fase 14] Delegato delle Camere: apre la bacheca commissioni
+	if quest_board:
+		_open_quest_board_menu()
+		return
+
 	var id: String = _pick_dialogue()
 	if id != "":
 		DialogueManager.start_dialogue(id)
@@ -124,6 +132,22 @@ func _open_crafting_menu() -> void:
 		menu.name = "CraftingMenu"
 		main_node.add_child(menu)
 	menu.call("open", crafter_type)
+
+
+# [redesign-v2 Fase 14] Lazy-instantia QuestBoardMenu CanvasLayer come child di
+# /root/Main e lo apre.
+func _open_quest_board_menu() -> void:
+	var main_node: Node = get_tree().root.get_node_or_null("Main")
+	if main_node == null:
+		push_error("NPC: cannot find /root/Main to host QuestBoardMenu")
+		return
+	var menu: CanvasLayer = main_node.get_node_or_null("QuestBoardMenu") as CanvasLayer
+	if menu == null:
+		var script: GDScript = load("res://scripts/ui/QuestBoardMenu.gd") as GDScript
+		menu = script.new()
+		menu.name = "QuestBoardMenu"
+		main_node.add_child(menu)
+	menu.call("open")
 
 
 func _pick_dialogue() -> String:

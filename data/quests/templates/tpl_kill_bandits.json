@@ -1,0 +1,15 @@
+{
+  "id": "tpl_kill_bandits",
+  "type": "kill_enemy",
+  "title": "Elimina i Fuorilegge",
+  "description": "Un gruppo di fuorilegge infesta la regione. Elimina {count} banditi.",
+  "target_enemy_id": "bandit",
+  "count_min": 3,
+  "count_max": 6,
+  "rewards": {
+    "xp_per_kill": 20,
+    "gold_min": 25,
+    "gold_max": 50,
+    "faction_rep": [{"faction_id": "corporazione_camere", "amount": 5}]
+  }
+}

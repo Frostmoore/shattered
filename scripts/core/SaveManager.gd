@@ -46,7 +46,10 @@ func _save_character(world_name: String, char_name: String) -> void:
 		"inventory":        GameState.inventory.duplicate(true),
 		"active_quests":    GameState.active_quests.duplicate(true),
 		"ready_quests":     GameState.ready_quests.duplicate(true),
-		"completed_quests": GameState.completed_quests.duplicate(true),
+		"completed_quests":        GameState.completed_quests.duplicate(true),
+		# [redesign-v2 Fase 14] Bacheca commissioni procedurali
+		"board_quests":            GameState.board_quests.duplicate(true),
+		"board_last_refresh_day":  GameState.board_last_refresh_day,
 		"world_flags":      GameState.world_flags.duplicate(),
 		"equipped":         GameState.equipped.duplicate(),
 		"quick_slots":      GameState.quick_slots.duplicate(true),
@@ -200,6 +203,12 @@ func _apply_save_data(data: Dictionary, world_name: String, char_name: String) -
 	if raw_cq is Array:
 		GameState.completed_quests = raw_cq as Array
 
+	# [redesign-v2 Fase 14] Bacheca commissioni procedurali
+	var raw_bq: Variant = data.get("board_quests", [])
+	if raw_bq is Array:
+		GameState.board_quests = (raw_bq as Array).duplicate(true)
+	GameState.board_last_refresh_day = int(data.get("board_last_refresh_day", -1))
+
 	var raw_flags: Variant = data.get("world_flags", {})
 	if raw_flags is Dictionary:
 		for key: String in (raw_flags as Dictionary):
@@ -280,3 +289,6 @@ func _apply_save_data(data: Dictionary, world_name: String, char_name: String) -
 	var ally_mgr: Node = get_node_or_null("/root/AllyManager")
 	if ally_mgr and not GameState.permanent_allies.is_empty():
 		ally_mgr.call("restore_permanent", GameState.permanent_allies)
+
+	# [redesign-v2 Fase 14] Ri-inietta le quest del board nel QuestManager (runtime dict).
+	QuestManager.reload_board_quests()

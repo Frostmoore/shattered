@@ -47,6 +47,9 @@ signal tax_warning(faction_id: String)
 signal tax_expelled(faction_id: String)
 signal toggle_faction_screen()
 
+# [redesign-v2 Fase 14] Quest board
+signal quest_board_refreshed()
+
 # Crime system (Fase 12)
 signal crime_committed(city_id: String)
 signal player_arrested(city_id: String, fine_amount: int)

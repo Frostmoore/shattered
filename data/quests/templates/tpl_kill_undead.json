@@ -1,0 +1,15 @@
+{
+  "id": "tpl_kill_undead",
+  "type": "kill_enemy",
+  "title": "Purifica i Non-Morti",
+  "description": "Rovine infestate minacciano la popolazione. Elimina {count} scheletri.",
+  "target_enemy_id": "skeleton",
+  "count_min": 3,
+  "count_max": 5,
+  "rewards": {
+    "xp_per_kill": 25,
+    "gold_min": 30,
+    "gold_max": 60,
+    "faction_rep": [{"faction_id": "corporazione_camere", "amount": 5}]
+  }
+}

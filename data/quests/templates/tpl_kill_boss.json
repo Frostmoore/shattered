@@ -1,0 +1,15 @@
+{
+  "id": "tpl_kill_boss",
+  "type": "kill_enemy",
+  "title": "Abbatti il Capo Bandito",
+  "description": "Un pericoloso capo bandito è stato segnalato nei dungeon locali. Eliminalo.",
+  "target_enemy_id": "dungeon_boss",
+  "count_min": 1,
+  "count_max": 1,
+  "rewards": {
+    "xp_per_kill": 100,
+    "gold_min": 80,
+    "gold_max": 150,
+    "faction_rep": [{"faction_id": "corporazione_camere", "amount": 10}]
+  }
+}

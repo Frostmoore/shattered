@@ -70,6 +70,20 @@ I seguenti sottosistemi e API sono **MARCATI PER RIMOZIONE**. Il codice esiste a
 - **`scripts/ui/Main.gd._reset_game_state`**: aggiunti materiali starter (5×iron, 2×steel, 4×wood, ecc.) + 100g per testare crafting subito.
 - **`project.godot`**: `CraftingDB` e `CraftingService` registrati come autoload dopo `WorldData`.
 
+**Fase 14 ✅ — Adventurer's Guild (Camere di Condotta) + Crime retarget + Maghi**:
+- **`data/quests/templates/*.json`** (5 file): `tpl_kill_bandits`, `tpl_kill_kobolds`, `tpl_kill_undead`, `tpl_kill_spiders`, `tpl_kill_boss`. Schema: `id`, `type`, `title`, `description` (con `{count}` placeholder), `target_enemy_id`, `count_min/max`, `rewards.xp_per_kill/gold_min/gold_max/faction_rep`.
+- **`scripts/quests/QuestTemplateDB.gd`** autoload: scan `res://data/quests/templates/`, index per id. API: `get_template(id)`, `get_all()`.
+- **`scripts/quests/QuestGenerator.gd`** autoload: `generate_board() -> Array` — Fisher-Yates shuffle dei template, genera BOARD_SIZE=5 quest concrete (id `bq_<idx>_<tpl_id>`, count randomizzato in range, xp=xp_per_kill×count, gold in range). Ogni quest ha `completion_mode: "auto"`, objectives `kill_enemy`.
+- **`scripts/ui/QuestBoardMenu.gd`**: CanvasLayer modale (layer 10). `open()` → lazy genera board se vuota, poi `_rebuild()`. Mostra 5 commissioni: titolo, descrizione, ricompensa (xp · gold · rep), bottone "Accetta" (→ `QuestManager.start_quest`). Stato: ✓ Completata / ● In corso / Disponibile. Bottone "Aggiorna Bacheca" (cooldown 7 giorni, disabilitato se ci sono commissioni attive). ESC / click su overlay chiude.
+- **`scripts/core/GameState.gd`**: aggiunti `board_quests: Array` e `board_last_refresh_day: int`.
+- **`scripts/dialogue/QuestManager.gd`**: aggiunti `register_dynamic_quest(data)` (inietta quest runtime in `_quests`) e `reload_board_quests()` (ri-registra dal `GameState.board_quests` post-load).
+- **`scripts/core/SaveManager.gd`**: serializzati/deserializzati `board_quests` e `board_last_refresh_day`; chiamata `QuestManager.reload_board_quests()` al termine di `_apply_save_data`.
+- **`scripts/entities/NPC.gd`**: campo `quest_board: bool`; in `interact()` se `quest_board` → lazy-instantia `QuestBoardMenu` come child di Main e chiama `open()`.
+- **`scripts/world/LocationRegistry.gd`**: city template ora include NPC `"Delegato delle Camere"` a (25, 15) con `quest_board: true` e `primary_faction_id: "corporazione_camere"`.
+- **`scripts/core/EventBus.gd`**: aggiunto segnale `quest_board_refreshed`.
+- **Crime retarget**: già completato in Fase 5 (`_apply_rep_to_local_signoria` + fallback `cattedra_canone`).
+- **Corporazione Maghi passive**: già completata in Fase 5 (placeholder "Lente d'Inchiostro" / "Bazar Arcano" in `FactionEffects`).
+
 **Fase 12 ✅ — Wild site procedurale (bandit/lair/ruins)**:
 - `WorldGenerator._step_sites`: ogni wild_site riceve `local_map_template` deterministico in base a ecoregione + jitter:
   - `bandit_camp` per ecoregioni abitabili (plains/hills/forest/dry_hills/coast/riverland)

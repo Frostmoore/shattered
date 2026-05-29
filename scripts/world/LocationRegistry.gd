@@ -159,6 +159,15 @@ func _gen_city_template(map_id: String, site_id: String, site: Site) -> MapData:
 			"primary_faction_id": faction_id,
 		})
 
+	# [redesign-v2 Fase 14] Delegato delle Camere: apre la bacheca commissioni
+	data.add_entity("npc", "%s_questboard" % site_id, Vector2i(25, 15), {
+		"id":                 "quest_board_npc",
+		"name":               "Delegato delle Camere",
+		"dialogue_id":        "village_npc_01",
+		"primary_faction_id": "corporazione_camere",
+		"quest_board":        true,
+	})
+
 	# [redesign-v2 Fase 13] Vendor crafter: Fabbro (armi) + Armaiolo (armature)
 	data.add_entity("npc", "%s_blacksmith" % site_id, Vector2i(18, 25), {
 		"id":                 "blacksmith",

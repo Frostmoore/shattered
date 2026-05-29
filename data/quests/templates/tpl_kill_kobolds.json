@@ -1,0 +1,15 @@
+{
+  "id": "tpl_kill_kobolds",
+  "type": "kill_enemy",
+  "title": "Caccia ai Kobold",
+  "description": "I kobold disturbano le rotte commerciali. Uccidine {count}.",
+  "target_enemy_id": "kobold",
+  "count_min": 4,
+  "count_max": 8,
+  "rewards": {
+    "xp_per_kill": 15,
+    "gold_min": 20,
+    "gold_max": 40,
+    "faction_rep": [{"faction_id": "corporazione_camere", "amount": 3}]
+  }
+}

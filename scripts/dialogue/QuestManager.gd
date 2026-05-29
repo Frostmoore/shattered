@@ -156,6 +156,23 @@ func _complete_quest(quest_id: String) -> void:
 	EventBus.notification_shown.emit(Notification.quest_completed(quest.get("title", quest_id)))
 
 
+# [redesign-v2 Fase 14] Registra una quest generata a runtime (es. dalla bacheca).
+# Non caricata da file: viene iniettata direttamente nel dizionario in memoria.
+func register_dynamic_quest(data: Dictionary) -> void:
+	var id: String = str(data.get("id", ""))
+	if id == "":
+		return
+	_quests[id] = data
+
+
+# [redesign-v2 Fase 14] Ri-registra le quest dinamiche del board dopo un load.
+# Chiamato da SaveManager._apply_save_data dopo aver ripristinato GameState.board_quests.
+func reload_board_quests() -> void:
+	for q_raw: Variant in GameState.board_quests:
+		if q_raw is Dictionary:
+			register_dynamic_quest(q_raw as Dictionary)
+
+
 func get_active_quest_title() -> String:
 	if GameState.active_quests.is_empty():
 		return ""

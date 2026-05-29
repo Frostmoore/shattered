@@ -1,0 +1,15 @@
+{
+  "id": "tpl_kill_spiders",
+  "type": "kill_enemy",
+  "title": "Nidi di Ragni",
+  "description": "Ragni giganti hanno nidificato nei dintorni. Uccidine {count}.",
+  "target_enemy_id": "spider",
+  "count_min": 3,
+  "count_max": 5,
+  "rewards": {
+    "xp_per_kill": 18,
+    "gold_min": 20,
+    "gold_max": 45,
+    "faction_rep": [{"faction_id": "corporazione_camere", "amount": 4}]
+  }
+}
