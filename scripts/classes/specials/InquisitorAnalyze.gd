@@ -29,3 +29,11 @@ func use_targeted(tile: Vector2i) -> void:
 		int(enemy.get("hp")), int(enemy.get("max_hp")),
 		int(enemy.get("attack")), int(enemy.get("defense"))])
 	_notify("Analisi di %s completata." % str(enemy.get("display_name")))
+	# [17d] Marca il nemico come "analyzed" per sinergia con la passiva Giudizio.
+	var sem: Node = _runtime.get_node_or_null("/root/StatusEffectManager")
+	if sem:
+		sem.call("apply", enemy, {
+			"id": "analyzed", "source": "inquisitore",
+			"duration_turns": 999, "stacking": "refresh",
+			"data": {}
+		})

@@ -28,7 +28,7 @@
 		"category": "RES",
 		"desc": "Uccidere nemici dà +50% oro/loot.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

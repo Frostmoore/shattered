@@ -28,7 +28,7 @@
 		"category": "UTIL",
 		"desc": "Apre porte e identifica oggetti senza costo.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

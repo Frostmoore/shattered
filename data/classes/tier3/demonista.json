@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Ogni 3° colpo: +50% danno.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

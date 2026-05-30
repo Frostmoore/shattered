@@ -28,7 +28,7 @@
 		"category": "UTIL",
 		"desc": "+10% schivata e +1 di range visione.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

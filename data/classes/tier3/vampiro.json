@@ -28,7 +28,7 @@
 		"category": "SUS",
 		"desc": "Lifesteal 10% ceil del danno inferto.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Sorvola nemici (passi attraverso tile occupate) per 4 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

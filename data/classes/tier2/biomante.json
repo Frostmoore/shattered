@@ -28,7 +28,7 @@
 		"category": "SUS",
 		"desc": "Consumabili curativi +30% efficacia.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "tile",
 		"desc": "AoE 2 tile, DoT 4 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

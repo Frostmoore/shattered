@@ -214,9 +214,11 @@ T2 = {
                      cost={"hp": 10}, cd_type="per_combat", cd_value=1),
     },
     "templare": {
+        # passive_and_active: stesso script id su entrambi gli slot, così
+        # ClassRuntime carica un'unica istanza di TemplarHolyAura.gd.
         "passive": P("templar_holy_aura", "Aura Sacra", "CTRL",
                      "Nemici entro 2 tile: -15% ATK."),
-        "active":  A("templar_holy_light", "Luce Sacra", "DMG", "self",
+        "active":  A("templar_holy_aura", "Luce Sacra", "DMG", "self",
                      "AoE sacro pari a WIL×1.5 su tutti i nemici in vista.",
                      cost={"mp": 20}, cd_type="turns", cd_value=5),
     },

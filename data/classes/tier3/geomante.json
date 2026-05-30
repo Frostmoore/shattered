@@ -28,7 +28,7 @@
 		"category": "SUS",
 		"desc": "Nei turni in cui non ti muovi, +30% DEF.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

@@ -44,7 +44,7 @@
 		"target": "enemy",
 		"desc": "Scambia posizione col nemico adiacente (free action).",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

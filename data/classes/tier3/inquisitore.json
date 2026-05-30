@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "+30% danno vs nemici analizzati.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

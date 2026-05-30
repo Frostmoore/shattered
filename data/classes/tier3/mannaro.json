@@ -28,7 +28,7 @@
 		"category": "TRA",
 		"desc": "Boost stat in modalità dungeon.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Terrore in 3 tile per 3 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Evocati infliggono +30% danno.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

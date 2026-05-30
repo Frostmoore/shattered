@@ -28,7 +28,7 @@
 		"category": "CTRL",
 		"desc": "20% chance che un attacco subito colpisca un sosia.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

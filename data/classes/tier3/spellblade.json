@@ -28,7 +28,7 @@
 		"category": "SUS",
 		"desc": "25% dei danni magici subiti convertiti in MP.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

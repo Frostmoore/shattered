@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Movimento in linea retta: ×2 danno + stun 2 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Per 3 turni: DEF +50%, ATK -25%.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

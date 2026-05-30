@@ -44,7 +44,7 @@
 		"target": "enemy",
 		"desc": "Range 3, danno ×2 se stack pieno (5).",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "+50% danno vs nemici con HP > 2× HP max del player.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "enemy",
 		"desc": "Colpo ×2 vs nemici grandi.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

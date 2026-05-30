@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Kill istantaneo a nemici sotto 20% HP + invisibilità 1 turno.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "enemy",
 		"desc": "DoT 3 turni pari a INT/3.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Bersagli maledetti subiscono +25% danno da ogni fonte.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

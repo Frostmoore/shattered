@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "25% chance che un attacco ranged scocchi un secondo dardo.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

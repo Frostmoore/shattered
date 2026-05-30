@@ -28,7 +28,7 @@
 		"category": "RES",
 		"desc": "+5 MP per cadavere adiacente quando ti muovi.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

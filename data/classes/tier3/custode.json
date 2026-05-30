@@ -28,7 +28,7 @@
 		"category": "CTRL",
 		"desc": "Chi ti attacca: -10% precisione.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

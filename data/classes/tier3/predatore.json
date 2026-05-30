@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Dopo aver ucciso: prossimo attacco entro 3 turni +50% danno.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -44,7 +44,7 @@
 		"target": "self",
 		"desc": "Rivela le posizioni di tutti i nemici del piano.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

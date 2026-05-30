@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Danno magico +1% per ogni 1% HP mancante (cap +100%).",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

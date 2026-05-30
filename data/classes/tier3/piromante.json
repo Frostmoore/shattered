@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Gli attacchi fisici applicano scottatura 1 dmg/t 3t (stack 5).",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

@@ -28,7 +28,7 @@
 		"category": "UTIL",
 		"desc": "I nemici non si allertano entro 5 tile.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Prossimi 3 turni: ogni movimento è azione libera.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

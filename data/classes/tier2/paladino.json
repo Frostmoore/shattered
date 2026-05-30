@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "+30% danno vs non-morti/demoni; oggetti sacri +50% efficacia.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

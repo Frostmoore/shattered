@@ -28,7 +28,7 @@
 		"category": "SUS",
 		"desc": "Regen costante + immunità a maledizioni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "enemy",
 		"desc": "Terrore 4 turni vs undead/demoni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

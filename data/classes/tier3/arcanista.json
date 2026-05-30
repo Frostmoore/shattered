@@ -28,7 +28,7 @@
 		"category": "RES",
 		"desc": "25% del danno magico subito convertito in MP.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "enemy",
 		"desc": "Fino a 3 nemici a catena, INT×0.5 ceil ciascuno.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

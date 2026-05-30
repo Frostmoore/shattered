@@ -28,7 +28,7 @@
 		"category": "RES",
 		"desc": "I tuoi cooldown si riducono di 1 ogni 3 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

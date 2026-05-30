@@ -44,7 +44,7 @@
 		"target": "self",
 		"desc": "Rivela tutti i mob e i chest del piano.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

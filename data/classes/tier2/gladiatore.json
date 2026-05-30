@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "+1 ATK per kill (max +10), decay 1 stack ogni 3 turni senza kill.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Prossimo turno: ogni attacco subito ritorna 50%.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {
