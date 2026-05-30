@@ -10,6 +10,9 @@ var _god_mode: bool = false
 var _loot_source_map: BaseMap = null
 var _loot_source_pos: Vector2i = Vector2i.ZERO
 var _last_action: int = Action.MOVE
+# [17c] Attivata da Q quando l'abilità ha target="direction": prossima freccia
+# scegli la direzione del dash/charge.
+var _awaiting_direction: bool = false
 
 # Hold-to-move state
 var _hold_dir: Vector2i = Vector2i.ZERO
@@ -51,6 +54,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if dir != Vector2i.ZERO:
 		get_viewport().set_input_as_handled()
+		# [17c] Q + direzione: scarica l'abilità direzionale invece di muovere.
+		if _awaiting_direction:
+			_awaiting_direction = false
+			var runtime_d: Node = get_node_or_null("/root/ClassRuntime")
+			if runtime_d:
+				runtime_d.call("use_active_directional", dir)
+			_action_done()
+			return
 		_hold_dir   = dir
 		_hold_timer = HOLD_FIRST_DELAY
 		_try_move(dir)
@@ -85,12 +96,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			if runtime.call("uses_targeting"):
 				runtime.call("start_targeting", self)
 				# _action_done() chiamato da confirm_targeting dopo la scelta del tile
+			elif runtime.call("uses_direction"):
+				# [17c] In attesa della freccia successiva.
+				_awaiting_direction = true
+				EventBus.notification_shown.emit(
+					Notification.warning("Scegli direzione (frecce) o Esc per annullare."))
 			elif runtime.call("uses_menu"):
 				runtime.call("start_menu", self)
 				# _action_done() chiamato da confirm_menu dopo la scelta nel menu
 			else:
 				runtime.use_active()
 				_action_done()
+		get_viewport().set_input_as_handled()
+		return
+
+	# [17c] Esc annulla la modalità "Q in attesa di direzione".
+	if _awaiting_direction and event.is_action_pressed("ui_cancel"):
+		_awaiting_direction = false
 		get_viewport().set_input_as_handled()
 		return
 

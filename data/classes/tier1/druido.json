@@ -28,7 +28,7 @@
 		"category": "SUS",
 		"desc": "Regen 1 HP ogni 3 step fuori combattimento su tile natura.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

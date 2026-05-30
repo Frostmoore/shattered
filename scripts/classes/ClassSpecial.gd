@@ -124,4 +124,11 @@ func on_player_moved()                          -> void: pass
 func blocks_item_use_in_combat()                -> bool: return false
 func use_active()                               -> void: pass
 func use_targeted(_tile: Vector2i)              -> void: pass
+func use_active_directional(_dir: Vector2i)     -> void: pass
 func on_entity_at_position(_e: Node, _pos: Vector2i) -> void: pass
+# [17c] Hook chiamato da StatusEffectManager quando un effetto viene applicato
+# al player. Permette alle passive di intercettare/modificare l'effetto.
+func on_status_apply(_effect: Dictionary)       -> void: pass
+# [17c] Moltiplicatore sull'effetto dei consumabili (Alchimista).
+# I valori da più script si moltiplicano in ClassRuntime.
+func get_consumable_effect_mult()               -> float: return 1.0

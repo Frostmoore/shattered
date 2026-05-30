@@ -258,6 +258,30 @@ func uses_targeting() -> bool:
 	return target in ["enemy", "tile"]
 
 
+# [17c] Indica se l'attiva richiede una direzione (freccia) dopo Q.
+func uses_direction() -> bool:
+	var reg: Node = get_node_or_null("/root/ClassRegistry")
+	if not reg:
+		return false
+	var active_data: Dictionary = reg.call("get_active_data", _active_class_id)
+	if active_data.is_empty():
+		return false
+	return str(active_data.get("target", "self")) == "direction"
+
+
+# [17c] Esegue l'attiva direzionale con direzione scelta dal player.
+func use_active_directional(dir: Vector2i) -> void:
+	if not can_use_active():
+		return
+	if _tracker and not _tracker.call("can_use"):
+		EventBus.notification_shown.emit(Notification.warning("Abilità non disponibile."))
+		return
+	if _active_script != null and _active_script.has_method("use_active_directional"):
+		_active_script.use_active_directional(dir)
+	if _tracker:
+		_tracker.call("record_use")
+
+
 func start_targeting(player: Node) -> void:
 	if _tracker and not _tracker.call("can_use"):
 		EventBus.notification_shown.emit(Notification.warning("Abilità non disponibile."))
@@ -336,6 +360,23 @@ func can_use_item_in_combat() -> bool:
 
 func on_player_moved() -> void:
 	_dispatch("on_player_moved", [])
+
+
+# [17c] Inoltra l'apply di uno status effect al player ai due script.
+func on_status_apply(effect: Dictionary) -> void:
+	_dispatch("on_status_apply", [effect])
+
+
+# [17c] Moltiplicatore complessivo dell'effetto consumabili. I due script
+# si compongono moltiplicativamente.
+func get_consumable_effect_mult() -> float:
+	var mult: float = 1.0
+	if _passive_script != null and _passive_script.has_method("get_consumable_effect_mult"):
+		mult *= float(_passive_script.get_consumable_effect_mult())
+	if _active_script != null and _active_script != _passive_script \
+			and _active_script.has_method("get_consumable_effect_mult"):
+		mult *= float(_active_script.get_consumable_effect_mult())
+	return mult
 
 
 # ── Connessioni EventBus ──────────────────────────────────────────────────────

@@ -18,6 +18,12 @@ var _effects: Dictionary = {}
 func apply(target: Node, effect: Dictionary) -> void:
 	if not is_instance_valid(target):
 		return
+	# [17c] Permette alle passive del player di intercettare/modificare
+	# l'effetto in arrivo (es. BardEcho estende la durata dei buff).
+	if str(target.get("faction")) == "player":
+		var runtime: Node = get_node_or_null("/root/ClassRuntime")
+		if runtime:
+			runtime.call("on_status_apply", effect)
 	var tid: int = target.get_instance_id()
 	if not _effects.has(tid):
 		_effects[tid] = []

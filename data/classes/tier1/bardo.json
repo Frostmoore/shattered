@@ -28,7 +28,7 @@
 		"category": "UTIL",
 		"desc": "I buff durano +2 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

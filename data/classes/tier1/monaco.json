@@ -46,7 +46,7 @@
 		"target": "direction",
 		"desc": "Dash 2 tile + stun 2 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

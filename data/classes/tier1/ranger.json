@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Lupo frenetico 3 turni (+50% ATK).",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

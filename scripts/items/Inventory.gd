@@ -113,19 +113,23 @@ func use_item(item_id: String) -> void:
 	if effect_type in ["needs", "disease_cure", "disease_cure_by_item"]:
 		consumed = true   # item consumato, nessun effetto
 
+	# [17c] Moltiplicatore dalle abilità di classe (es. Tolleranza Alchemica +20%).
+	var rt: Node = get_node_or_null("/root/ClassRuntime")
+	var mult: float = float(rt.call("get_consumable_effect_mult")) if rt else 1.0
+
 	# Legacy effects (also processed for hybrid items like ambrosia)
-	var hp_val: int = int(effect.get("restore_hp", effect.get("heal", 0)))
+	var hp_val: int = int(ceil(float(int(effect.get("restore_hp", effect.get("heal", 0)))) * mult))
 	if hp_val > 0:
 		GameState.heal_player(hp_val)
 		consumed = true
-	var mp_val: int = int(effect.get("restore_mp", 0))
+	var mp_val: int = int(ceil(float(int(effect.get("restore_mp", 0))) * mult))
 	if mp_val > 0:
 		GameState.player_stats["mp"] = mini(
 			int(GameState.player_stats["mp"]) + mp_val,
 			int(GameState.player_stats["max_mp"]))
 		EventBus.player_stats_changed.emit()
 		consumed = true
-	var st_val: int = int(effect.get("restore_stamina", 0))
+	var st_val: int = int(ceil(float(int(effect.get("restore_stamina", 0))) * mult))
 	if st_val > 0:
 		GameState.player_stats["stamina"] = mini(
 			int(GameState.player_stats["stamina"]) + st_val,

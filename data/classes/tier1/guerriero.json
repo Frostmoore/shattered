@@ -46,7 +46,7 @@
 		"target": "direction",
 		"desc": "Dash 3 tile in linea retta + colpo.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

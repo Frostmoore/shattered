@@ -28,7 +28,7 @@
 		"category": "RES",
 		"desc": "Consumabili +20% effetto.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -44,7 +44,7 @@
 		"target": "menu",
 		"desc": "Combina 2 consumabili in un effetto unico.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

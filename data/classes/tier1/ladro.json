@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Invisibilità per 7 turni; il colpo rompe e conta come primo.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

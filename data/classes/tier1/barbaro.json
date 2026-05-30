@@ -28,7 +28,7 @@
 		"category": "DMG",
 		"desc": "Ogni colpo subito: +5% ATK fino a fine combattimento.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {
@@ -46,7 +46,7 @@
 		"target": "self",
 		"desc": "Colpo a tutti i nemici adiacenti pari ad ATK.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

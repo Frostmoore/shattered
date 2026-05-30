@@ -28,7 +28,7 @@
 		"category": "RES",
 		"desc": "Ogni kill: +3 MP.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

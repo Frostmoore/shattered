@@ -148,7 +148,7 @@
 		"target": "enemy",
 		"desc": "Colpo che stordisce 2 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {
