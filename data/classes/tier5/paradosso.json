@@ -45,7 +45,7 @@
 		"target": "enemy",
 		"desc": "Effetto random grave sul bersaglio.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

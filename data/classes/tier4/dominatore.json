@@ -28,7 +28,7 @@
 		"category": "UTIL",
 		"desc": "Nemici controllati durano +50% e +30% ATK.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

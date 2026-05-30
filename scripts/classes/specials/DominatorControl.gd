@@ -34,6 +34,10 @@ func use_targeted(tile: Vector2i) -> void:
 	stats["mp"] = int(stats["mp"]) - MP_COST
 	var attrs: Dictionary = gs.get("effective_attributes")
 	var duration: int = maxi(1, int(attrs.get("wil", 0)) / 3)
+	# [17e] Bonus durata da Carisma Oscuro (passiva del Dominatore).
+	var passive: Object = _runtime.get("_passive_script") if _runtime else null
+	if passive and passive.has_method("get_dominate_duration_mult"):
+		duration = maxi(1, int(float(duration) * float(passive.get_dominate_duration_mult())))
 	var sem: Node = _runtime.get_node_or_null("/root/StatusEffectManager") if _runtime else null
 	if sem:
 		sem.call("apply", enemy, {

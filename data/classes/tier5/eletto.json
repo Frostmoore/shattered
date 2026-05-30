@@ -47,7 +47,7 @@
 		"target": "self",
 		"desc": "Reset HP/MP/ST/cooldowns + immunità 3 turni.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

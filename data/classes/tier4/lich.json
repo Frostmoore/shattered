@@ -46,7 +46,7 @@
 		"target": "enemy",
 		"desc": "WIL×3 danno + nemico trasformato in scheletro.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

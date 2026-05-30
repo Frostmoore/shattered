@@ -44,7 +44,7 @@
 		"target": "direction",
 		"desc": "Dash 5 tile, danno cumulativo per tile.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

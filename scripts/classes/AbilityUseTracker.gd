@@ -39,6 +39,12 @@ func on_floor_changed() -> void:
 	_cooldown = 0
 
 
+# [17e] Reset per-combat (Q-attive con `reset: "combat"`).
+func on_combat_start() -> void:
+	if _reset == "combat":
+		_uses = 0
+
+
 func on_turn_end() -> void:
 	if _cooldown > 0:
 		_cooldown -= 1

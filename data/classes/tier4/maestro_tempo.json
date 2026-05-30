@@ -28,7 +28,7 @@
 		"category": "UTIL",
 		"desc": "Registra HP/MP/ST/pos del player ogni turno (history max 5).",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

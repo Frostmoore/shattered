@@ -44,7 +44,7 @@
 		"target": "self",
 		"desc": "AoE raggio 1 attorno al player: stun + INT/2 danno.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

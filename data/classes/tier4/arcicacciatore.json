@@ -44,7 +44,7 @@
 		"target": "enemy",
 		"desc": "Colpo DEX×3 con range 5.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

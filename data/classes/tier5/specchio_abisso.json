@@ -44,7 +44,7 @@
 		"target": "enemy",
 		"desc": "INT×3 danno sul bersaglio.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

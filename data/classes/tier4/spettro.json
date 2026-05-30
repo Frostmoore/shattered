@@ -46,7 +46,7 @@
 		"target": "enemy",
 		"desc": "WIL×2 danno + drena 1 buff dal nemico.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

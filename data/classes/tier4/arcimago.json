@@ -28,7 +28,7 @@
 		"category": "RES",
 		"desc": "+50% MP max (no regen).",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"active": {

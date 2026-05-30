@@ -47,7 +47,7 @@
 		"target": "enemy",
 		"desc": "Nemico in vista muore istantaneamente.",
 		"implementation": {
-			"status": "planned"
+			"status": "implemented"
 		}
 	},
 	"unlock": {

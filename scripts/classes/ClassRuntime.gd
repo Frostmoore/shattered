@@ -151,6 +151,8 @@ func on_floor_changed() -> void:
 
 
 func on_combat_start() -> void:
+	if _tracker:
+		_tracker.call("on_combat_start")
 	_dispatch("on_combat_start", [])
 
 
