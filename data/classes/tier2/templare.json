@@ -22,18 +22,38 @@
 		"vit": 3,
 		"wil": 8
 	},
-	"special_id": "templar_holy_aura",
-	"special_type": "passive_and_active",
-	"special_name": "Aura Sacra / Luce Sacra",
-	"special_desc": "Passiva: nemici entro 2 tile -15% ATK. Q: AoE danno sacro su tutti i nemici in vista (WIL×2, ignora DEF). Costo: 20 MP. Cooldown: 5 turni.",
+	"passive": {
+		"id": "templar_holy_aura",
+		"name": "Aura Sacra",
+		"category": "CTRL",
+		"desc": "Nemici entro 2 tile: -15% ATK.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "templar_holy_light",
+		"name": "Luce Sacra",
+		"category": "DMG",
+		"key": "q",
+		"cost": {
+			"mp": 20
+		},
+		"cooldown": {
+			"type": "turns",
+			"value": 5
+		},
+		"target": "self",
+		"desc": "AoE sacro pari a WIL×1.5 su tutti i nemici in vista.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "dungeon_clear_no_death",
 		"value": 1,
 		"trigger_scope": "run",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "planned"
 	},
 	"loot_archetype": "divine",
 	"allowed_item_types": [

@@ -112,13 +112,31 @@ func _on_stats_changed(_arg: Variant = null) -> void:
 		_refresh()
 
 
+func _build_class_special_text(cid: String) -> String:
+	# [17a] Mostra passive e active separate.
+	var p: Dictionary = ClassRegistry.get_passive_data(cid)
+	var a: Dictionary = ClassRegistry.get_active_data(cid)
+	var lines: Array[String] = []
+	if not p.is_empty():
+		var p_label: String = LocaleManager.t("CLASS_SLOT_PASSIVE")
+		lines.append("[%s] %s — %s" % [p_label,
+			ClassRegistry.get_display_passive_name(cid),
+			ClassRegistry.get_display_passive_desc(cid)])
+	if not a.is_empty():
+		var a_label: String = LocaleManager.t("CLASS_SLOT_ACTIVE")
+		lines.append("[%s] %s — %s" % [a_label,
+			ClassRegistry.get_display_active_name(cid),
+			ClassRegistry.get_display_active_desc(cid)])
+	return "\n".join(lines)
+
+
 func _refresh() -> void:
 	# Classe corrente
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
 	if reg and _class_label:
 		var cd: Dictionary = reg.call("get_class_data", GameState.current_class)
 		_class_label.text   = LocaleManager.t("UI_STATUS_CLASS_TIER", {"class": str(cd.get("name", "?")), "tier": int(cd.get("tier", 1))})
-		_special_label.text = LocaleManager.t("UI_STATUS_SPECIAL_ABILITY", {"key": str(cd.get("special_name", "")), "name": str(cd.get("special_desc", ""))})
+		_special_label.text = _build_class_special_text(GameState.current_class)
 
 	var attrs: Dictionary = GameState.effective_attributes
 	_str_label.text = LocaleManager.t("UI_STATUS_ATTR_LINE", {"attr": LocaleManager.t("ATTR_STR"), "value": int(attrs.get("str", 0))})

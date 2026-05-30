@@ -22,18 +22,36 @@
 		"vit": 8,
 		"wil": 8
 	},
-	"special_id": "druid_shapeshift",
-	"special_type": "active_toggle",
-	"special_name": "Forma Animale",
-	"special_desc": "Q: cicla Forma Orso (ATK×1.5) → Forma Lupo (schivata +20%) → Normale. Durata: 5 turni, 10 MP ciascuna.",
+	"passive": {
+		"id": "druid_nature_blood",
+		"name": "Sangue di Natura",
+		"category": "SUS",
+		"desc": "Regen 1 HP ogni 3 step fuori combattimento su tile natura.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "druid_shapeshift",
+		"name": "Forma Animale",
+		"category": "TRA",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "none",
+			"value": 0
+		},
+		"target": "menu",
+		"desc": "Cicla forma orso/lupo.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "overworld_zones_explored",
 		"value": "all",
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "ranger",
 	"allowed_item_types": [

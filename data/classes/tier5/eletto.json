@@ -25,25 +25,36 @@
 		"vit": 10,
 		"wil": 10
 	},
-	"starting_bonus": {
-		"str": 10,
-		"dex": 10,
-		"int": 10,
-		"vit": 10,
-		"wil": 10
+	"passive": {
+		"id": "chosen_one",
+		"name": "Prescelto",
+		"category": "UTIL",
+		"desc": "Tutti gli attributi a 10, +2 per livello, XP -20%.",
+		"implementation": {
+			"status": "implemented"
+		}
 	},
-	"special_id": "chosen_one",
-	"special_type": "passive",
-	"special_name": "Prescelto",
-	"special_desc": "Tutti gli attributi iniziano a 10. Crescita +2 per attributo per livello. XP richiesta per ogni livello ×3.",
+	"active": {
+		"id": "chosen_plot_armor",
+		"name": "Plot Armor",
+		"category": "SUS",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "per_run",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Reset HP/MP/ST/cooldowns + immunità 3 turni.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "dungeons_completed_no_death",
 		"value": 10,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [
@@ -77,5 +88,12 @@
 	],
 	"evolves_to": [
 		"divinita"
-	]
+	],
+	"starting_bonus": {
+		"str": 10,
+		"dex": 10,
+		"int": 10,
+		"vit": 10,
+		"wil": 10
+	}
 }

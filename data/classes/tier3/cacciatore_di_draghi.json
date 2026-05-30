@@ -22,18 +22,38 @@
 		"vit": 3,
 		"wil": 3
 	},
-	"special_id": "dragonhunter_slayer",
-	"special_type": "passive",
-	"special_name": "Lama Antipavura / Cacciatore",
-	"special_desc": "+75% danno contro nemici con max_hp > player_max_hp×2. Immune a debuff paura.",
+	"passive": {
+		"id": "dragonhunter_slayer",
+		"name": "Lama Antipaura",
+		"category": "DMG",
+		"desc": "+50% danno vs nemici con HP > 2× HP max del player.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "dragonhunter_thrust",
+		"name": "Affondo Cacciatore",
+		"category": "DMG",
+		"key": "q",
+		"cost": {
+			"stamina": 6
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "enemy",
+		"desc": "Colpo ×2 vs nemici grandi.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "boss_killed_no_items",
 		"value": 3,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "planned"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [

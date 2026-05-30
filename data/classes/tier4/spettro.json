@@ -22,18 +22,38 @@
 		"vit": 0,
 		"wil": 15
 	},
-	"special_id": "specter_phase",
-	"special_type": "passive",
-	"special_name": "Incorporeità",
-	"special_desc": "Può muoversi attraverso i muri (non porte). I nemici hanno 50% miss rate. Non si allertano oltre 1 tile.",
+	"passive": {
+		"id": "specter_phase",
+		"name": "Incorporeità",
+		"category": "MOB",
+		"desc": "Phase walls + nemici 50% miss.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "specter_touch",
+		"name": "Tocco Spettrale",
+		"category": "DMG",
+		"key": "q",
+		"cost": {
+			"mp": 8
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "enemy",
+		"desc": "WIL×2 danno + drena 1 buff dal nemico.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "deaths_total",
 		"value": 30,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "rogue",
 	"allowed_item_types": [

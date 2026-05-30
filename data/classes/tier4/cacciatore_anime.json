@@ -22,18 +22,36 @@
 		"vit": 5,
 		"wil": 8
 	},
-	"special_id": "soul_harvest",
-	"special_type": "passive_and_active",
-	"special_name": "Raccolta Anime / Consumo",
-	"special_desc": "Passiva: accumula 1 anima per kill (max INT/2). Q: spendi 1 anima per curare WIL HP o +5 ATK per 3 turni.",
+	"passive": {
+		"id": "soul_harvest",
+		"name": "Raccolta Anime",
+		"category": "RES",
+		"desc": "1 anima per kill, max INT/2.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "soul_harvest",
+		"name": "Consumo",
+		"category": "SUS",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "none",
+			"value": 0
+		},
+		"target": "self",
+		"desc": "Spendi 1 anima per WIL HP o +5 ATK.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "kills_total",
 		"value": 500,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "arcane",
 	"allowed_item_types": [

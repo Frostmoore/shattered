@@ -22,18 +22,38 @@
 		"vit": 0,
 		"wil": 20
 	},
-	"special_id": "dominator_control",
-	"special_type": "active_target",
-	"special_name": "Controllo Mentale",
-	"special_desc": "Controlla un nemico adiacente (WIL/3 turni): attacca i propri alleati. Max 1 controllato. Costo: 30 MP.",
+	"passive": {
+		"id": "dominator_dark_charisma",
+		"name": "Carisma Oscuro",
+		"category": "UTIL",
+		"desc": "Nemici controllati durano +50% e +30% ATK.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "dominator_control",
+		"name": "Controllo Mentale",
+		"category": "CTRL",
+		"key": "q",
+		"cost": {
+			"mp": 25
+		},
+		"cooldown": {
+			"type": "per_floor",
+			"value": 1
+		},
+		"target": "enemy",
+		"desc": "Controlla un nemico per WIL/3 turni.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "dungeons_completed",
 		"value": 20,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "arcane",
 	"allowed_item_types": [

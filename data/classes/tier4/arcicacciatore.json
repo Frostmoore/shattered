@@ -22,18 +22,36 @@
 		"vit": 5,
 		"wil": 5
 	},
-	"special_id": "archunter_pierce",
-	"special_type": "passive",
-	"special_name": "Perforazione / Predatore Nato",
-	"special_desc": "Gli attacchi fisici ignorano completamente la DEF nemica. DEX aggiunge DEX/4 all'ATK.",
+	"passive": {
+		"id": "archunter_pierce",
+		"name": "Perforazione",
+		"category": "DMG",
+		"desc": "Gli attacchi fisici ignorano la DEF.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "archunter_master_shot",
+		"name": "Tiro del Maestro",
+		"category": "DMG",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "enemy",
+		"desc": "Colpo DEX×3 con range 5.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "damage_dealt_total",
 		"value": 10000,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "ranger",
 	"allowed_item_types": [

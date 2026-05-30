@@ -22,18 +22,38 @@
 		"vit": 0,
 		"wil": 3
 	},
-	"special_id": "inventor_trap",
-	"special_type": "active_target",
-	"special_name": "Trappola",
-	"special_desc": "Piazza trappola su tile adiacente libera. Esplode al calpestio (INT×2 danno). Max 3 attive.",
+	"passive": {
+		"id": "inventor_ingenuity",
+		"name": "Ingegno",
+		"category": "UTIL",
+		"desc": "Apre porte e identifica oggetti senza costo.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "inventor_trap",
+		"name": "Trappola",
+		"category": "CTRL",
+		"key": "q",
+		"cost": {
+			"stamina": 4
+		},
+		"cooldown": {
+			"type": "none",
+			"value": 0
+		},
+		"target": "tile",
+		"desc": "Piazza fino a 3 trappole, INT×2 danno.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "items_collected_unique",
 		"value": 20,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "rogue",
 	"allowed_item_types": [

@@ -22,18 +22,36 @@
 		"vit": 12,
 		"wil": 3
 	},
-	"special_id": "sentinel_guard",
-	"special_type": "passive",
-	"special_name": "Posizione di Guardia",
-	"special_desc": "Ogni turno senza muoversi né attaccare: DEF ×(1+stacks), max ×4. Si azzera al primo movimento.",
+	"passive": {
+		"id": "sentinel_guard",
+		"name": "Posizione di Guardia",
+		"category": "SUS",
+		"desc": "DEF +1 stack per turno senza muoverti o attaccare, max 5.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "sentinel_position_spear",
+		"name": "Lancia di Posizione",
+		"category": "DMG",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "enemy",
+		"desc": "Range 3, danno ×2 se stack pieno (5).",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "damage_absorbed_total",
 		"value": 1000,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [

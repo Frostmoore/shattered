@@ -22,18 +22,36 @@
 		"vit": 8,
 		"wil": 5
 	},
-	"special_id": "champion_divine",
-	"special_type": "passive_and_active",
-	"special_name": "Grazia Divina / Benedizione Divina",
-	"special_desc": "Passiva: una volta per run, alla morte viene resuscitato con 50% HP. Q: ATK+DEF ×1.5 per 5 turni. Costo: 20 MP.",
+	"passive": {
+		"id": "champion_divine",
+		"name": "Grazia Divina",
+		"category": "SUS",
+		"desc": "Revive a 50% HP, 1 volta per run.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "champion_divine",
+		"name": "Benedizione Divina",
+		"category": "DMG",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "ATK/DEF ×1.5 per 5 turni.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "quests_completed",
 		"value": 25,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "divine",
 	"allowed_item_types": [

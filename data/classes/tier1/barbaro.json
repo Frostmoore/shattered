@@ -22,18 +22,38 @@
 		"vit": 8,
 		"wil": 3
 	},
-	"special_id": "barbarian_warcry",
-	"special_type": "active_key",
-	"special_name": "Grido di Guerra",
-	"special_desc": "Tutti i nemici in detection range: ATK -30% per 4 turni. Costo: 10 ST.",
+	"passive": {
+		"id": "barbarian_boiling_blood",
+		"name": "Sangue Bollente",
+		"category": "DMG",
+		"desc": "Ogni colpo subito: +5% ATK fino a fine combattimento.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "barbarian_cleave",
+		"name": "Spaccata",
+		"category": "DMG",
+		"key": "q",
+		"cost": {
+			"stamina": 8
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Colpo a tutti i nemici adiacenti pari ad ATK.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "damage_taken_total",
 		"value": 200,
 		"trigger_scope": "run",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [

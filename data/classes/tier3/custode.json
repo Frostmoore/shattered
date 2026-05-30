@@ -22,18 +22,36 @@
 		"vit": 8,
 		"wil": 8
 	},
-	"special_id": "guardian_shield",
-	"special_type": "active_key",
-	"special_name": "Scudo Divino",
-	"special_desc": "Crea scudo che assorbe VIT×2 danni. Una volta per piano. Costo: 15 MP.",
+	"passive": {
+		"id": "guardian_sentinel",
+		"name": "Sentinella",
+		"category": "CTRL",
+		"desc": "Chi ti attacca: -10% precisione.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "guardian_shield",
+		"name": "Scudo Divino",
+		"category": "SUS",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "per_floor",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Assorbe VIT×2 e riflette INT/3 ai nemici adiacenti.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "quests_completed",
 		"value": 10,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "divine",
 	"allowed_item_types": [

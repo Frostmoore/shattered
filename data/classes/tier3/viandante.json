@@ -22,18 +22,38 @@
 		"vit": 3,
 		"wil": 8
 	},
-	"special_id": "wanderer_stealth",
-	"special_type": "passive",
-	"special_name": "Passo Furtivo",
-	"special_desc": "I nemici non si allertano entro 2 tile. Detection range nemici verso player dimezzato.",
+	"passive": {
+		"id": "wanderer_stealth",
+		"name": "Passo Furtivo",
+		"category": "UTIL",
+		"desc": "I nemici non si allertano entro 5 tile.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "wanderer_tailwind",
+		"name": "Vento alle Spalle",
+		"category": "UTIL",
+		"key": "q",
+		"cost": {
+			"stamina": 5
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Prossimi 3 turni: ogni movimento è azione libera.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "overworld_zones_visited",
 		"value": 3,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "planned"
 	},
 	"loot_archetype": "ranger",
 	"allowed_item_types": [

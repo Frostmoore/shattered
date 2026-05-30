@@ -22,18 +22,38 @@
 		"vit": 0,
 		"wil": 12
 	},
-	"special_id": "warlock_dark_pact",
-	"special_type": "active_key",
-	"special_name": "Patto Oscuro",
-	"special_desc": "Q: consuma HP in MP (1:1), +5% ATK per ogni 10% HP mancante. Costo: 5 HP per attivazione.",
+	"passive": {
+		"id": "warlock_blood_tribute",
+		"name": "Tributo di Sangue",
+		"category": "DMG",
+		"desc": "Danno magico +1% per ogni 1% HP mancante (cap +100%).",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "warlock_dark_pact",
+		"name": "Patto Oscuro",
+		"category": "RES",
+		"key": "q",
+		"cost": {
+			"hp": 10
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Converte HP in MP e potenzia ATK.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "deaths_total",
 		"value": 10,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "arcane",
 	"allowed_item_types": [

@@ -246,9 +246,9 @@ func _tooltip_text(d: Dictionary) -> String:
 
 	lines.append("")
 	lines.append("──────────────────")
-	var stype: String = str(d.get("special_type", "passive"))
-	lines.append("[%s]  %s" % [_stype_label(stype), ClassRegistry.get_display_special_name(cid)])
-	lines.append(ClassRegistry.get_display_special_desc(cid))
+	_append_ability_block(lines, cid, true)
+	lines.append("")
+	_append_ability_block(lines, cid, false)
 
 	lines.append("")
 	lines.append("──────────────────")
@@ -259,14 +259,29 @@ func _tooltip_text(d: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-func _stype_label(t: String) -> String:
-	match t:
-		"passive":            return LocaleManager.t("CLASS_STYPE_PASSIVE")
-		"active_key":         return LocaleManager.t("CLASS_STYPE_ACTIVE_KEY")
-		"active_target":      return LocaleManager.t("CLASS_STYPE_ACTIVE_TARGET")
-		"passive_and_active": return LocaleManager.t("CLASS_STYPE_PASSIVE_AND_ACTIVE")
-		"active_toggle":      return LocaleManager.t("CLASS_STYPE_ACTIVE_TOGGLE")
-		_:                    return t
+# [17a] Render del blocco passive o active. is_passive=true → passive.
+func _append_ability_block(lines: Array[String], cid: String, is_passive: bool) -> void:
+	var data: Dictionary = ClassRegistry.get_passive_data(cid) if is_passive else ClassRegistry.get_active_data(cid)
+	if data.is_empty():
+		return
+	var slot_label: String = LocaleManager.t("CLASS_SLOT_PASSIVE") if is_passive else LocaleManager.t("CLASS_SLOT_ACTIVE")
+	var cat: String = str(data.get("category", ""))
+	var header: String = "[%s · %s]" % [slot_label, cat]
+	var impl: Dictionary = data.get("implementation", {}) as Dictionary
+	if str(impl.get("status", "")) == "planned":
+		header += " " + LocaleManager.t("CLASS_SLOT_PLANNED")
+	var ab_name: String = ClassRegistry.get_display_passive_name(cid) if is_passive else ClassRegistry.get_display_active_name(cid)
+	var ab_desc: String = ClassRegistry.get_display_passive_desc(cid) if is_passive else ClassRegistry.get_display_active_desc(cid)
+	lines.append("%s  %s" % [header, ab_name])
+	lines.append(ab_desc)
+	if not is_passive:
+		var cost_str: String = ClassRegistry.format_active_cost(data.get("cost", {}) as Dictionary)
+		var cd_str:   String = ClassRegistry.format_active_cooldown(data.get("cooldown", {}) as Dictionary)
+		var meta: Array[String] = []
+		if not cost_str.is_empty(): meta.append(cost_str)
+		if not cd_str.is_empty():   meta.append(cd_str)
+		if not meta.is_empty():
+			lines.append("  " + "  |  ".join(meta))
 
 
 func _unlock_label(u: Dictionary) -> String:

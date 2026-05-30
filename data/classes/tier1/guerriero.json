@@ -22,18 +22,38 @@
 		"vit": 8,
 		"wil": 3
 	},
-	"special_id": "warrior_fury",
-	"special_type": "passive",
-	"special_name": "Furia",
-	"special_desc": "Sotto 30% HP: ATK ×1.5, glyph rosso acceso.",
+	"passive": {
+		"id": "warrior_fury",
+		"name": "Furia",
+		"category": "DMG",
+		"desc": "Sotto 30% HP: ATK ×1.5.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "warrior_charge",
+		"name": "Carica",
+		"category": "MOB",
+		"key": "q",
+		"cost": {
+			"stamina": 6
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "direction",
+		"desc": "Dash 3 tile in linea retta + colpo.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "damage_dealt_total",
 		"value": 100,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [

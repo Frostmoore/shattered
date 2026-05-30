@@ -63,14 +63,83 @@ func get_display_desc(id: String) -> String:
 	return LocaleManager.t_or("CLASS_" + id.to_upper() + "_DESC", raw)
 
 
-func get_display_special_name(id: String) -> String:
-	var raw: String = str(_classes.get(id, {}).get("special_name", ""))
-	return LocaleManager.t_or("CLASS_" + id.to_upper() + "_SPECIAL_NAME", raw)
+# [17a] Nuovo schema dual passive+active.
+
+func get_passive_data(id: String) -> Dictionary:
+	var data: Dictionary = _classes.get(id, {}) as Dictionary
+	var p: Variant = data.get("passive", {})
+	return p as Dictionary if p is Dictionary else {}
 
 
-func get_display_special_desc(id: String) -> String:
-	var raw: String = str(_classes.get(id, {}).get("special_desc", ""))
-	return LocaleManager.t_or("CLASS_" + id.to_upper() + "_SPECIAL_DESC", raw)
+func get_active_data(id: String) -> Dictionary:
+	var data: Dictionary = _classes.get(id, {}) as Dictionary
+	var a: Variant = data.get("active", {})
+	return a as Dictionary if a is Dictionary else {}
+
+
+func get_display_passive_name(id: String) -> String:
+	var raw: String = str(get_passive_data(id).get("name", ""))
+	return LocaleManager.t_or("CLASS_" + id.to_upper() + "_PASSIVE_NAME", raw)
+
+
+func get_display_passive_desc(id: String) -> String:
+	var raw: String = str(get_passive_data(id).get("desc", ""))
+	return LocaleManager.t_or("CLASS_" + id.to_upper() + "_PASSIVE_DESC", raw)
+
+
+func get_display_active_name(id: String) -> String:
+	var raw: String = str(get_active_data(id).get("name", ""))
+	return LocaleManager.t_or("CLASS_" + id.to_upper() + "_ACTIVE_NAME", raw)
+
+
+func get_display_active_desc(id: String) -> String:
+	var raw: String = str(get_active_data(id).get("desc", ""))
+	return LocaleManager.t_or("CLASS_" + id.to_upper() + "_ACTIVE_DESC", raw)
+
+
+func has_implemented_active(id: String) -> bool:
+	var a: Dictionary = get_active_data(id)
+	var impl: Variant = a.get("implementation", {})
+	return impl is Dictionary and str((impl as Dictionary).get("status", "")) == "implemented"
+
+
+func has_implemented_passive(id: String) -> bool:
+	var p: Dictionary = get_passive_data(id)
+	var impl: Variant = p.get("implementation", {})
+	return impl is Dictionary and str((impl as Dictionary).get("status", "")) == "implemented"
+
+
+# [17a] Helper formattazione cost dell'attiva.
+# cost = {"stamina": 5, "mp": 0, ...} → "5 ST" oppure "" se vuoto.
+func format_active_cost(cost: Dictionary) -> String:
+	var parts: Array[String] = []
+	for k: String in ["stamina", "mp", "hp", "charges"]:
+		var v: int = int(cost.get(k, 0))
+		if v <= 0:
+			continue
+		match k:
+			"stamina": parts.append(LocaleManager.t("CLASS_COST_STAMINA", {"value": v}))
+			"mp":      parts.append(LocaleManager.t("CLASS_COST_MP",      {"value": v}))
+			"hp":      parts.append(LocaleManager.t("CLASS_COST_HP",      {"value": v}))
+			"charges": parts.append(LocaleManager.t("CLASS_COST_CHARGES", {"value": v}))
+	if parts.is_empty():
+		return ""
+	return LocaleManager.t("CLASS_COST_LINE", {"parts": " + ".join(parts)})
+
+
+# [17a] Helper formattazione cooldown dell'attiva.
+func format_active_cooldown(cd: Dictionary) -> String:
+	var t: String = str(cd.get("type", "none"))
+	var v: int    = int(cd.get("value", 0))
+	var label: String
+	match t:
+		"none":       return ""
+		"per_combat": label = LocaleManager.t("CLASS_CD_PER_COMBAT")
+		"per_floor":  label = LocaleManager.t("CLASS_CD_PER_FLOOR")
+		"per_run":    label = LocaleManager.t("CLASS_CD_PER_RUN")
+		"turns":      label = LocaleManager.t("CLASS_CD_TURNS", {"value": v})
+		_:            label = "%s %d" % [t, v]
+	return LocaleManager.t("CLASS_CD_LINE", {"value": label})
 
 
 func get_all() -> Array[Dictionary]:
@@ -90,12 +159,14 @@ func get_by_tier(tier: int) -> Array[Dictionary]:
 	return result
 
 
+# [17a] Tutte le 60 classi sono "designate" e selezionabili. Lo stato di
+# implementazione passive/active è informativo (mostrato nei tooltip come
+# "(da implementare)") ma non gate il picker. Le fasi 17c-17e implementeranno
+# gli script mancanti.
 func get_implemented() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for data: Dictionary in _classes.values():
-		var impl: Variant = data.get("implementation", {})
-		if impl is Dictionary and (impl as Dictionary).get("status", "") == "implemented":
-			result.append(data)
+		result.append(data)
 	return result
 
 

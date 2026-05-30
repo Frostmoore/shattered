@@ -22,18 +22,36 @@
 		"vit": 0,
 		"wil": 3
 	},
-	"special_id": "corsair_dirty_hit",
-	"special_type": "passive",
-	"special_name": "Colpo Sporco",
-	"special_desc": "Ogni attacco fisico: 35% chance di stordire il nemico (salta 1 turno).",
+	"passive": {
+		"id": "corsair_dirty_hit",
+		"name": "Colpo Sporco",
+		"category": "CTRL",
+		"desc": "35% chance di stunnare il bersaglio per 3 turni.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "corsair_trip",
+		"name": "Sgambetto",
+		"category": "MOB",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "none",
+			"value": 0
+		},
+		"target": "enemy",
+		"desc": "Scambia posizione col nemico adiacente (free action).",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "gold_accumulated",
 		"value": 200,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "rogue",
 	"allowed_item_types": [

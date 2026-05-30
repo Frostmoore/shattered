@@ -1,8 +1,14 @@
 extends Node
 
-var _active_special: Object = null   # istanza ClassSpecial
+# [17a] Schema dual passive+active: la runtime istanzia fino a due script
+# (uno per la passiva, uno per l'attiva). Se lo stesso id compare in entrambe
+# le slot (es. classi storiche con passive_and_active) lo script viene
+# caricato una sola volta e usato per entrambi i ruoli.
+
+var _passive_script: Object = null   # istanza ClassSpecial per la passiva
+var _active_script:  Object = null   # istanza ClassSpecial per l'attiva
 var _active_class_id: String = ""
-var _tracker: Object = null          # istanza AbilityUseTracker (null se nessun limite)
+var _tracker: Object = null          # AbilityUseTracker per l'attiva (null se nessun limite)
 var _targeting_overlay: Node = null
 var _targeting_player: Node  = null
 var _menu_player: Node       = null
@@ -26,7 +32,8 @@ func _ready() -> void:
 # ── Gestione classe attiva ────────────────────────────────────────────────────
 
 func set_active_class(class_id: String) -> void:
-	_active_special  = null
+	_passive_script  = null
+	_active_script   = null
 	_tracker         = null
 	_active_class_id = class_id
 
@@ -38,99 +45,113 @@ func set_active_class(class_id: String) -> void:
 		return
 
 	var class_data: Dictionary = reg.call("get_class_data", class_id)
-	var special_id: String = str(class_data.get("special_id", ""))
-	if special_id.is_empty():
-		return
 
+	var passive_data: Dictionary = (class_data.get("passive", {}) as Dictionary)
+	var active_data:  Dictionary = (class_data.get("active",  {}) as Dictionary)
+	var passive_id: String = str(passive_data.get("id", ""))
+	var active_id:  String = str(active_data.get("id",  ""))
+
+	if not passive_id.is_empty():
+		_passive_script = _try_load_special(passive_id)
+	# Stesso id sui due slot → riusa la stessa istanza (passive_and_active legacy).
+	if not active_id.is_empty():
+		if active_id == passive_id and _passive_script != null:
+			_active_script = _passive_script
+		else:
+			_active_script = _try_load_special(active_id)
+
+	# Tracker: deriva dall'attiva (cooldown/uses).
+	if _active_script != null:
+		var usage_config: Dictionary = _active_script.call("get_usage_config")
+		if not usage_config.is_empty():
+			_tracker = load("res://scripts/classes/AbilityUseTracker.gd").new()
+			_tracker.call("setup", usage_config)
+
+	print("ClassRuntime: classe '%s' attiva (passive: %s, active: %s)" % [
+		class_id,
+		passive_id if passive_id else "-",
+		active_id  if active_id  else "-",
+	])
+
+
+# Carica e istanzia uno script special_id; ritorna null se manca il file.
+func _try_load_special(special_id: String) -> Object:
+	if special_id.is_empty():
+		return null
 	var path: String = "res://scripts/classes/specials/%s.gd" % _to_pascal(special_id)
 	if not ResourceLoader.exists(path):
-		return   # not yet implemented
-
+		return null
 	var script: Script = load(path) as Script
 	if not script:
-		return
-
-	_active_special = script.new()
-	_active_special.call("init_with_runtime", self)
-
-	# Crea AbilityUseTracker se la special ha una config di uso
-	var usage_config: Dictionary = _active_special.call("get_usage_config")
-	if not usage_config.is_empty():
-		_tracker = load("res://scripts/classes/AbilityUseTracker.gd").new()
-		_tracker.call("setup", usage_config)
-
-	print("ClassRuntime: classe '%s' attiva (special: %s)" % [class_id, special_id])
+		return null
+	var inst: Object = script.new()
+	inst.call("init_with_runtime", self)
+	return inst
 
 
 func can_use_active() -> bool:
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
 	if not reg:
 		return false
-	var data: Dictionary = reg.call("get_class_data", _active_class_id)
-	var stype: String = str(data.get("special_type", ""))
-	if stype not in ["active_key", "passive_and_active", "active_toggle", "active_target"]:
+	var active_data: Dictionary = reg.call("get_active_data", _active_class_id)
+	if active_data.is_empty():
 		return false
-	# active_target: l'overlay funziona anche senza la special caricata
-	if stype == "active_target":
+	var impl: Variant = active_data.get("implementation", {})
+	if not impl is Dictionary or str((impl as Dictionary).get("status", "")) != "implemented":
+		return false
+	# Per target=enemy/tile servono i tile validi (overlay): valida sempre.
+	# Per altri target/menu serve lo script caricato.
+	var target: String = str(active_data.get("target", "self"))
+	if target in ["enemy", "tile"]:
 		return true
-	# altri tipi attivi: serve la special
-	return _active_special != null
+	return _active_script != null
 
 
 # ── Dispatch hook ──────────────────────────────────────────────────────────────
 
 func on_before_player_attack(ctx: Object) -> void:
 	hook_counters["before_attack"] += 1
-	if _has_special("on_before_player_attack"):
-		_active_special.on_before_player_attack(ctx)
+	_dispatch("on_before_player_attack", [ctx])
 
 
 func on_after_player_attack(ctx: Object) -> void:
 	hook_counters["after_attack"] += 1
-	if _has_special("on_after_player_attack"):
-		_active_special.on_after_player_attack(ctx)
+	_dispatch("on_after_player_attack", [ctx])
 
 
 func on_before_player_damaged(ctx: Object) -> void:
 	hook_counters["before_damaged"] += 1
-	if _has_special("on_before_player_damaged"):
-		_active_special.on_before_player_damaged(ctx)
+	_dispatch("on_before_player_damaged", [ctx])
 
 
 func on_before_damage_apply(ctx: Object) -> void:
-	if _has_special("on_before_damage_apply"):
-		_active_special.on_before_damage_apply(ctx)
+	_dispatch("on_before_damage_apply", [ctx])
 
 
 func on_after_player_damaged(ctx: Object) -> void:
 	hook_counters["after_damaged"] += 1
-	if _has_special("on_after_player_damaged"):
-		_active_special.on_after_player_damaged(ctx)
+	_dispatch("on_after_player_damaged", [ctx])
 
 
 func on_enemy_killed(ctx: Object) -> void:
 	hook_counters["enemy_killed"] += 1
-	if _has_special("on_enemy_killed"):
-		_active_special.on_enemy_killed(ctx)
+	_dispatch("on_enemy_killed", [ctx])
 
 
 func on_turn_end() -> void:
 	if _tracker:
 		_tracker.call("on_turn_end")
-	if _has_special("on_turn_end"):
-		_active_special.on_turn_end()
+	_dispatch("on_turn_end", [])
 
 
 func on_floor_changed() -> void:
 	if _tracker:
 		_tracker.call("on_floor_changed")
-	if _has_special("on_floor_changed"):
-		_active_special.on_floor_changed()
+	_dispatch("on_floor_changed", [])
 
 
 func on_combat_start() -> void:
-	if _has_special("on_combat_start"):
-		_active_special.on_combat_start()
+	_dispatch("on_combat_start", [])
 
 
 func use_active() -> void:
@@ -140,20 +161,20 @@ func use_active() -> void:
 		EventBus.notification_shown.emit(
 			Notification.warning("Abilità non disponibile."))
 		return
-	if _has_special("use_active"):
-		_active_special.use_active()
+	if _active_script != null and _active_script.has_method("use_active"):
+		_active_script.use_active()
 	if _tracker:
 		_tracker.call("record_use")
 
 
 func use_targeted(tile: Vector2i) -> void:
-	if _has_special("use_targeted"):
-		_active_special.use_targeted(tile)
+	if _active_script != null and _active_script.has_method("use_targeted"):
+		_active_script.use_targeted(tile)
 
 
 func is_valid_target(tile: Vector2i) -> bool:
-	if _has_special("is_valid_target"):
-		return bool(_active_special.is_valid_target(tile))
+	if _active_script != null and _active_script.has_method("is_valid_target"):
+		return bool(_active_script.is_valid_target(tile))
 	return false
 
 
@@ -168,31 +189,48 @@ func get_tracker() -> Object:
 # ── Targeting ─────────────────────────────────────────────────────────────────
 
 func uses_menu() -> bool:
-	return _has_special("uses_menu") and bool(_active_special.uses_menu())
+	return _active_script != null \
+		and _active_script.has_method("uses_menu") \
+		and bool(_active_script.uses_menu())
 
 
 func can_phase_walls() -> bool:
-	return _has_special("can_phase_walls") and bool(_active_special.can_phase_walls())
+	# Phase può venire da passive (es. Spettro) o da active toggle (es. Vuoto).
+	if _passive_script != null and _passive_script.has_method("can_phase_walls") and bool(_passive_script.can_phase_walls()):
+		return true
+	if _active_script != null and _active_script != _passive_script \
+			and _active_script.has_method("can_phase_walls") and bool(_active_script.can_phase_walls()):
+		return true
+	return false
 
 
 func can_enter_wall_at(map: Node, target: Vector2i) -> bool:
 	if not can_phase_walls():
 		return false
-	if _has_special("can_enter_wall_at"):
-		return bool(_active_special.call("can_enter_wall_at", map, target))
+	if _passive_script != null and _passive_script.has_method("can_enter_wall_at"):
+		return bool(_passive_script.call("can_enter_wall_at", map, target))
+	if _active_script != null and _active_script != _passive_script \
+			and _active_script.has_method("can_enter_wall_at"):
+		return bool(_active_script.call("can_enter_wall_at", map, target))
 	return true
 
 
 func get_detection_range_cap() -> int:
-	if _has_special("get_detection_range_cap"):
-		return int(_active_special.get_detection_range_cap())
+	# La passiva tipicamente determina range di stealth/detection.
+	if _passive_script != null and _passive_script.has_method("get_detection_range_cap"):
+		var cap: int = int(_passive_script.get_detection_range_cap())
+		if cap >= 0:
+			return cap
+	if _active_script != null and _active_script != _passive_script \
+			and _active_script.has_method("get_detection_range_cap"):
+		return int(_active_script.get_detection_range_cap())
 	return -1
 
 
 func start_menu(player: Node) -> void:
 	_menu_player = player
-	if _has_special("use_active"):
-		_active_special.use_active()
+	if _active_script != null and _active_script.has_method("use_active"):
+		_active_script.use_active()
 
 
 func confirm_menu() -> void:
@@ -213,8 +251,11 @@ func uses_targeting() -> bool:
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
 	if not reg:
 		return false
-	var data: Dictionary = reg.call("get_class_data", _active_class_id)
-	return str(data.get("special_type", "")) == "active_target"
+	var active_data: Dictionary = reg.call("get_active_data", _active_class_id)
+	if active_data.is_empty():
+		return false
+	var target: String = str(active_data.get("target", "self"))
+	return target in ["enemy", "tile"]
 
 
 func start_targeting(player: Node) -> void:
@@ -225,8 +266,8 @@ func start_targeting(player: Node) -> void:
 		push_error("ClassRuntime: _targeting_overlay non registrato")
 		return
 
-	# Prova a ricaricare la special se non è caricata (file aggiunto fuori dall'editor)
-	if _active_special == null and not _active_class_id.is_empty():
+	# Prova a ricaricare l'attiva se non è caricata (file aggiunto fuori dall'editor).
+	if _active_script == null and not _active_class_id.is_empty():
 		set_active_class(_active_class_id)
 
 	_targeting_player = player
@@ -243,8 +284,8 @@ func start_targeting(player: Node) -> void:
 	var attrs: Dictionary = gs.get("effective_attributes") if gs else {}
 
 	var valid: Array[Vector2i] = []
-	if _active_special != null:
-		var raw: Variant = _active_special.call("compute_valid_targets", map, pp, attrs)
+	if _active_script != null:
+		var raw: Variant = _active_script.call("compute_valid_targets", map, pp, attrs)
 		if raw is Array:
 			for v: Variant in raw as Array:
 				if v is Vector2i:
@@ -260,10 +301,10 @@ func start_targeting(player: Node) -> void:
 
 
 func confirm_targeting(tile: Vector2i) -> void:
-	if _active_special != null and _has_special("use_targeted"):
-		_active_special.use_targeted(tile)
-	elif _active_special == null:
-		push_error("ClassRuntime: confirm_targeting senza special caricata per '%s'" % _active_class_id)
+	if _active_script != null and _active_script.has_method("use_targeted"):
+		_active_script.use_targeted(tile)
+	elif _active_script == null:
+		push_error("ClassRuntime: confirm_targeting senza active script per '%s'" % _active_class_id)
 	if _tracker:
 		_tracker.call("record_use")
 	if _targeting_player and is_instance_valid(_targeting_player):
@@ -276,21 +317,25 @@ func cancel_targeting() -> void:
 
 
 func check_entity_at_position(entity: Node, pos: Vector2i) -> void:
-	if _has_special("on_entity_at_position"):
-		_active_special.on_entity_at_position(entity, pos)
+	_dispatch("on_entity_at_position", [entity, pos])
 
 
 # ── Item use ──────────────────────────────────────────────────────────────────
 
 func can_use_item_in_combat() -> bool:
-	if _has_special("blocks_item_use_in_combat"):
-		return not bool(_active_special.blocks_item_use_in_combat())
+	# Blocco se anche solo uno dei due script lo richiede.
+	if _passive_script != null and _passive_script.has_method("blocks_item_use_in_combat") \
+			and bool(_passive_script.blocks_item_use_in_combat()):
+		return false
+	if _active_script != null and _active_script != _passive_script \
+			and _active_script.has_method("blocks_item_use_in_combat") \
+			and bool(_active_script.blocks_item_use_in_combat()):
+		return false
 	return true
 
 
 func on_player_moved() -> void:
-	if _has_special("on_player_moved"):
-		_active_special.on_player_moved()
+	_dispatch("on_player_moved", [])
 
 
 # ── Connessioni EventBus ──────────────────────────────────────────────────────
@@ -317,8 +362,14 @@ func _on_player_moved(_pos: Vector2i) -> void:
 
 # ── Utility ───────────────────────────────────────────────────────────────────
 
-func _has_special(method: String) -> bool:
-	return _active_special != null and _active_special.has_method(method)
+# Chiama `method` su passive_script e active_script (evitando doppio dispatch
+# se è la stessa istanza).
+func _dispatch(method: String, args: Array) -> void:
+	if _passive_script != null and _passive_script.has_method(method):
+		_passive_script.callv(method, args)
+	if _active_script != null and _active_script != _passive_script \
+			and _active_script.has_method(method):
+		_active_script.callv(method, args)
 
 
 func _to_pascal(snake: String) -> String:

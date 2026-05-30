@@ -22,18 +22,38 @@
 		"vit": 0,
 		"wil": 3
 	},
-	"special_id": "rogue_backstab",
-	"special_type": "passive",
-	"special_name": "Pugnalata / Grimaldello",
-	"special_desc": "Primo attacco fuori-combattimento ×3 danno. Apre porte chiuse a chiave.",
+	"passive": {
+		"id": "rogue_backstab",
+		"name": "Pugnalata",
+		"category": "DMG",
+		"desc": "Primo colpo fuori combattimento ×3 danno.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "rogue_veil",
+		"name": "Velo",
+		"category": "MOB",
+		"key": "q",
+		"cost": {
+			"stamina": 8
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Invisibilità per 7 turni; il colpo rompe e conta come primo.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "chests_opened",
 		"value": 3,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "rogue",
 	"allowed_item_types": [

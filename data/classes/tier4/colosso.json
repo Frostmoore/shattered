@@ -22,18 +22,36 @@
 		"vit": 20,
 		"wil": 0
 	},
-	"special_id": "colossus_resilience",
-	"special_type": "passive",
-	"special_name": "Resilienza",
-	"special_desc": "Immune a stordimento, rallentamento e paura. Rigenera VIT/2 HP ogni turno in combattimento.",
+	"passive": {
+		"id": "colossus_resilience",
+		"name": "Resilienza",
+		"category": "SUS",
+		"desc": "Immune a stun/slow/fear (no regen).",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "colossus_quake",
+		"name": "Sisma",
+		"category": "CTRL",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "AoE raggio 1 attorno al player: stun + INT/2 danno.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "damage_absorbed_total",
 		"value": 5000,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [

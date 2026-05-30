@@ -22,10 +22,33 @@
 		"vit": 0,
 		"wil": 3
 	},
-	"special_id": "spellblade_enchant",
-	"special_type": "active_key",
-	"special_name": "Lama Incantata",
-	"special_desc": "I prossimi 3 attacchi fisici aggiungono INT come danno bonus (ignora DEF). Costo: 12 MP.",
+	"passive": {
+		"id": "spellblade_magic_temper",
+		"name": "Tempra Magica",
+		"category": "SUS",
+		"desc": "25% dei danni magici subiti convertiti in MP.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "spellblade_enchant",
+		"name": "Lama Incantata",
+		"category": "DMG",
+		"key": "q",
+		"cost": {
+			"mp": 12
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Prossimi 3 attacchi +INT danno, ignora DEF.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "dual_stat_threshold",
 		"attr1": "str",
@@ -33,9 +56,6 @@
 		"value": 15,
 		"trigger_scope": "run",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "arcane",
 	"allowed_item_types": [

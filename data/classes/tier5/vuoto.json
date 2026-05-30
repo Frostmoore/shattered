@@ -22,18 +22,36 @@
 		"vit": 0,
 		"wil": 20
 	},
-	"special_id": "void_form",
-	"special_type": "passive_and_active",
-	"special_name": "Forma del Vuoto / Intangibilità",
-	"special_desc": "Passiva: alla morte, rinasce con 1 HP (1/run). Ogni combattimento vinto: +1 WIL permanente per la run (max +20). Q: intangibile 3 turni (immune a tutto, non può attaccare). Costo: 20 MP.",
+	"passive": {
+		"id": "void_form",
+		"name": "Forma del Vuoto",
+		"category": "SUS",
+		"desc": "Alla morte rinasce a 1 HP (1/run), +1 WIL permanente per combat vinto.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "void_form",
+		"name": "Intangibilità",
+		"category": "MOB",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "none",
+			"value": 0
+		},
+		"target": "self",
+		"desc": "Phase per X turni.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "deaths_total",
 		"value": 50,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "arcane",
 	"allowed_item_types": [

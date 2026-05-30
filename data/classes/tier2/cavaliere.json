@@ -22,18 +22,38 @@
 		"vit": 3,
 		"wil": 3
 	},
-	"special_id": "knight_charge",
-	"special_type": "passive",
-	"special_name": "Carica",
-	"special_desc": "Muovendosi in linea retta verso un nemico adiacente: danno ×2 + stordito 1 turno.",
+	"passive": {
+		"id": "knight_charge",
+		"name": "Carica",
+		"category": "DMG",
+		"desc": "Movimento in linea retta: ×2 danno + stun 2 turni.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "knight_defensive_stance",
+		"name": "Postura Difensiva",
+		"category": "SUS",
+		"key": "q",
+		"cost": {
+			"stamina": 6
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Per 3 turni: DEF +50%, ATK -25%.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "equip_full_set",
 		"value": 1,
 		"trigger_scope": "run",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "planned"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [

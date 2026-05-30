@@ -22,18 +22,38 @@
 		"vit": 8,
 		"wil": 0
 	},
-	"special_id": "werewolf_form",
-	"special_type": "passive",
-	"special_name": "Licantropia",
-	"special_desc": "Nel dungeon (anche ai falò): ATK×2, HP×1.5, blocca magia e oggetti scroll. Forma umana solo nell'overworld/buildings/villaggi.",
+	"passive": {
+		"id": "werewolf_form",
+		"name": "Licantropia",
+		"category": "TRA",
+		"desc": "Boost stat in modalità dungeon.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "werewolf_howl",
+		"name": "Ululato",
+		"category": "CTRL",
+		"key": "q",
+		"cost": {
+			"stamina": 8
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "self",
+		"desc": "Terrore in 3 tile per 3 turni.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "kills_boss",
 		"value": 10,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "planned"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [

@@ -22,18 +22,38 @@
 		"vit": 12,
 		"wil": 0
 	},
-	"special_id": "biomancer_regen",
-	"special_type": "passive",
-	"special_name": "Rigenerazione",
-	"special_desc": "Recupera VIT/5 HP ogni turno in cui non si ricevono danni.",
+	"passive": {
+		"id": "biomancer_symbiosis",
+		"name": "Simbiosi",
+		"category": "SUS",
+		"desc": "Consumabili curativi +30% efficacia.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "biomancer_poison_spores",
+		"name": "Spore Velenose",
+		"category": "CTRL",
+		"key": "q",
+		"cost": {
+			"mp": 8
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "tile",
+		"desc": "AoE 2 tile, DoT 4 turni.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "near_death_survived",
 		"value": 3,
 		"trigger_scope": "run",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "planned"
 	},
 	"loot_archetype": "divine",
 	"allowed_item_types": [

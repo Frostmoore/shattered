@@ -22,18 +22,36 @@
 		"vit": 3,
 		"wil": 3
 	},
-	"special_id": "inquisitor_analyze",
-	"special_type": "active_target",
-	"special_name": "Analisi",
-	"special_desc": "Rivela stats esatti + debolezze di un nemico adiacente, senza attaccarlo. Azione libera.",
+	"passive": {
+		"id": "inquisitor_judgment",
+		"name": "Giudizio",
+		"category": "DMG",
+		"desc": "+30% danno vs nemici analizzati.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "inquisitor_analyze",
+		"name": "Analisi",
+		"category": "UTIL",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "none",
+			"value": 0
+		},
+		"target": "enemy",
+		"desc": "Rivela le stat del bersaglio. Azione libera.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "dungeons_completed",
 		"value": 5,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "divine",
 	"allowed_item_types": [

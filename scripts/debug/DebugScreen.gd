@@ -682,10 +682,12 @@ func _update_class_runtime() -> void:
 		return
 	var counters: Dictionary = rt.get("hook_counters")
 	var active_id: String    = str(rt.call("get_active_special_id"))
-	var has_special: bool    = rt.get("_active_special") != null
+	var has_passive: bool    = rt.get("_passive_script") != null
+	var has_active:  bool    = rt.get("_active_script") != null
 	s.update([
 		"Classe attiva: %s"     % active_id,
-		"Special caricata: %s"  % ("sì" if has_special else "no (planned)"),
+		"Passive caricata: %s"  % ("sì" if has_passive else "no (planned)"),
+		"Active  caricata: %s"  % ("sì" if has_active  else "no (planned)"),
 		"",
 		"Hook invocazioni:",
 		"  before_attack:  %d"  % int(counters.get("before_attack",  0)),
@@ -722,7 +724,10 @@ func _update_class_special() -> void:
 	if not rt:
 		s.update(["ClassRuntime: non caricato"])
 		return
-	var special: Object = rt.get("_active_special")
+	# [17a] Preferisce active; fallback su passive se l'active è planned.
+	var special: Object = rt.get("_active_script")
+	if not special:
+		special = rt.get("_passive_script")
 	if not special:
 		s.update(["Special: non caricata (classe planned)"])
 		return
@@ -827,9 +832,9 @@ func _update_targeting() -> void:
 		var hover: Vector2i   = overlay.get("_hover_tile")
 		lines.append("Tile valide: %d" % valid_tiles.size())
 		lines.append("Hover: (%d,%d)" % [hover.x, hover.y])
-	var special: Object = rt.get("_active_special")
+	var special: Object = rt.get("_active_script")
 	if special:
-		lines.append("Special: %s" % special.get_script().resource_path.get_file())
+		lines.append("Active script: %s" % special.get_script().resource_path.get_file())
 	s.update(lines)
 
 
@@ -866,7 +871,8 @@ func _update_druid_form() -> void:
 	if not rt:
 		s.update(["ClassRuntime: non caricato"])
 		return
-	var special: Object = rt.get("_active_special")
+	# DruidShapeshift è l'active del druido.
+	var special: Object = rt.get("_active_script")
 	if not special or not special.has_method("get_wolf_form"):
 		s.update(["DruidShapeshift: non attivo"])
 		return
@@ -1265,9 +1271,13 @@ func _update_switcher() -> void:
 		return
 	var rt: Node        = get_node_or_null("/root/ClassRuntime")
 	var current: String = str(gs.get("current_class"))
-	var has_sp: bool    = rt != null and rt.get("_active_special") != null
-	_switcher_current_lbl.text = "Attiva: %s  |  special: %s" % [
-		current, "caricata" if has_sp else "non implementata"
+	# [17a] "caricata" se almeno uno dei due script è presente.
+	var has_p: bool     = rt != null and rt.get("_passive_script") != null
+	var has_a: bool     = rt != null and rt.get("_active_script")  != null
+	_switcher_current_lbl.text = "Attiva: %s  |  passive: %s  active: %s" % [
+		current,
+		"sì" if has_p else "no",
+		"sì" if has_a else "no",
 	]
 
 

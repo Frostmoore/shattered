@@ -22,18 +22,38 @@
 		"vit": 0,
 		"wil": 7
 	},
-	"special_id": "necro_raise_dead",
-	"special_type": "active_key",
-	"special_name": "Risurrezione",
-	"special_desc": "Rianima l'ultimo nemico ucciso come alleato per INT/2 turni. Costo: 10 MP.",
+	"passive": {
+		"id": "necro_carrion",
+		"name": "Carogna",
+		"category": "RES",
+		"desc": "+5 MP per cadavere adiacente quando ti muovi.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "necro_raise_dead",
+		"name": "Risurrezione",
+		"category": "UTIL",
+		"key": "q",
+		"cost": {
+			"mp": 15
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "tile",
+		"desc": "Risolleva un nemico per INT/2 turni.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "kills_total",
 		"value": 50,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "arcane",
 	"allowed_item_types": [

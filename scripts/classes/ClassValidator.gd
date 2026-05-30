@@ -2,10 +2,6 @@ class_name ClassValidator
 extends RefCounted
 
 const VALID_ATTRS := ["str", "dex", "int", "vit", "wil"]
-const VALID_SPECIAL_TYPES := [
-	"passive", "active_key", "active_target",
-	"passive_and_active", "active_toggle",
-]
 const VALID_UNLOCK_TYPES := [
 	"always", "level", "kills_total", "kills_boss", "dungeons_completed",
 	"dungeons_completed_no_death", "deaths_total", "damage_dealt_total",
@@ -20,6 +16,13 @@ const VALID_UNLOCK_TYPES := [
 	"boss_killed_no_items", "class_respec_count", "kills_enemy_type_all",
 	"save_points_used", "enemies_seen_die", "all_classes_completed",
 ]
+
+# [17a] Schema dual passive+active.
+const VALID_CATEGORIES := ["DMG", "MOB", "CTRL", "SUS", "UTIL", "TRA", "RES"]
+const VALID_COST_KEYS  := ["stamina", "mp", "hp", "charges"]
+const VALID_COOLDOWN_TYPES := ["none", "per_combat", "per_floor", "per_run", "turns"]
+const VALID_TARGETS := ["self", "direction", "tile", "ally", "enemy", "menu"]
+const VALID_IMPL_STATUS := ["implemented", "planned"]
 
 
 static func validate(classes: Dictionary) -> void:
@@ -37,9 +40,8 @@ static func validate(classes: Dictionary) -> void:
 		_check_dict_keys(d, "growth",       errors, prefix)
 		_check_dict_keys(d, "respec_bonus", errors, prefix)
 
-		var stype: String = str(d.get("special_type", ""))
-		if stype not in VALID_SPECIAL_TYPES:
-			errors.append(prefix + "special_type non valido: '%s'" % stype)
+		_validate_passive(d, errors, prefix)
+		_validate_active(d, errors, prefix)
 
 		var unlock: Variant = d.get("unlock", {})
 		if unlock is Dictionary:
@@ -66,6 +68,93 @@ static func validate(classes: Dictionary) -> void:
 	else:
 		for err: String in errors:
 			push_error("ClassValidator: " + err)
+
+
+# [17a] Validazione del blocco passive.
+static func _validate_passive(d: Dictionary, errors: Array[String], prefix: String) -> void:
+	var raw: Variant = d.get("passive", null)
+	if not raw is Dictionary:
+		errors.append(prefix + "'passive' mancante o non Dictionary")
+		return
+	var p: Dictionary = raw as Dictionary
+	var sub: String = prefix + "passive."
+
+	if str(p.get("id", "")).is_empty():
+		errors.append(sub + "id mancante")
+	if str(p.get("name", "")).is_empty():
+		errors.append(sub + "name mancante")
+	if str(p.get("desc", "")).is_empty():
+		errors.append(sub + "desc mancante")
+
+	var cat: String = str(p.get("category", ""))
+	if cat not in VALID_CATEGORIES:
+		errors.append(sub + "category non valida: '%s'" % cat)
+
+	_validate_implementation(p, errors, sub)
+
+
+# [17a] Validazione del blocco active.
+static func _validate_active(d: Dictionary, errors: Array[String], prefix: String) -> void:
+	var raw: Variant = d.get("active", null)
+	if not raw is Dictionary:
+		errors.append(prefix + "'active' mancante o non Dictionary")
+		return
+	var a: Dictionary = raw as Dictionary
+	var sub: String = prefix + "active."
+
+	if str(a.get("id", "")).is_empty():
+		errors.append(sub + "id mancante")
+	if str(a.get("name", "")).is_empty():
+		errors.append(sub + "name mancante")
+	if str(a.get("desc", "")).is_empty():
+		errors.append(sub + "desc mancante")
+
+	var cat: String = str(a.get("category", ""))
+	if cat not in VALID_CATEGORIES:
+		errors.append(sub + "category non valida: '%s'" % cat)
+
+	var key: String = str(a.get("key", ""))
+	if key != "q":
+		errors.append(sub + "key inattesa (atteso 'q'): '%s'" % key)
+
+	var target: String = str(a.get("target", ""))
+	if target not in VALID_TARGETS:
+		errors.append(sub + "target non valido: '%s'" % target)
+
+	# cost: dict con solo chiavi valide e int >= 0.
+	var cost_raw: Variant = a.get("cost", null)
+	if not cost_raw is Dictionary:
+		errors.append(sub + "cost mancante o non Dictionary")
+	else:
+		for k: String in (cost_raw as Dictionary).keys():
+			if k not in VALID_COST_KEYS:
+				errors.append(sub + "cost ha chiave non valida: '%s'" % k)
+			elif int((cost_raw as Dictionary)[k]) < 0:
+				errors.append(sub + "cost.%s negativo" % k)
+
+	# cooldown: { type, value }.
+	var cd_raw: Variant = a.get("cooldown", null)
+	if not cd_raw is Dictionary:
+		errors.append(sub + "cooldown mancante o non Dictionary")
+	else:
+		var cd: Dictionary = cd_raw as Dictionary
+		var ctype: String = str(cd.get("type", ""))
+		if ctype not in VALID_COOLDOWN_TYPES:
+			errors.append(sub + "cooldown.type non valido: '%s'" % ctype)
+		if int(cd.get("value", 0)) < 0:
+			errors.append(sub + "cooldown.value negativo")
+
+	_validate_implementation(a, errors, sub)
+
+
+static func _validate_implementation(slot: Dictionary, errors: Array[String], prefix: String) -> void:
+	var impl: Variant = slot.get("implementation", null)
+	if not impl is Dictionary:
+		errors.append(prefix + "implementation mancante o non Dictionary")
+		return
+	var status: String = str((impl as Dictionary).get("status", ""))
+	if status not in VALID_IMPL_STATUS:
+		errors.append(prefix + "implementation.status non valido: '%s'" % status)
 
 
 static func _check_dict_keys(data: Dictionary, field: String,

@@ -51,10 +51,14 @@ func _check_class(d: Dictionary, path: String, valid_archetypes: Dictionary,
 		return
 	var label: String = "[%s]" % id
 
+	# [17a] Schema dual: il contadino deve avere passive.id = contadino_adattamento.
 	if id == "contadino":
-		var special: String = d.get("special_id", "")
-		if special != "contadino_adattamento":
-			errors.append("%s deve avere special_id='contadino_adattamento', trovato '%s'" % [label, special])
+		var p_raw: Variant = d.get("passive", {})
+		var passive_id: String = ""
+		if p_raw is Dictionary:
+			passive_id = str((p_raw as Dictionary).get("id", ""))
+		if passive_id != "contadino_adattamento":
+			errors.append("%s deve avere passive.id='contadino_adattamento', trovato '%s'" % [label, passive_id])
 		return
 
 	var ait: Variant = d.get("allowed_item_types", null)
@@ -77,8 +81,11 @@ func _check_class(d: Dictionary, path: String, valid_archetypes: Dictionary,
 		warnings.append("%s manca 'tier'" % label)
 	if not d.has("growth"):
 		warnings.append("%s manca 'growth'" % label)
-	if not d.has("special_id"):
-		warnings.append("%s manca 'special_id'" % label)
+	# [17a] Schema dual.
+	if not d.has("passive"):
+		warnings.append("%s manca 'passive'" % label)
+	if not d.has("active"):
+		warnings.append("%s manca 'active'" % label)
 	if not d.has("unlock"):
 		warnings.append("%s manca 'unlock' — classe non sbloccabile" % label)
 

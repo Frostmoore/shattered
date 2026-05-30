@@ -22,18 +22,38 @@
 		"vit": 0,
 		"wil": 12
 	},
-	"special_id": "pyromancer_fireball",
-	"special_type": "active_target",
-	"special_name": "Pirobola",
-	"special_desc": "Danno = INT al bersaglio + bruciatura (INT/3 danno/turno per 3 turni). Costo: 8 MP. Range: INT/3 tile.",
+	"passive": {
+		"id": "pyromancer_latent_heat",
+		"name": "Calore Latente",
+		"category": "DMG",
+		"desc": "Gli attacchi fisici applicano scottatura 1 dmg/t 3t (stack 5).",
+		"implementation": {
+			"status": "planned"
+		}
+	},
+	"active": {
+		"id": "pyromancer_fireball",
+		"name": "Pirobola",
+		"category": "DMG",
+		"key": "q",
+		"cost": {
+			"mp": 8
+		},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "enemy",
+		"desc": "INT danno + INT/3 DoT 3 turni.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
 	"unlock": {
 		"type": "damage_dealt_total",
 		"value": 500,
 		"trigger_scope": "global",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "arcane",
 	"allowed_item_types": [

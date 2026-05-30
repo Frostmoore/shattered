@@ -22,18 +22,36 @@
 		"vit": 3,
 		"wil": 0
 	},
-	"special_id": "berserker_frenzy",
-	"special_type": "passive",
-	"special_name": "Frenesia Totale",
-	"special_desc": "Con nemici in vista: ATK +40%. Non può ritirarsi né usare oggetti in combattimento.",
+	"passive": {
+		"id": "berserker_frenzy",
+		"name": "Frenesia Totale",
+		"category": "DMG",
+		"desc": "+40% ATK se ci sono almeno 2 nemici adiacenti.",
+		"implementation": {
+			"status": "implemented"
+		}
+	},
+	"active": {
+		"id": "berserker_wild_charge",
+		"name": "Carica Selvaggia",
+		"category": "MOB",
+		"key": "q",
+		"cost": {},
+		"cooldown": {
+			"type": "per_combat",
+			"value": 1
+		},
+		"target": "direction",
+		"desc": "Dash 4 tile, danno = HP mancante/4.",
+		"implementation": {
+			"status": "planned"
+		}
+	},
 	"unlock": {
 		"type": "boss_killed_no_damage",
 		"value": 1,
 		"trigger_scope": "run",
 		"reward_scope": "global"
-	},
-	"implementation": {
-		"status": "implemented"
 	},
 	"loot_archetype": "martial",
 	"allowed_item_types": [
