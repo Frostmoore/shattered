@@ -100,6 +100,15 @@ func use_item(item_id: String) -> void:
 	var cat: String = str(item_data.get("type", item_data.get("item_category", "")))
 	if cat != "consumable":
 		return
+	# [M3b] Forma attiva può vietare l'uso di oggetti. La Licenza di
+	# Ripristino (respec) resta sempre permessa per non bloccare il player.
+	var effect_peek: Dictionary = item_data.get("effect", {}) as Dictionary
+	if str(effect_peek.get("type", "")) != "respec_request":
+		var tform: Node = get_node_or_null("/root/TransformRuntime")
+		if tform != null and not bool(tform.call("can_use_items")):
+			EventBus.notification_shown.emit(Notification.warning(
+				"Non puoi usare oggetti in questa forma."))
+			return
 	var effect: Dictionary = item_data.get("effect", {}) as Dictionary
 	if effect.is_empty():
 		return
@@ -113,9 +122,16 @@ func use_item(item_id: String) -> void:
 	if effect_type in ["needs", "disease_cure", "disease_cure_by_item"]:
 		consumed = true   # item consumato, nessun effetto
 
-	# [17c] Moltiplicatore dalle abilità di classe (es. Tolleranza Alchemica +20%).
-	var rt: Node = get_node_or_null("/root/ClassRuntime")
-	var mult: float = float(rt.call("get_consumable_effect_mult")) if rt else 1.0
+	# [M4.4] Licenza di Ripristino: apre il respec wizard. L'item NON è
+	# consumato qui — solo dopo che il wizard è confermato (vedi M4.5).
+	if effect_type == "respec_request":
+		EventBus.respec_screen_requested.emit()
+		return
+
+	# [M9+] Moltiplicatore effetto consumabili dai buff permanenti v5
+	# (es. Tolleranza Alchemica +25%). Via BuffRuntime, non più ClassRuntime.
+	var br: Node = get_node_or_null("/root/BuffRuntime")
+	var mult: float = float(br.call("get_multiplier", "consumable_effect_multiplier")) if br else 1.0
 
 	# Legacy effects (also processed for hybrid items like ambrosia)
 	var hp_val: int = int(ceil(float(int(effect.get("restore_hp", effect.get("heal", 0)))) * mult))

@@ -1,0 +1,26 @@
+{
+  "id": "summoner_affinity",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "evocatore",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Affinità Elementale",
+  "desc": "Legame eterico: +1 INT.",
+  "category": "UTIL",
+  "stack_group": "evocatore_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

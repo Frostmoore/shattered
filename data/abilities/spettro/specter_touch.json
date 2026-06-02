@@ -1,0 +1,36 @@
+{
+  "id": "specter_touch",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spettro",
+  "archetype": "lifesteal_hit",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Tocco Spettrale",
+  "desc": "Possessione: MAIN ×2.8, drena il 50% come PV.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 2.8",
+      "damage_type": "physical",
+      "lifesteal": 0.5
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "3"
+  }
+}

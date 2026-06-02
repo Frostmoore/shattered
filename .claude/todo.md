@@ -1,159 +1,178 @@
 # Lista di attività da completare in futuro
 
----
-
-## Note visive / polish
-
-- **HUD V2 — restyling grafico**: l'HUD funziona ma è brutto. Rifare l'aspetto quando si inizia a integrare assets grafici (font, icone, sfondo).
+> Ordinata per dipendenze tecniche. Ultimo riordino: **2026-06-02** (allineato a `redesign_system.md`: rimossi i sistemi fuori scope). Ogni sistema è implementabile solo se i predecessori sono completi.
 
 ---
 
-## Ordine implementazione sistemi
+## Stato sintetico
 
-L'ordine rispecchia le dipendenze tecniche. Ogni sistema è implementabile solo se i predecessori sono completi.
+- ✅ **Completi**: Time (flavor only), Overworld v2 (400×400), Dungeons (scopi correnti), Local Map (centrale), **Crafting**, Class System (A–L + branching + UI tree), **Sistema Abilità / Magic v5**, Item base (0–9), Enemy (30), Faction (13 attive), Quest base + **Adventurer's Guild** (quest procedurali).
+- 🟡 **Quasi**: Crime System (solo omicidio NPC — alcune voci pending).
+- 🔜 **Prossimi grossi pezzi**: **Item System — attributi personaggio** (STR/DEX/INT/VIT/WIL) → NPC Fase 2 → Vendor (economia) → Quest espansioni.
+- ⏳ **Bloccato di proposito**: balance numerico abilità/classi (serve un Dungeon System "completo del tutto").
+- ⛔ **Rimossi dallo scope** (vedi sezione sotto): Needs, Camping, Travel, Mount, Weather meccanico.
 
-### Da implementare
+---
 
-- [x] **Time System** *(completo — plan_time_system.md)*
-  `total_minutes`, `TimeManager`, hook in `Player._action_done()`, HUD label, WaitScreen, save/load, continuità temporale multi-personaggio per mondo.
+## ⛔ Rimossi dallo scope (redesign v2, 2026-05-28 — NON reintrodurre)
+*(fonte: `redesign_system.md` §"Sistemi rimossi"; codice già demolito nelle fasi redesign-1/3/4/5)*
 
-- [x] **Needs System** *(plan_needs_system.md — completo FASI 0–5)*
-  Fame, sete, exhaustion, temperatura, malattie (32), item consumabili, save point rest, cure automatiche, disease-on-hit da nemici.
+- **Needs System** (fame/sete/sonno/temperatura/32 malattie) — rimosso dal repo. Il tempo passa solo come flavor visivo (giorno/notte), nessuna meccanica.
+- **Camping System** — rimosso (`plan_camping_system.md` eliminato).
+- **Travel System** (carovane, navi, fermate, consumo risorse in viaggio) — rimosso (`plan_travel_system.md` eliminato).
+- **Mount System** — rimosso concettualmente.
+- **Weather meccanico** — `WeatherManager` resta **solo display visivo** (niente moltiplicatori su combat/movement). Effetti grafici viewport = polish opzionale (§5).
+- **Gabelle / tasse di confine** — rimosse.
+- **ChunkStreaming + WorldSkeleton 1200×1200** — rimossi (mondo compatto sta tutto in RAM).
+- **Combat / encounter random sull'overworld** — *zero combat sull'overworld*. Il combattimento vive solo in local map / wild site / dungeon. (Gli encounter di esplorazione esistono **nelle local map**, non sull'overworld.)
 
-- [x] **Overworld System** *(plan_worldgen_v2.md — completo per scopi correnti via redesign-16a..16l)*
-  Mappa 400×400 (160k tile), 4 signorie con quadrant placement o capital handcrafted, Priority-Flood drainage (Barnes 2014), D8 flow accumulation rivers, multi-ridge elevation con domain warp ("pennarello"), lake BFS detection, bridge integrato in road A*, 12 ecoregioni + LAKE, weighted wild sub_type picker, format v2 binario con FOW bitmask globale.
-  - [x] Demolition piano vecchio (Fase 0 obsoleta: niente più needs/travel/weather, signorie 4 invece di 10, no skeleton 1200×1200).
-  - [x] Redesign v2 (commits redesign-16a..16l) — vedi `plan_worldgen_v2.md`.
-  - → **Rivedere**: zonazione climatica + cycle stagioni quando Time System richiede; eventi mondo (background_events) quando ritorneremo su quel sistema.
+---
 
-- [x] **Dungeons System** *(plan_dungeons_system.md — completo per scopi correnti via redesign-11)*
-  Per-site dungeon (lazy generation), dungeon_<site>_floor_<n>, stub bridge tra entrance e floor 1, balance per signoria/danger_rating dal world seed.
-  → **Rivedere**: typing dungeon per ecoregion (cave/crypt/tower) quando aggiungeremo template manuali dungeon (vedi Fase 16+); `dungeon_bosses_defeated` dict per quest reward.
-
-- [x] **Local Map System** *(plan_local_map_system.md — completo via redesign-12 + 16h + 16i)*
-  Wild sites procedurali (bandit_camp/creature_lair/surface_ruins), random encounters durante esplorazione (5% per step, cooldown 8, min dist 5 dai site), manual templates handcrafted dal CityBuilder con pipeline manuale-prima-procedurale.
-  → **Rivedere**: integrazione con Camping System; manual dungeon_entrance template (Fase 16i finale).
-
-- [ ] **Camping System** *(plan_camping_system.md)*
-  Bivacco su overworld/dungeon/local map. Recovery risorse, rischio incontro, bonus classe, limiti per dungeon. Dipende da Overworld + Dungeons + Local Map.
-
-- [ ] **NPC System — Fase 2** *(plan_npc_system.md)*
-  Routine NPC, accumulator, schedule venditori (`open_slot`/`close_slot`, `is_open()`). Dipende da Time System.
-
-- [ ] **Vendor System** *(plan_vendor_system.md)*
-  Compra/vendi item, prezzi, stock. Dipende da NPC System Fase 2.
-
-- [ ] **Quest System — espansioni** *(plan_quest_system.md)*
-  Deadline via `total_minutes`, quest con effetti world-persistent, quest a catena. Dipende da Time System + NPC System + Vendor System.
-
-- [ ] **Background Events System** *(plan_background_events_system.md — ancora da progettare)*
-  Eventi world che avanzano mentre il player è altrove (WorldActor). Dipende da Overworld System.
-
-- [ ] **Travel System** *(plan_travel_system.md)*
-  Viaggio organizzato: carovane, compagni, fermate in dungeon/local map, acquisto risorse, consumo needs. Dipende da tutto: Overworld + Dungeons + Local Map + Camping + NPC + Vendor.
-
-- [~] **Class System — Fasi K–L + Branching** *(plan_dev_phases.md + redesign-16l)*
-  - [x] Tier 4–6 JSON completi (60 classi).
-  - [x] **Branching tree** (redesign-16l): campo `evolves_to` su ogni JSON, contadino → T1 (9), T1 → T2 (3 cad.), T2 → T3, T3 → T4, T4 → T5 (Eletto + tematica), T5 → Divinità. ClassRegistry.get_evolutions(id), ClassValidator check coerenza tier. ClassPickerPanel filtra per evolves_to di contadino al new game.
-  - [ ] **UI Branch Tree Visualizer**: schermata skill tree che mostri visualmente le evoluzioni della classe corrente (e magari l'intero tree con quelle raggiungibili evidenziate). Da fare DOPO il magic system perché useranno la stessa UI base.
-  - [ ] UI dedicata per classi complesse (active+passive switch, hotbar custom).
-  - [ ] Bilanciamento Tier 4–6 quando Item System attributi è completo.
+## 1. Sistemi da implementare (ordine per dipendenze)
 
 - [ ] **Item System — attributi personaggio** *(plan_item_system.md)*
-  STR/DEX/INT/VIT/WIL che scalano stat. Prerequisito per Licenza di Classe e affissi con requisiti. Dipende da Class System Fasi A–J (già fatto).
+  STR/DEX/INT/VIT/WIL che scalano le stat. **Prerequisito** per: bilanciamento classi Tier 4–6, Licenza di Classe, requisiti-attributo sugli item, affissi con requisiti. Dipende da Class System (fatto).
+
+- [ ] **NPC System — Fase 2** *(plan_npc_system.md)*
+  Routine NPC keyword-based + accumulator, schedule venditori (`open_slot`/`close_slot`/`is_open()`). Dipende da Time System.
+
+- [ ] **Vendor System — espansione economica** *(plan_vendor_system.md)*
+  Il vendor base esiste (incl. vendor-crafter, redesign Fase 13). Manca: prezzi compra/vendita, stock/restock, **sconti per fazione** (`FactionEconomy.get_price_multiplier()`). Dipende da NPC Fase 2.
+
+- [ ] **Quest System — espansioni** *(plan_quest_system.md)*
+  `deadline` via `total_minutes`, quest world-persistent, quest a catena/condizionali. (L'Adventurer's Guild procedurale è già fatto — vedi §2.) Dipende da Time + NPC Fase 2 + Vendor.
+
+- [ ] **Background Events System** *(plan_background_events_system.md — da progettare)* ⚠ *non esplicitato nel redesign — confermare se ancora in scope*
+  Eventi mondo che avanzano mentre il player è altrove (WorldActor). Dipende da Overworld.
 
 ---
 
-### Già implementati — da rileggere e verificare alla luce degli altri sistemi
+## 2. Sistemi completi — rivedere/integrare con i sistemi futuri
 
-- [x] **Class System — Fasi A–J** *(plan_dev_phases.md)*
-  ClassRegistry, ClassRuntime, ClassSpecial, AbilityUseTracker, AllyManager, Respec implementati.
-  → **Rivedere**: bilanciamento TTK dopo attributi personaggio (Item System); Licenza di Classe quando esiste; abilità attive/passive delle classi Tier 3+ da testare con il Time System (costo in turni/minuti).
+- [x] **Sistema Abilità / Magic v5** *(plan_magic_system.md — COMPLETO ~95%)*
+  60 classi × (8 abilità + 2 buff), 6 slot, throwable slot 5, evoluzione forzata, ascensione T6, transform (3 forme) + summon (5), HOOK_REGISTRY custom, **UI Branch Tree visuale** (pannello K → tab "Albero classi"), CI 0 errori.
+  → ⏳ **Balance numerico** rimandato a Dungeon System completo.
+  → Nota di design: risolve la "questione aperta magic system" del redesign. Il concept "scuole di magia apprese via libri/maestri indipendenti dalla classe" è stato **assorbito** dalle abilità per-classe + branch tree (un eventuale spell-learning separato sarebbe un nuovo design da confermare).
 
-- [x] **Item System base — Fasi 0–9** *(plan_item_system.md)*
-  Item, affissi, loot tables, LootScreen, identificazione, budget per floor/dungeon implementati.
-  → **Rivedere**: prezzi di vendita/acquisto quando Vendor System esiste; requisiti di attributo sugli item quando attributi personaggio esistono; key items reali quando Quest System espansioni esistono.
+- [x] **Class System — A–L + Branching + UI tree** *(plan_dev_phases.md, redesign-16l/17a-e, M10)*
+  ClassRegistry/Runtime/Respec/AllyManager; 60 classi T0–T6; `evolves_to` + ClassValidator; **dual passive+active per OGNI classe**; **mantieni-passive al cambio classe** (collezione per-personaggio); branch tree visuale.
+  → ⏳ Balance Tier 4–6 dopo Item-attributi. (opz.) UI loadout panel (L) / buff panel (B) — l'AbilitySlotBar copre già l'essenziale.
+
+- [x] **Crafting System** *(plan_crafting_system.md — NUOVO, redesign Fase 13)*
+  CraftingDB/Service/Menu, ricette armi+armature, materiali drop/vendor, vendor-crafter NPC (fabbro/armaiolo). Niente skill/leveling: ricetta accessibile se hai i materiali.
+  → (opz.) Estensione futura ad altre categorie (alchemy/enchant) — esplicitamente fuori scope per ora.
+
+- [x] **Item System base — Fasi 0–9** *(plan_item_system.md — invariato dal redesign)*
+  Item, affissi, loot tables, LootScreen, identificazione, budget per floor/dungeon.
+  → Rivedere: prezzi vendita/acquisto (Vendor); requisiti-attributo sugli item (Item-attributi); key items reali (Quest espansioni).
 
 - [x] **Enemy System** *(30 nemici, tier 1–6, calibrati)*
-  TTK validato, rep_on_kill popolato su tutti i nemici, faction_id assegnati.
-  → **Rivedere**: TTK dopo introduzione attributi personaggio (le stat classe cambiano il calcolo); aggiungere nemici overworld/bioma-specifici quando Overworld System esiste; encounter rate per Camping System.
+  TTK validato, `rep_on_kill` + `faction_id` su tutti.
+  → Rivedere: TTK dopo Item-attributi; **pool nemici per ecoregione nelle local map / wild site** (non sull'overworld — lì zero combat).
 
-- [x] **Faction System** *(plan_factions_system.md)*
-  Rep, membership, passive, effects, economy, screen, relations implementati. 7 fazioni joinabili complete.
-  → **Rivedere**: hook NPC shop system (sconti, prezzi fazione) quando Vendor System esiste; trigger rep ambientali (uso magia, contratti, uccisioni speciali) quando sistemi dipendenti esistono; schedule negozi fazione quando NPC System Fase 2 esiste.
+- [x] **Faction System** *(plan_factions_system.md — POST-REDESIGN: 13 attive)*
+  4 territoriali (`cattedra_canone`, `signoria_almerici/valtieri/malcorvi`) + 2 joinable (`corporazione_camere`, `corporazione_maghi` ex-Guidalotti) + 7 nemiche. Le altre = lore-only archiviate (`_archived/`). Rep/membership/passive/effects/economy/screen/relations.
+  → Rivedere: sconti shop per fazione (Vendor §1); trigger rep ambientali (§4).
 
-- [x] **Quest System base** *(QuestManager, reward, objectives)*
-  Start/complete quest, XP/oro/join_faction reward, quest senza objectives implementati.
-  → **Rivedere**: aggiungere `deadline` via `total_minutes` quando Time System esiste; quest con effetti world-persistent (village cambia dopo una quest) quando WorldState/Background Events esistono; quest a catena e condizionali quando NPC System Fase 2 esiste.
+- [x] **Quest System base + Adventurer's Guild** *(QuestManager + redesign Fase 14)*
+  Start/complete, reward XP/oro/join_faction; **quest generiche procedurali** dalle Camere di Condotta (kill_boss/clear_camp/fetch/scout/escort) con reroll bacheca.
+  → Rivedere: `deadline`, world-persistent, quest a catena (§1 espansioni).
 
-- [~] **Crime System** *(quasi completo — voci pending in todo.md)*
-  CrimeSystem autoload, Guard, arresto, fuga, rep penalty implementati. Mancano alcune UI e debug tools.
-  → **Completare** le voci pending prima di considerarlo chiuso, poi **rivedere**: integrazione con Time System (guardie che smontano di notte? crimini prescritti dopo X giorni?); integrazione con NPC System (NPC testimoni con routine proprie); meccaniche furto/minaccia quando NPC interaction è più ricca.
+- [~] **Crime System** *(plan_crime_system.md — SOLO omicidio NPC per redesign)*
+  CrimeSystem autoload, Guard, arresto, fuga; rep penalty sulla **signoria locale** (retarget da milizia_campane, redesign Fase 14). Niente furto/sconfinamento/contrabbando (fuori scope).
+  → Completare voci pending (§4), poi rivedere integrazione Time (guardie di notte? prescrizione?) e NPC (testimoni con routine).
+
+- [x] **Time System** *(plan_time_system.md — flavor only)*
+  `total_minutes`, `TimeManager`, hook in `Player._action_done()`, HUD label, WaitScreen, save/load, continuità multi-personaggio. **Nessuna meccanica** legata (no needs/encounter modifier).
+  → Rivedere: zonazione climatica + stagioni se mai servisse (cosmetico).
+
+- [x] **Overworld System v2** *(plan_worldgen_v2.md — redesign-16a..16l, 400×400)*
+  4 signorie, Priority-Flood drainage, D8 rivers, multi-ridge elevation, laghi, ponti in road A*, 12 ecoregioni, format v2 binario con FOW, fast-travel, zero combat.
+  → **Fix di generazione ancora aperti: vedi §3.**
+
+- [x] **Dungeons System** *(plan_dungeons_system.md — scopi correnti, redesign-11)*
+  Per-site lazy generation, `dungeon_<site>_floor_<n>`, dungeon_entrance bridge (cave_mouth/surface_ruin/abandoned_mine), balance per signoria/danger_rating.
+  → Rivedere: typing per ecoregion (cave/crypt/tower); `dungeon_bosses_defeated` dict per quest reward. **Il "completo del tutto" qui sblocca il balance abilità/classi.**
+
+- [x] **Local Map System** *(plan_local_map_system.md — CENTRALE, redesign-12/16h/16i)*
+  Wild sites procedurali (bandit_camp/creature_lair/surface_ruins), encounter di esplorazione (5%/step, cooldown 8), template manuali dal CityBuilder (settlement/city), dungeon entrance.
+  → Rivedere: **più template** per varietà insediamenti/wild (proposta redesign: 5–8 per tipo).
 
 ---
 
-## Sistema Fazioni — cose ancora mancanti
-*(vedi plan_factions_system.md per dettaglio; tutto il resto è completato)*
+## 3. Overworld generation — fix da fare *(WorldGenerator, plan_worldgen_v2.md)*
 
-- [ ] **NPC shop system** — prerequisito per quasi tutti i benefici economici delle fazioni; sblocca: sconti Officine, prezzi FactionEconomy.get_price_multiplier(), mercato nero TSN, shop Locandieri
-- [ ] **Sistema location-events** — "entra in dungeon senza condotta" → penalità rep CamereCondotta; trigger ambientali per-fazione; ricontrollare plan_factions_system dopo implementazione
+- [ ] **Catene montuose mai adiacenti** — due catene non si devono mai toccare (sempre spazio percorribile tra loro).
+- [ ] **Nessun power center irraggiungibile** — nessuna città può spawnare in un punto da cui il player non può raggiungerla.
+- [ ] **Tutte le città collegate da strada** — ogni power center in un punto raggiungibile da strada; la rete stradale deve connettere tutte le città tra loro.
+- [ ] **Probabilità spawn città su tile migliori** — più probabile lungo un fiume, vicino al mare (non troppo), all'incrocio di due fiumi.
+- [ ] **Bordo continente = catena montuosa** — dove il continente esce dal canvas ci dev'essere una catena montuosa che parte da fuori mappa (evita il "muro invisibile").
+
+---
+
+## 4. Faction System — voci ancora mancanti
+*(roster post-redesign: 13 attive. Vedi plan_factions_system.md)*
+
+- [ ] **Shop benefits per fazione** — sconti/prezzi legati alla rep. Dipende da Vendor §1.
+- [ ] **Sistema location-events** — es. "entra in un dungeon senza condotta" → penalità rep `corporazione_camere`; trigger ambientali per-location/fazione.
 - [ ] **Trigger rep ambientali** (deferred, dipendono da sistemi specifici):
-  - milizia_campane: rep+ per crimini riportati da NPC (dipende da NPC AI)
-  - cattedra_canone: uso magia proibita / offerte in chiese (dipende da magic system)
-  - corporazione_camere: contratti completati/falliti in tempo (dipende da quest deadline)
-  - non_morti/bestie: rep_on_kill negativo per classi speciali (negromante/ranger/druido) (dipende da class system Fase 7+)
-- [ ] Crime system — roba deferred:
-  - Furto, minaccia, omicidio come meccaniche distinte (dipende da NPC interaction system)
-  - Pagare multa esplicitamente / scontare pena in turni (opzionale)
-  - milizia_campane rep+ per crimini riportati
+  - `cattedra_canone`: uso magia proibita / offerte in chiese (magic system ora c'è → **rivalutabile**)
+  - `corporazione_camere`: contratti completati/falliti in tempo (dip. quest deadline §1)
+  - `non_morti` / `bestie`: `rep_on_kill` negativo per negromante/ranger/druido (class system ora c'è → **rivalutabile**)
 
 ---
 
-## Todo generici
+## 5. Quality / Polish
 
-### Sistemi maggiori da fare
-
-- [ ] **Magic System con branching** — *prossimo grosso pezzo*. Analogo al Class System (redesign-16l): scuole/incantesimi organizzati ad albero con prerequisiti. Probabilmente: tier per scuola (fuoco/morte/illusione/...), spell tier-by-tier, learn via quest/reading/teacher, evolves_to su spell come per classi. Riusa il futuro UI Branch Tree Visualizer.
-- [ ] **UI Branch Tree Visualizer** — schermata skill-tree shared tra class system e magic system. Da fare DOPO magic system in modo da supportare entrambi i casi d'uso al primo design pass.
-- [ ] **Camping system** — accamparsi sull'overworld/dungeon per recuperare risorse e far passare il tempo (dipende da Time System).
-- [ ] **Sistema di viaggio** — nell'overworld consumo risorse cibo/acqua (era nel plan_overworld vecchio, riscope come sistema separato post-redesign).
-- [ ] **Sistema location-events** — "entra in dungeon senza condotta" → penalità rep CamereCondotta; trigger ambientali per-fazione (vedi anche plan_factions_system).
-- [ ] **Manual dungeon entrance templates** — Fase 16i finale: pipeline CityBuilder → LocationRegistry per dungeon entry, decidere come connettere il dungeon procedurale dal template handcrafted.
-
-### Quality / Polish
-
-- [ ] **HUD V2 restyling** — funziona ma è brutto. Da fare quando si integrano assets grafici (font, icone, sfondo). Duplica nota in cima al file.
-- [ ] **AI differenziata per controller/assassin/artillery** — controller mantiene distanza, assassin approccio dal retro, artillery ranged.
-- [ ] **Validazione TTK Tier 3-6** con CombatSimulator dopo aver giocato qualche run.
-- [ ] **Quest world-persistent dopo morte permadeath** — "la quest costa di più", "nel villaggio muore qualcuno", "il dungeon diventa più difficile perché i nemici si sono organizzati".
-- [ ] **Armature storicamente accurate** (1100-1700) + qualche fantasy.
-- [ ] **Armi storicamente accurate** (1100-1700) + qualche fantasy.
+- [ ] **HUD V2 — restyling grafico** *(priorità: quando si integrano assets grafici — font, icone, sfondo)*. Funziona ma è brutto.
+- [ ] **Viewport weather effects** *(redesign Fase 8b — ⏳ unica fase redesign non chiusa, cosmetica)*: pioggia/neve/lampi on-screen quando il meteo non è Sereno; niente effetti meccanici; off al chiuso.
+- [ ] **AI differenziata** per controller/assassin/artillery — controller mantiene distanza, assassin approccio dal retro, artillery ranged.
+- [ ] **Validazione TTK Tier 3–6** con CombatSimulator dopo qualche run reale.
+- [ ] **Quest world-persistent dopo permadeath** — "la quest costa di più", "muore un NPC nel villaggio", "il dungeon diventa più difficile".
+- [ ] **Armature storicamente accurate** (1100–1700) + qualche fantasy.
+- [ ] **Armi storicamente accurate** (1100–1700) + qualche fantasy.
+- [ ] **Più template local map** — varietà insediamenti/wild (5–8 per tipo).
 - [ ] **Drop prestazioni minimappa** — controllare e profilare.
-- [ ] **Tutte le classi devono avere un'abilità attiva e una passiva** — completare passe/active per ognuna delle 60 classi (alcune sono solo passive o solo active).
-- [ ] **Quando si cambia classe, si mantengono tutte le passive precedenti** — game design: scorrere il path branching dà permanent passives, l'active è solo della classe corrente. Implementabile dopo UI Branch Tree.
+- [ ] **Comportamento cadaveri** — per lootare si deve stare *sopra* il tile, non accanto.
+- [ ] **Abilità — rifiniture opzionali** *(plan_magic_system.md, non bloccanti)*: UI loadout panel (L) + buff panel (B); level-up popup grafico (ora solo notification); pan/zoom del branch tree (ora statico/scrollabile); costo `charges` in `_pay_cost` (nessun content lo usa).
 
-### Doc/Reference da creare
+---
 
-- [ ] **lore_reference.md** — ancora da scrivere.
-- [ ] **game_engine_reference** — dettagli di tutti i sistemi e meccaniche, non approfondito e "da programmatore" come codebase_reference.
-- [ ] **handcrafted_maps_reference.md** — catalogo delle location handcrafted (cities/settlements/wild) col loro location_type, signoria, capital flag.
+## 6. Doc / Reference da creare
 
-### Bug noti
+- [~] **lore_reference.md** — scaffold creato con sezioni `[DA DEFINIRE]`; il contenuto narrativo è in attesa di decisioni utente (non inventare senza conferma).
+- [ ] **game_engine_reference** — dettagli di tutti i sistemi/meccaniche, taglio "design" (non "da programmatore" come codebase_reference).
+- [ ] **handcrafted_maps_reference.md** — catalogo location handcrafted (cities/settlements/wild) con location_type, signoria, capital flag.
 
-- [ ] **LocaleManager.t_or()** — `TranslationServer.translate(key, _locale)` linea 47 passa `_locale` come argomento `context`, warning Godot ("Translation class doesn't handle context"). Fix: usare `LocaleManager._locale` come override locale solo se necessario, altrimenti omettere il secondo argomento.
+---
 
-### Promemoria a Claude
+## 7. Bug noti
 
-- [ ] Ad ogni modifica oggetti/classi/sites: controllare che i validators siano coerenti (ClassValidator, item validator, etc.)
+- [ ] **LocaleManager.t_or()** — `TranslationServer.translate(key, _locale)` (linea ~47) passa `_locale` come argomento `context`, warning Godot. Fix: omettere il secondo argomento se non serve override locale.
 
-### Già fatti — archive
+---
 
-- [x] ~~Sviluppare un crime system e ricontrollare implementazione plan_factions_system~~ ✅
-- [x] ~~Schermata configurazione NPC nel CityBuilder (nome, dialoghi, reputazione, fazioni primary/secondary, love interest, dialoghi condizionali)~~ ✅
-- [x] ~~Sistema bisogni (fame, sete, sonno, stanchezza, malattia)~~ ✅
-- [x] ~~Branching tree per le classi~~ ✅ redesign-16l (contadino, evolves_to, ClassPickerPanel filter)
-- [x] ~~Overworld v2 (WorldGenerator nuovo con Priority-Flood)~~ ✅ redesign-16a..16l
-- [x] ~~Random encounter sull'overworld~~ ✅ redesign-16h
+## 8. Promemoria a Claude
+
+- [ ] Ad ogni modifica oggetti/classi/sites/abilità: verificare che i validators siano coerenti (ClassValidator, AbilityValidator, item validator, CI `validate_ability_system.py`).
+
+---
+
+## 9. Già fatti — archive
+
+- [x] ~~Sistema Abilità / Magic v5 completo (60 classi, 6 slot, throwable, ascensione T6, transform/summon, HOOK_REGISTRY)~~ ✅ M1–M10
+- [x] ~~UI Branch Tree visuale (node-graph a riquadri, pannello K)~~ ✅ M10
+- [x] ~~Ogni classe ha abilità attive + passive (dual schema)~~ ✅ redesign-17a..17e
+- [x] ~~Al cambio classe si mantengono le passive/abilità sbloccate (collezione per-personaggio)~~ ✅ v5
+- [x] ~~Crafting system (armi/armature, vendor-crafter)~~ ✅ redesign-13
+- [x] ~~Adventurer's Guild — quest generiche procedurali (Camere di Condotta)~~ ✅ redesign-14
+- [x] ~~Faction roster reduction a 13 attive + Guidalotti→corporazione_maghi~~ ✅ redesign-5
+- [x] ~~Crime retarget su signoria locale~~ ✅ redesign-14
+- [x] ~~Branching tree per le classi~~ ✅ redesign-16l
+- [x] ~~Overworld v2 (WorldGenerator con Priority-Flood)~~ ✅ redesign-16a..16l
+- [x] ~~Random encounter durante esplorazione local map~~ ✅ redesign-16h *(NB: non sull'overworld)*
 - [x] ~~Exit dalle local map al bordo invece di trigger verde~~ ✅ redesign-16i
 - [x] ~~CityBuilder pipeline manuale per cities/settlements/wild~~ ✅ redesign-16i
 - [x] ~~CityBuilder refactor (dead code + UI)~~ ✅ redesign-16k
+- [x] ~~Demolizione needs/mount/weather-meccanico/WorldSkeleton/chunk-streaming~~ ✅ redesign-1/3/4 *(vedi ⛔ sopra)*
+- [x] ~~Schermata configurazione NPC nel CityBuilder~~ ✅

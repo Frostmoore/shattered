@@ -30,6 +30,17 @@ func execute(ctx: Object) -> void:
 					ctx.set("attack_multiplier",
 						float(ctx.get("attack_multiplier")) * float(edata["atk_mult"]))
 
+	# [M5b] Buff ATK temporanei del player attaccante (buff_self "atk",
+	# warcry, ecc.). Simmetrico al ramo nemico sopra: legge atk_mult dagli
+	# status del player quando è lui ad attaccare.
+	if player_attacks and sem:
+		for effect: Variant in sem.call("get_effects", ctx.attacker):
+			if effect is Dictionary:
+				var edata: Dictionary = (effect as Dictionary).get("data", {})
+				if edata.has("atk_mult"):
+					ctx.set("attack_multiplier",
+						float(ctx.get("attack_multiplier")) * float(edata["atk_mult"]))
+
 	# Applica moltiplicatori danno ricevuto sul difensore (es. bounty_hunter_mark)
 	if sem:
 		for effect: Variant in sem.call("get_effects", ctx.defender):
@@ -47,6 +58,15 @@ func execute(ctx: Object) -> void:
 		if faction_mult != 1.0:
 			ctx.set("attack_multiplier",
 				float(ctx.get("attack_multiplier")) * faction_mult)
+
+	# [M2] Buff permanenti v5: applica attack_multiplier aggregato.
+	if player_attacks:
+		var br: Node = get_node_or_null("/root/BuffRuntime")
+		if br != null:
+			var buff_mult: float = float(br.call("get_multiplier", "attack_multiplier"))
+			if buff_mult != 1.0:
+				ctx.set("attack_multiplier",
+					float(ctx.get("attack_multiplier")) * buff_mult)
 
 	# [redesign-v2 Fase 4] needs_modifiers atk_mult/dmg_taken_mult rimossi
 
@@ -76,6 +96,14 @@ func execute(ctx: Object) -> void:
 		runtime.on_before_damage_apply(ctx)
 	if bool(ctx.get("cancelled")):
 		return
+
+	# [M9+] Immunità v5: lo status "immune" sul difensore azzera il danno
+	# (plot armor dell'Eletto). Bypassa DAMAGE_MIN.
+	if sem:
+		for effect: Variant in sem.call("get_effects", ctx.defender):
+			if effect is Dictionary and str((effect as Dictionary).get("id", "")) == "immune":
+				ctx.set("final_damage", 0)
+				return
 
 	# ── Step 2.75: guardia — il colpo finale non può uccidere il player ──────
 	if ctx.attacker != null and ctx.attacker.get("is_guard") == true \

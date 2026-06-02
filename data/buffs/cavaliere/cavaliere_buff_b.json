@@ -1,0 +1,26 @@
+{
+  "id": "cavaliere_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cavaliere",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Cavaliere Buff B",
+  "desc": "Disciplina: +2 DIF.",
+  "category": "SUS",
+  "stack_group": "cavaliere_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "defense_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "arcanista_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcanista",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Arcanista Ability 3",
+  "desc": "Detonazione: MAIN ×1.7 in area.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.7",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "4"
+  }
+}

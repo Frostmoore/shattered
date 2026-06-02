@@ -1,0 +1,26 @@
+{
+  "id": "assassino_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "assassino",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Assassino Buff B",
+  "desc": "Lama affilata: +2 ATK.",
+  "category": "SUS",
+  "stack_group": "assassino_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

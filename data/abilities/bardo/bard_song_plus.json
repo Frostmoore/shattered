@@ -1,0 +1,37 @@
+{
+  "id": "bard_song_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "bardo",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "bard_song",
+  "name": "Concerto Devastante",
+  "desc": "Inno epico: +50% ATK per 5 turni e recupera PV.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.6,
+      "duration": 6
+    },
+    {
+      "type": "heal",
+      "formula": "intelligence + 10"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

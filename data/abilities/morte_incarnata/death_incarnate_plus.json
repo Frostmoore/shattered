@@ -1,0 +1,35 @@
+{
+  "id": "death_incarnate_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "morte_incarnata",
+  "archetype": "execute_low_hp",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "death_incarnate",
+  "name": "Aura Mortale+",
+  "desc": "Colpo di grazia: MAIN ×4.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 4.6",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

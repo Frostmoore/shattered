@@ -1,0 +1,34 @@
+{
+  "id": "arcanista_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcanista",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "arcanista_ability_2",
+  "name": "Arcanista Ability 2+",
+  "desc": "Focus arcano: +40% potere per 3t.",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.5,
+      "duration": 4
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

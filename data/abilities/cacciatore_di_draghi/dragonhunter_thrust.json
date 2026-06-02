@@ -1,0 +1,35 @@
+{
+  "id": "dragonhunter_thrust",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_di_draghi",
+  "archetype": "execute_low_hp",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Affondo Cacciatore",
+  "desc": "Colpo del cacciatore: MAIN ×3.5.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 3.5",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

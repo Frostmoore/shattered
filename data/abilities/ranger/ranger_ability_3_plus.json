@@ -1,0 +1,39 @@
+{
+  "id": "ranger_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "ranger",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "ranger_ability_3",
+  "name": "Pioggia di Frecce",
+  "desc": "Volata di frecce: MAIN ×1.2 ai nemici entro 1 tile.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.5",
+      "damage_type": "physical",
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

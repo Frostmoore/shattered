@@ -1,0 +1,31 @@
+{
+  "id": "ranger_command_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "ranger",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "ranger_command",
+  "name": "Sussurro del Falco",
+  "desc": "Richiamo del compagno: evoca un lupo che combatte al tuo fianco.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_wolf_minor"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

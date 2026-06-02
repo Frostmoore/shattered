@@ -1,0 +1,36 @@
+{
+  "id": "lich_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "lich",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "lich_ability_1",
+  "name": "Lich Ability 1+",
+  "desc": "Tocco gelido: MAIN ×1.7.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 2.1",
+      "damage_type": "magic"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

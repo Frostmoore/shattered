@@ -1,0 +1,48 @@
+{
+  "id": "paradox_jinx",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "paradosso",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Iattura",
+  "desc": "Collasso del paradosso: MAIN ×3.2 in area e stordisce tutti.",
+  "category": "CTRL",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.2",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 2
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 2,
+      "stacking": "refresh",
+      "data": {},
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

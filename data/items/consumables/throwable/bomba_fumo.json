@@ -5,6 +5,7 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "lancio",
+  "consumable_role": "offensive",
   "effect": {
     "blind": 1,
     "area": 3,
@@ -12,5 +13,27 @@
     "duration": 6
   },
   "stackable": true,
-  "loot_weight": 13
+  "loot_weight": 13,
+  "throw": {
+    "range": 10,
+    "effects": [
+      {
+        "type": "damage",
+        "formula": "3",
+        "damage_type": "physical",
+        "aoe": {
+          "radius": 1
+        }
+      },
+      {
+        "type": "status_apply",
+        "id": "atk_down",
+        "duration": 4,
+        "stacking": "refresh",
+        "data": {
+          "atk_mult": 0.6
+        }
+      }
+    ]
+  }
 }

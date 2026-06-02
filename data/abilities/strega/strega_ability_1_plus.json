@@ -1,0 +1,45 @@
+{
+  "id": "strega_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "strega",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "strega_ability_1",
+  "name": "Strega Ability 1+",
+  "desc": "Malocchio: MAIN ×1.4 e indebolisce l'ATK.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.7",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "curse",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "atk_mult": 0.7
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "knight_charge",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cavaliere",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Carica",
+  "desc": "Tempra d'acciaio: +12 HP max.",
+  "category": "SUS",
+  "stack_group": "cavaliere_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_hp_add": 12
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

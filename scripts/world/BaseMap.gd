@@ -538,3 +538,18 @@ func is_tile_seen(pos: Vector2i) -> int:
 	if pos.x < 0 or pos.y < 0 or pos.x >= map_width or pos.y >= map_height:
 		return 0
 	return int(_seen_tiles[pos.y * map_width + pos.x])
+
+
+# [M2b] Rivela un tile (FOW + FOV transient). Usato dagli effect reveal.
+func reveal_tile(pos: Vector2i) -> void:
+	if pos.x < 0 or pos.y < 0 or pos.x >= map_width or pos.y >= map_height:
+		return
+	var idx: int = pos.y * map_width + pos.x
+	_seen_tiles[idx]    = 1
+	_visible_tiles[idx] = 1
+
+
+# [M2b] Rivela l'intera mappa (FOW permanente).
+func reveal_all_tiles() -> void:
+	_seen_tiles.fill(1)
+	_visible_tiles.fill(1)

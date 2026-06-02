@@ -1,0 +1,26 @@
+{
+  "id": "templar_holy_aura",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "templare",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Aura Sacra",
+  "desc": "Aura debole costante: +1 WIL.",
+  "category": "UTIL",
+  "stack_group": "templare_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "wil_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

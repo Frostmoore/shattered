@@ -1,0 +1,45 @@
+{
+  "id": "negromante_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "negromante",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Negromante Ability 3",
+  "desc": "Maledizione: MAIN ×1.2 e indebolisce l'ATK nemico 3t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.2",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "curse",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "atk_mult": 0.7
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

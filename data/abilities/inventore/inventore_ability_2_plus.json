@@ -1,0 +1,48 @@
+{
+  "id": "inventore_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "inventore",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "inventore_ability_2",
+  "name": "Inventore Ability 2+",
+  "desc": "Bomba incendiaria: MAIN ×1.4 in area + incendio 2t.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "stamina": 5
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.7",
+      "damage_type": "physical",
+      "aoe": {
+        "radius": 2
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 3)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

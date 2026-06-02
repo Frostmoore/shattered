@@ -1,0 +1,37 @@
+{
+  "id": "vuoto_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "vuoto",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "vuoto_ability_1",
+  "name": "Vuoto Ability 1+",
+  "desc": "Tocco del vuoto: MAIN ×1.8 ignora la difesa.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 2.2",
+      "damage_type": "magic",
+      "ignore_defense": true
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

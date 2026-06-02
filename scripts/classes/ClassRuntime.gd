@@ -5,12 +5,24 @@ extends Node
 # le slot (es. classi storiche con passive_and_active) lo script viene
 # caricato una sola volta e usato per entrambi i ruoli.
 
+# [M9] Le special 17a-e (passiva + active Q) sono DISATTIVATE: il sistema
+# abilità v5 (AbilityRuntime + BuffRuntime) possiede ora tutto il combat di
+# classe. Tenerle attive causava doppio conteggio (es. Furia ATK×1.5 applicata
+# sia da WarriorFury.gd sia dal buff v5 warrior_fury). ClassRuntime resta vivo
+# SOLO come host del targeting overlay (start_targeting_v5 / confirm_targeting).
+# Mettere a true solo per debug/confronto col vecchio sistema.
+const LEGACY_SPECIALS_ENABLED: bool = false
+
 var _passive_script: Object = null   # istanza ClassSpecial per la passiva
 var _active_script:  Object = null   # istanza ClassSpecial per l'attiva
 var _active_class_id: String = ""
 var _tracker: Object = null          # AbilityUseTracker per l'attiva (null se nessun limite)
 var _targeting_overlay: Node = null
 var _targeting_player: Node  = null
+# [M1e+] Quando settato, confirm_targeting fa cast v5 invece del flow legacy.
+var _pending_v5_ability_id: String = ""
+# [throwables] Quando settato, confirm_targeting lancia un consumabile.
+var _pending_throwable_id: String = ""
 var _menu_player: Node       = null
 
 var hook_counters: Dictionary = {
@@ -38,6 +50,11 @@ func set_active_class(class_id: String) -> void:
 	_active_class_id = class_id
 
 	if class_id.is_empty():
+		return
+
+	# [M9] Specials legacy disattivate: scripts restano null → tutti gli hook
+	# combat (via _dispatch) sono no-op. Il combat di classe passa per v5.
+	if not LEGACY_SPECIALS_ENABLED:
 		return
 
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
@@ -90,6 +107,9 @@ func _try_load_special(special_id: String) -> Object:
 
 
 func can_use_active() -> bool:
+	# [M9] Active legacy (Q) disattivata: la Q v5 passa per equipped_ultimate.
+	if not LEGACY_SPECIALS_ENABLED:
+		return false
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
 	if not reg:
 		return false
@@ -327,6 +347,30 @@ func start_targeting(player: Node) -> void:
 
 
 func confirm_targeting(tile: Vector2i) -> void:
+	# [throwables] Lancio di un consumabile offensivo (bomba/fiala).
+	if not _pending_throwable_id.is_empty():
+		var tid: String = _pending_throwable_id
+		_pending_throwable_id = ""
+		var throw_rt: Node = get_node_or_null("/root/ThrowableRuntime")
+		if throw_rt:
+			throw_rt.call("resolve", tid, tile)
+		if _targeting_player and is_instance_valid(_targeting_player):
+			_targeting_player.call("_action_done")
+		_targeting_player = null
+		return
+
+	# [M1e+] Se è in corso un targeting per un'ability v5, devia il flow.
+	if not _pending_v5_ability_id.is_empty():
+		var id: String = _pending_v5_ability_id
+		_pending_v5_ability_id = ""
+		var ar: Node = get_node_or_null("/root/AbilityRuntime")
+		if ar:
+			ar.call("cast", id, {"tile": tile})
+		if _targeting_player and is_instance_valid(_targeting_player):
+			_targeting_player.call("_action_done")
+		_targeting_player = null
+		return
+
 	if _active_script != null and _active_script.has_method("use_targeted"):
 		_active_script.use_targeted(tile)
 	elif _active_script == null:
@@ -338,8 +382,58 @@ func confirm_targeting(tile: Vector2i) -> void:
 	_targeting_player = null
 
 
+# [M1e+] Apre il targeting overlay per un'ability v5. Calcola i tile validi
+# tramite AbilityRuntime e li passa all'overlay esistente.
+func start_targeting_v5(player: Node, ability_id: String) -> void:
+	if not _targeting_overlay:
+		push_error("ClassRuntime: _targeting_overlay non registrato")
+		return
+	var ar: Node = get_node_or_null("/root/AbilityRuntime")
+	if ar == null:
+		return
+	var valid_raw: Variant = ar.call("compute_valid_targets_for_ability", ability_id)
+	var valid: Array[Vector2i] = []
+	if valid_raw is Array:
+		for v: Variant in valid_raw as Array:
+			if v is Vector2i:
+				valid.append(v as Vector2i)
+	if valid.is_empty():
+		EventBus.notification_shown.emit(
+			Notification.warning("Nessun bersaglio valido nel raggio."))
+		return
+	_pending_v5_ability_id = ability_id
+	_targeting_player      = player
+	var aoe_radius: int = int(ar.call("get_ability_aoe_radius", ability_id))
+	_targeting_overlay.call("activate", valid, aoe_radius)
+
+
+# [throwables] Apre il targeting overlay per il lancio di un consumabile.
+func start_targeting_throwable(player: Node, item_id: String) -> void:
+	if not _targeting_overlay:
+		push_error("ClassRuntime: _targeting_overlay non registrato")
+		return
+	var throw_rt: Node = get_node_or_null("/root/ThrowableRuntime")
+	if throw_rt == null:
+		return
+	var valid_raw: Variant = throw_rt.call("compute_valid_tiles", item_id)
+	var valid: Array[Vector2i] = []
+	if valid_raw is Array:
+		for v: Variant in valid_raw as Array:
+			if v is Vector2i:
+				valid.append(v as Vector2i)
+	if valid.is_empty():
+		EventBus.notification_shown.emit(
+			Notification.warning("Nessun bersaglio valido a portata."))
+		return
+	_pending_throwable_id = item_id
+	_targeting_player     = player
+	_targeting_overlay.call("activate", valid, int(throw_rt.call("get_aoe_radius", item_id)))
+
+
 func cancel_targeting() -> void:
-	_targeting_player = null
+	_targeting_player      = null
+	_pending_v5_ability_id = ""
+	_pending_throwable_id  = ""
 
 
 func check_entity_at_position(entity: Node, pos: Vector2i) -> void:

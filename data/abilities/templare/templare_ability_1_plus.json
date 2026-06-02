@@ -1,0 +1,36 @@
+{
+  "id": "templare_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "templare",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "templare_ability_1",
+  "name": "Templare Ability 1+",
+  "desc": "Colpo consacrato: MAIN ×1.5.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.8",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

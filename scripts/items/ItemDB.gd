@@ -1,9 +1,10 @@
 extends Node
 
 var _items: Dictionary = {}
-var _by_type: Dictionary = {}     # item_type -> Array[Dictionary]
-var _by_category: Dictionary = {} # item_category -> Array[Dictionary]
-var _by_slot: Dictionary = {}     # slot -> Array[Dictionary]
+var _by_type: Dictionary = {}              # item_type -> Array[Dictionary]
+var _by_category: Dictionary = {}          # item_category -> Array[Dictionary]
+var _by_slot: Dictionary = {}              # slot -> Array[Dictionary]
+var _by_consumable_role: Dictionary = {}   # [M4.3] consumable_role -> Array[Dictionary]
 
 
 func _ready() -> void:
@@ -68,6 +69,14 @@ func _index(d: Dictionary) -> void:
 			_by_slot[slot] = []
 		(_by_slot[slot] as Array).append(d)
 
+	# [M4.3] consumable_role: healing | offensive | other (default).
+	# Item legacy senza il campo finiscono in "other" (non quickslottabili
+	# nei nuovi slot 4/5).
+	var role: String = str(d.get("consumable_role", "other"))
+	if not _by_consumable_role.has(role):
+		_by_consumable_role[role] = []
+	(_by_consumable_role[role] as Array).append(d)
+
 
 # ── API pubblica ──────────────────────────────────────────────────────────────
 
@@ -91,6 +100,16 @@ func get_by_type(item_type: String) -> Array:
 
 func get_by_slot(slot: String) -> Array:
 	return _by_slot.get(slot, [])
+
+
+# [M4.3] Filtra per consumable_role (healing | offensive | other).
+func get_by_consumable_role(role: String) -> Array:
+	return _by_consumable_role.get(role, [])
+
+
+func get_consumable_role(item_id: String) -> String:
+	var d: Dictionary = _items.get(item_id, {}) as Dictionary
+	return str(d.get("consumable_role", "other"))
 
 
 # Picks a random item template from a category, valid at the given level.

@@ -1,0 +1,45 @@
+{
+  "id": "alchimista_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "alchimista",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Boccetta Acida",
+  "desc": "Boccetta acida: MAIN ×1.4 e corrode la difesa (+20% danni subiti) per 3 turni.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.4",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "cacciatore_anime_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_anime",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Cacciatore Anime Buff B",
+  "desc": "+3 ATK.",
+  "category": "SUS",
+  "stack_group": "cacciatore_anime_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_add": 3
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "barbarian_boiling_blood",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "barbaro",
+  "archetype": "execute_low_hp",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Sangue Bollente",
+  "desc": "Sangue caldo: sotto il 40% dei PV, ATK ×1.4.",
+  "category": "DMG",
+  "stack_group": "low_hp_damage_bonus",
+  "stacking_policy": "highest_only",
+  "priority": 8,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_multiplier": 1.4
+      },
+      "condition": "hp_percent < 40"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "divinita_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "divinita",
+  "archetype": "enemy_debuff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Divinita Ability 1",
+  "desc": "Parola Divina: lo sguardo del dio paralizza il nemico 2t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 2,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

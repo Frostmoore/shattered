@@ -1,0 +1,48 @@
+{
+  "id": "piromante_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "piromante",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Piromante Ability 3",
+  "desc": "Palla di fuoco: MAIN ×1.4 in area + incendio.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.4",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 1
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, intelligence / 2)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "4"
+  }
+}

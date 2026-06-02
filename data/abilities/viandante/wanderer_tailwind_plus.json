@@ -1,0 +1,35 @@
+{
+  "id": "wanderer_tailwind_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "viandante",
+  "archetype": "ranged_projectile",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "wanderer_tailwind",
+  "name": "Vento alle Spalle+",
+  "desc": "Colpo del viandante: MAIN ×2.4 a lunga gittata.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 2.9",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "8"
+  }
+}

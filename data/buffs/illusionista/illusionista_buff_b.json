@@ -1,0 +1,26 @@
+{
+  "id": "illusionista_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "illusionista",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Illusionista Buff B",
+  "desc": "+10 MP max.",
+  "category": "SUS",
+  "stack_group": "illusionista_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_mp_add": 10
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

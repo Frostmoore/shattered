@@ -1,0 +1,27 @@
+{
+  "id": "berserker_frenzy",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "berserker",
+  "archetype": "execute_low_hp",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Frenesia Totale",
+  "desc": "Sotto il 40% dei PV: ATK ×1.5.",
+  "category": "DMG",
+  "stack_group": "low_hp_damage_bonus",
+  "stacking_policy": "highest_only",
+  "priority": 9,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_multiplier": 1.5
+      },
+      "condition": "hp_percent < 40"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

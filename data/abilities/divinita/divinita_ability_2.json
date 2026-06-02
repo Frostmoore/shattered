@@ -1,0 +1,32 @@
+{
+  "id": "divinita_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "divinita",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Divinita Ability 2",
+  "desc": "Grazia: recupero totale dei PV.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "max_hp"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

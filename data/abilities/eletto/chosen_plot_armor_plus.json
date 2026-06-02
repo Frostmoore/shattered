@@ -1,0 +1,38 @@
+{
+  "id": "chosen_plot_armor_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "eletto",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "chosen_plot_armor",
+  "name": "Plot Armor+",
+  "desc": "Furia del destino: MAIN ×3.5 in area.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 4.1",
+      "damage_type": "physical",
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

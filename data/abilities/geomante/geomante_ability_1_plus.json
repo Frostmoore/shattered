@@ -1,0 +1,36 @@
+{
+  "id": "geomante_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "geomante",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "geomante_ability_1",
+  "name": "Geomante Ability 1+",
+  "desc": "Scheggia di roccia: MAIN ×1.5.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.8",
+      "damage_type": "magic"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "negromante_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "negromante",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "negromante_ability_2",
+  "name": "Negromante Ability 2+",
+  "desc": "Rianima Scheletro: evoca uno scheletro guerriero.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "mp": 5
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_skeleton"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "cavaliere_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cavaliere",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "cavaliere_ability_2",
+  "name": "Cavaliere Ability 2+",
+  "desc": "Scudo in resta: -50% danni subiti per 4t.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "defend",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 0.5
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

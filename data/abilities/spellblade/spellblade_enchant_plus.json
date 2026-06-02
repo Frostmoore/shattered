@@ -1,0 +1,44 @@
+{
+  "id": "spellblade_enchant_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spellblade",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "spellblade_enchant",
+  "name": "Lama Incantata+",
+  "desc": "Lama del cataclisma: MAIN ×2.6 + incendio pesante.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 3.1",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 2)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "assassino_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "assassino",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Assassino Ability 2",
+  "desc": "Ombra: +70% ATK per 2 turni (colpo a sorpresa).",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 6,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.7,
+      "duration": 2
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

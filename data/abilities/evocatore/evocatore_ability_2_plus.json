@@ -1,0 +1,32 @@
+{
+  "id": "evocatore_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "evocatore",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "evocatore_ability_2",
+  "name": "Evocatore Ability 2+",
+  "desc": "Evoca Elementale: chiama un elementale dal piano eterico.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "mp": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_elemental"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

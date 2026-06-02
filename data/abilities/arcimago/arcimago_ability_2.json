@@ -1,0 +1,34 @@
+{
+  "id": "arcimago_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcimago",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Arcimago Ability 2",
+  "desc": "Padronanza: +50% potere per 4t.",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.5,
+      "duration": 4
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

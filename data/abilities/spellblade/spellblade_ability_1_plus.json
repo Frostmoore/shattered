@@ -1,0 +1,36 @@
+{
+  "id": "spellblade_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spellblade",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "spellblade_ability_1",
+  "name": "Spellblade Ability 1+",
+  "desc": "Lama arcana: MAIN ×1.6.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.9",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

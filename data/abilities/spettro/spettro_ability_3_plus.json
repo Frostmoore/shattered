@@ -1,0 +1,45 @@
+{
+  "id": "spettro_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spettro",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "spettro_ability_3",
+  "name": "Spettro Ability 3+",
+  "desc": "Drenaggio: MAIN ×1.5 e fiacca l'ATK nemico.",
+  "category": "CTRL",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.9",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "atk_down",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "atk_mult": 0.6
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

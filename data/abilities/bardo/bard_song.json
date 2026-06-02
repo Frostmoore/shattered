@@ -1,0 +1,37 @@
+{
+  "id": "bard_song",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "bardo",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Ballata Ispiratrice",
+  "desc": "Inno epico: +50% ATK per 5 turni e recupera PV.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.5,
+      "duration": 5
+    },
+    {
+      "type": "heal",
+      "formula": "intelligence + 10"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

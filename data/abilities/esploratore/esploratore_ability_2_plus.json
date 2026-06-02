@@ -1,0 +1,33 @@
+{
+  "id": "esploratore_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "esploratore",
+  "archetype": "reveal_area",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "esploratore_ability_2",
+  "name": "Esploratore Ability 2+",
+  "desc": "Mappatura: rivela l'area circostante (raggio 8).",
+  "category": "UTIL",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 6,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "reveal",
+      "mode": "radius",
+      "radius": 8
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

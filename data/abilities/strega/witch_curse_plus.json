@@ -1,0 +1,50 @@
+{
+  "id": "witch_curse_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "strega",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "witch_curse",
+  "name": "Maledizione+",
+  "desc": "Sabba: MAIN ×2.4 in area e maledice tutti.",
+  "category": "CTRL",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 2.9",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "curse",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "atk_mult": 0.6
+      },
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

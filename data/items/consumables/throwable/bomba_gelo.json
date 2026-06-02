@@ -5,6 +5,7 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "lancio",
+  "consumable_role": "offensive",
   "effect": {
     "freeze": 1,
     "area": 3,
@@ -12,5 +13,25 @@
     "duration": 4
   },
   "stackable": true,
-  "loot_weight": 9
+  "loot_weight": 9,
+  "throw": {
+    "range": 10,
+    "effects": [
+      {
+        "type": "damage",
+        "formula": "6",
+        "damage_type": "magic",
+        "aoe": {
+          "radius": 1
+        }
+      },
+      {
+        "type": "status_apply",
+        "id": "slow",
+        "duration": 3,
+        "stacking": "refresh",
+        "data": {}
+      }
+    ]
+  }
 }

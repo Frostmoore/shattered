@@ -9,6 +9,13 @@ var _classes: Dictionary = {}  # id → data Dictionary
 func _ready() -> void:
 	_load_all()
 	ClassValidator.validate(_classes)
+	# [§17] Cross-check coverage abilità/buff + reachability T5 (deferred
+	# di un frame così AbilityRegistry/BuffRegistry sono pronti).
+	call_deferred("_validate_coverage")
+
+
+func _validate_coverage() -> void:
+	ClassValidator.validate_coverage(_classes, get_tree())
 
 
 func _load_all() -> void:
@@ -190,3 +197,28 @@ func get_evolutions(class_id: String) -> Array[String]:
 # Restituisce true se `to_class` è una evoluzione legale di `from_class`.
 func can_evolve(from_class: String, to_class: String) -> bool:
 	return get_evolutions(from_class).has(to_class)
+
+
+# [M10] Catena di evoluzione da "contadino" (T0) fino a `class_id`, inclusi.
+# BFS sull'albero `evolves_to`. Ritorna [] se non raggiungibile.
+func get_evolution_chain(class_id: String) -> Array[String]:
+	if class_id == "contadino":
+		return ["contadino"]
+	var queue: Array = [["contadino"]]
+	var seen: Dictionary = {"contadino": true}
+	while not queue.is_empty():
+		var path: Array = queue.pop_front()
+		var last: String = str(path.back())
+		for nxt: String in get_evolutions(last):
+			if nxt == class_id:
+				var result: Array[String] = []
+				for p: Variant in path:
+					result.append(str(p))
+				result.append(class_id)
+				return result
+			if not seen.has(nxt):
+				seen[nxt] = true
+				queue.append(path + [nxt])
+	# Non in catena (es. classe di partenza non-contadino): solo se stessa.
+	var solo: Array[String] = [class_id]
+	return solo

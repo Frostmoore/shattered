@@ -1,0 +1,26 @@
+{
+  "id": "warlock_blood_tribute",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "stregone",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Tributo di Sangue",
+  "desc": "Conoscenza proibita: +1 INT.",
+  "category": "UTIL",
+  "stack_group": "stregone_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

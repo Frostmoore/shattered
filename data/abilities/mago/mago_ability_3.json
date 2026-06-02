@@ -1,0 +1,23 @@
+{
+  "id": "mago_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "mago",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Sfera Caotica",
+  "desc": "Esplosione su un punto: INT ×2 a tutti i nemici entro 1 tile e li incendia per 3 turni.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": { "mp": 6 },
+  "cooldown": { "type": "turns", "value": 4, "tick_policy": "danger_only" },
+  "range": { "formula": "4" },
+  "effects": [
+    { "type": "damage", "formula": "intelligence * 2", "damage_type": "magic", "aoe": { "radius": 1 } },
+    { "type": "status_apply", "id": "burn", "duration": 3, "stacking": "refresh", "data": { "dmg_per_turn_formula": "max(1, intelligence / 3)" } }
+  ],
+  "implementation": { "status": "implemented" }
+}

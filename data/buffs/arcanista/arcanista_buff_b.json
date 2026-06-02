@@ -1,0 +1,26 @@
+{
+  "id": "arcanista_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcanista",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Arcanista Buff B",
+  "desc": "+12 MP max.",
+  "category": "SUS",
+  "stack_group": "arcanista_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_mp_add": 12
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

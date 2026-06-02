@@ -10,11 +10,13 @@ extends Control
 const COL_VALID:   Color = Color(0.15, 0.90, 0.15, 0.35)   # verde: tile validi
 const COL_HOVER:   Color = Color(0.95, 0.92, 0.10, 0.65)   # giallo: cursore su tile valido
 const COL_INVALID: Color = Color(0.90, 0.20, 0.20, 0.40)   # rosso: cursore su tile non valido
+const COL_AOE:     Color = Color(1.00, 0.45, 0.10, 0.30)   # arancio: anteprima area AoE
 
 var _valid_tiles:    Array[Vector2i] = []
 var _hover_tile:     Vector2i        = Vector2i(-1, -1)
 var _is_active:      bool            = false
 var _keyboard_mode:  bool            = false   # true = WASD ha il cursore, ignora mouse motion
+var _aoe_radius:     int             = 0       # [M6] raggio AoE da mostrare attorno al cursore
 
 
 func _ready() -> void:
@@ -23,8 +25,9 @@ func _ready() -> void:
 	set_process_input(false)
 
 
-func activate(valid_tiles: Array[Vector2i]) -> void:
+func activate(valid_tiles: Array[Vector2i], aoe_radius: int = 0) -> void:
 	_valid_tiles = valid_tiles
+	_aoe_radius  = aoe_radius
 	# Posiziona il cursore sul tile valido più vicino al player
 	var gs: Node = get_node_or_null("/root/GameState")
 	if gs and not valid_tiles.is_empty():
@@ -70,6 +73,18 @@ func _draw() -> void:
 			continue
 		var tl: Vector2 = ct * Vector2(tile.x * WorldManager.tile_size, tile.y * WorldManager.tile_size)
 		draw_rect(Rect2(tl, Vector2(ts, ts)), COL_VALID)
+
+	# [M6] Anteprima area AoE: tile entro raggio manhattan dal cursore.
+	if _aoe_radius > 0 and _hover_tile != Vector2i(-1, -1):
+		for dy: int in range(-_aoe_radius, _aoe_radius + 1):
+			for dx: int in range(-_aoe_radius, _aoe_radius + 1):
+				if abs(dx) + abs(dy) > _aoe_radius:
+					continue
+				if dx == 0 and dy == 0:
+					continue   # il centro è disegnato come cursore
+				var at: Vector2i = _hover_tile + Vector2i(dx, dy)
+				var atl: Vector2 = ct * Vector2(at.x * WorldManager.tile_size, at.y * WorldManager.tile_size)
+				draw_rect(Rect2(atl, Vector2(ts, ts)), COL_AOE)
 
 	# Cursore: giallo su tile valido, rosso altrimenti
 	if _hover_tile != Vector2i(-1, -1):

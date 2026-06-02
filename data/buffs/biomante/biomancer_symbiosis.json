@@ -1,0 +1,27 @@
+{
+  "id": "biomancer_symbiosis",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "biomante",
+  "archetype": "lifesteal_hit",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Simbiosi",
+  "desc": "Rigenerazione critica: a HP bassi recupera PV.",
+  "category": "SUS",
+  "stack_group": "biomante_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "intelligence + 8"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "trigger": {
+    "event": "on_low_hp"
+  }
+}

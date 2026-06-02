@@ -1,0 +1,26 @@
+{
+  "id": "ranger_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "ranger",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Occhi del Falco",
+  "desc": "Passo del cacciatore: +8 stamina max.",
+  "category": "SUS",
+  "stack_group": "ranger_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_stamina_add": 8
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

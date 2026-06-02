@@ -1,0 +1,43 @@
+{
+  "id": "bardo_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "bardo",
+  "archetype": "enemy_debuff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Canto Cacofonico",
+  "desc": "Canto cacofonico: MAIN ×0.8 e rallenta per 2 turni.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 0.8",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "slow",
+      "duration": 2,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "4"
+  }
+}

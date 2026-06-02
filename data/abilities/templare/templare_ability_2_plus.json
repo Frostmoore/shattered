@@ -1,0 +1,40 @@
+{
+  "id": "templare_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "templare",
+  "archetype": "enemy_debuff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "templare_ability_2",
+  "name": "Templare Ability 2+",
+  "desc": "Parola di fede: indebolisce l'ATK del nemico 3t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "atk_down",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "atk_mult": 0.7
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

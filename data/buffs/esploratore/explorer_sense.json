@@ -1,0 +1,26 @@
+{
+  "id": "explorer_sense",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "esploratore",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Senso del Dungeon",
+  "desc": "+1 DEX.",
+  "category": "UTIL",
+  "stack_group": "esploratore_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "dex_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

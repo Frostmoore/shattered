@@ -1,6 +1,15 @@
 extends Node
 
-const MAX_LEVEL: int = 100
+# [M4.1] Cap allineato al piano v5: 6 tier × 10 class_level = 60.
+const MAX_LEVEL: int = 60
+
+# [M4] Curva XP piecewise per bracket-tier (10 livelli ciascuno). Ogni tier
+# ha un costo base + incremento per livello, calibrato sui reward dei nemici
+# del tier corrispondente (T1~10, T2~22, T3~44, T4~75, T5~135, T6~250 XP).
+# Pacing atteso: ~75-130 kill per tier ai bassi livelli, ~280-350 agli alti.
+#   tier_base[t] = XP del primo livello del tier; tier_step[t] = incremento/lv.
+const _TIER_BASE: Array[int] = [   30,  150,  450, 1100, 2600, 6000]
+const _TIER_STEP: Array[int] = [   10,   30,   60,  120,  250,  600]
 
 
 func add_xp(amount: int, context: String = "") -> void:
@@ -16,7 +25,11 @@ func add_xp(amount: int, context: String = "") -> void:
 func xp_for_next_level(level: int) -> int:
 	if level >= MAX_LEVEL:
 		return 0
-	return int(floor(100.0 * pow(level, 1.4)))
+	# Tier = bracket di 10 livelli (clamp a 5 per sicurezza oltre cap).
+	@warning_ignore("integer_division")
+	var tier: int  = clampi((level - 1) / 10, 0, _TIER_BASE.size() - 1)
+	var local: int = (level - 1) % 10   # 0..9 dentro il tier
+	return _TIER_BASE[tier] + _TIER_STEP[tier] * local
 
 
 func get_xp_progress() -> float:

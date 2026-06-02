@@ -1,0 +1,26 @@
+{
+  "id": "summon_skeleton",
+  "schema_version": 1,
+  "name": "Scheletro Rianimato",
+  "entity_blueprint": "skeleton_summon",
+  "faction": "player_summon",
+  "lifetime": { "type": "turns", "value": 8 },
+  "spawn": {
+    "mode": "adjacent_free_tile",
+    "fallback": "nearest_free_tile_within_3"
+  },
+  "ai": { "type": "aggressive_protect_caster" },
+  "scaling": {
+    "hp_formula":     "8 + intelligence * 1.5 + char_level * 2",
+    "attack_formula": "3 + intelligence / 2",
+    "defense":        1
+  },
+  "rules": {
+    "blocks_movement":            true,
+    "triggers_traps":             false,
+    "can_open_doors":             false,
+    "persists_between_floors":    false,
+    "can_be_targeted_by_enemies": true,
+    "counts_as_kill_for_buffs":   false
+  }
+}

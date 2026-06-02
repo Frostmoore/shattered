@@ -1,0 +1,26 @@
+{
+  "id": "cacciatore_di_taglie_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_di_taglie",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Cacciatore Di Taglie Buff B",
+  "desc": "Mira esperta: +2 ATK.",
+  "category": "SUS",
+  "stack_group": "cdt_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

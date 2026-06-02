@@ -1,0 +1,36 @@
+{
+  "id": "warlock_dark_pact",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "stregone",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Patto Oscuro",
+  "desc": "Cataclisma proibito: MAIN ×3.5 a costo del proprio sangue.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4,
+    "hp": 10
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.5",
+      "damage_type": "magic"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

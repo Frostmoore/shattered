@@ -1,0 +1,48 @@
+{
+  "id": "geo_wall_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "geomante",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "geo_wall",
+  "name": "Muro di Terra+",
+  "desc": "Frattura tellurica: MAIN ×2.6 in area ampia e stordisce 2t.",
+  "category": "CTRL",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.1",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {},
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

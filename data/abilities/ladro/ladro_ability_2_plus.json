@@ -1,0 +1,41 @@
+{
+  "id": "ladro_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "ladro",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "ladro_ability_2",
+  "name": "Ombra Densa",
+  "desc": "Ombra totale: +60% ATK per 3t e i nemici ti notano solo a 1 tile per 4t.",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 6,
+    "tick_policy": "always"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.6,
+      "duration": 3
+    },
+    {
+      "type": "status_apply",
+      "id": "stealth",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": { "detection_cap": 1 }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

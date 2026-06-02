@@ -1,0 +1,26 @@
+{
+  "id": "eletto_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "eletto",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Eletto Buff B",
+  "desc": "+20 HP max.",
+  "category": "SUS",
+  "stack_group": "eletto_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_hp_add": 20
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

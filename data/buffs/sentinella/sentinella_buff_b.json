@@ -1,0 +1,26 @@
+{
+  "id": "sentinella_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sentinella",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Sentinella Buff B",
+  "desc": "+3 DIF.",
+  "category": "SUS",
+  "stack_group": "sentinella_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "defense_add": 3
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "contadino_adattamento",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "contadino",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Adattamento",
+  "desc": "Sa arrangiarsi con tutto: +1 ATK e +1 DIF permanenti.",
+  "category": "UTIL",
+  "stack_group": "contadino_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    { "type": "conditional_modifier", "modifier": { "attack_add": 1, "defense_add": 1 } }
+  ],
+  "implementation": { "status": "implemented" }
+}

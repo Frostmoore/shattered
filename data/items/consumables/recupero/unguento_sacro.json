@@ -5,6 +5,7 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "recupero",
+  "consumable_role": "healing",
   "effect": {
     "restore_hp": 80
   },

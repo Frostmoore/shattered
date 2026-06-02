@@ -1,0 +1,26 @@
+{
+  "id": "lich_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "lich",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Lich Buff B",
+  "desc": "Non-morte: +2 INT.",
+  "category": "UTIL",
+  "stack_group": "lich_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

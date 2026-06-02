@@ -1,0 +1,41 @@
+{
+  "id": "divinita_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "divinita",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "divinita_ability_3",
+  "name": "Divinita Ability 3+",
+  "desc": "Giudizio: tutti i nemici entro 2 tile sono paralizzati 2t.",
+  "category": "CTRL",
+  "target": "tile",
+  "cost": {
+    "stamina": 5
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {},
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "7"
+  }
+}

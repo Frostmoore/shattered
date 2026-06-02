@@ -1,0 +1,43 @@
+{
+  "id": "campione_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "campione",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Campione Ability 3",
+  "desc": "Colpo soggiogante: MAIN ×1.6 e stordisce.",
+  "category": "CTRL",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.6",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 1,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

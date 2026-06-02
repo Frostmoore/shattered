@@ -25,6 +25,7 @@ signal turn_ended(actor: Variant)
 signal settings_changed()
 signal notification_shown(n: Notification)
 signal toggle_status_screen()
+signal toggle_ability_screen()   # [M10] pannello progressione abilità/classe (tasto K)
 signal damage_dealt(amount: int, source: String)
 signal damage_taken(amount: int)
 signal chest_opened()
@@ -32,6 +33,28 @@ signal save_point_used()
 signal game_completed(class_id: String)
 signal milestone_updated(key: String, value: int)
 signal class_unlocked(class_id: String, unlock_name: String)
+
+# [M1b] Sistema abilità
+signal player_class_changed(class_id: String)
+signal ability_unlocked(ability_id: String, owner_class: String, class_level: int)
+signal ability_replaced(old_id: String, new_id: String)  # base → upgrade
+signal buff_unlocked(buff_id: String, owner_class: String, class_level: int)
+signal class_level_changed(new_class_level: int)
+# [M4.2] Evoluzione forzata: emesso ai char_lv 11/21/31/41/51 quando la
+# classe corrente ha evoluzioni disponibili. Main.gd apre il picker.
+signal evolution_required(from_class: String, new_char_level: int)
+# [M10] Ascensione T6 opzionale: emesso a char_lv 60 (cap) se la classe T5
+# corrente può ascendere a Divinità. Main apre un picker cancellabile.
+signal ascension_available(from_class: String)
+
+# [M1c] Loadout
+signal loadout_changed(slot_kind: String, slot_index: int)  # slot_kind in {"normal","ultimate","item_healing","item_offensive"}; slot_index -1 per non-array
+signal loadout_blocked_in_combat()
+
+# [M3b] Transform
+signal form_applied(form_id: String)
+signal form_removed(form_id: String)
+
 signal respec_screen_requested
 signal loot_screen_open(drops: Array, source_label: String)
 signal loot_screen_closed(remaining: Array)

@@ -1,0 +1,32 @@
+{
+  "id": "stregone_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "stregone",
+  "archetype": "charge_resource",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Stregone Ability 2",
+  "desc": "Patto di sangue: sacrifica 8 PV per 12 MP.",
+  "category": "RES",
+  "target": "self",
+  "cost": {
+    "hp": 8
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "restore_mp",
+      "formula": "12"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

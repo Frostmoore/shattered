@@ -1,0 +1,51 @@
+{
+  "id": "specchio_abisso_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "specchio_abisso",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Specchio Abisso Ability 3",
+  "desc": "Eco di sofferenza: MAIN ×1.5 in area + vulnerabilità.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.5",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 1
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.3
+      },
+      "aoe": {
+        "radius": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

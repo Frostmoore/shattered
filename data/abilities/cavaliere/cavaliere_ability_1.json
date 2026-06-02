@@ -1,0 +1,36 @@
+{
+  "id": "cavaliere_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cavaliere",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Cavaliere Ability 1",
+  "desc": "Fendente cavalleresco: MAIN ×1.5.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.5",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

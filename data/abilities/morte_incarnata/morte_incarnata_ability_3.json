@@ -1,0 +1,39 @@
+{
+  "id": "morte_incarnata_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "morte_incarnata",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Morte Incarnata Ability 3",
+  "desc": "Mietitura: MAIN ×1.7 ai nemici vicini.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.7",
+      "damage_type": "physical",
+      "aoe": {
+        "radius": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

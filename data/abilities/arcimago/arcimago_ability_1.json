@@ -1,0 +1,36 @@
+{
+  "id": "arcimago_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcimago",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Arcimago Ability 1",
+  "desc": "Dardo magistrale: MAIN ×1.8.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.8",
+      "damage_type": "magic"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

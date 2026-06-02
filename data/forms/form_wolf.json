@@ -1,0 +1,26 @@
+{
+  "id": "form_wolf",
+  "schema_version": 1,
+  "name": "Forma di Lupo",
+  "duration": { "type": "turns", "value": 8 },
+  "stat_modifiers": {
+    "strength_add":     2,
+    "dexterity_add":    4,
+    "intelligence_add": -3
+  },
+  "sprite": "res://sprites/forms/wolf.png",
+  "ability_overrides": {
+    "normal_slots": ["wolf_bite", "wolf_leap", "wolf_howl"],
+    "ultimate_slot": "wolf_frenzy"
+  },
+  "equipment_policy": {
+    "can_change_equipment":  false,
+    "equipment_stats_active": false
+  },
+  "item_policy": { "can_use_items": false },
+  "interaction_policy": {
+    "can_talk":       false,
+    "can_open_doors": true
+  },
+  "on_expire": { "return_to_previous_form": true }
+}

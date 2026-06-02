@@ -137,6 +137,10 @@
           "weight": 14
         },
         {
+          "item_id": "licenza_ripristino",
+          "weight": 3
+        },
+        {
           "type": "gold",
           "min": 60,
           "max": 360,

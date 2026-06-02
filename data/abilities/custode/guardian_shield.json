@@ -1,0 +1,40 @@
+{
+  "id": "guardian_shield",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "custode",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Scudo Divino",
+  "desc": "Ultima difesa: grande cura e -60% danni 3t.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "attack * 2 + 25"
+    },
+    {
+      "type": "status_apply",
+      "id": "defend",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 0.4
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

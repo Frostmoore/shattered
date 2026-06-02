@@ -1,0 +1,43 @@
+{
+  "id": "cronomante_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cronomante",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Cronomante Ability 1",
+  "desc": "Distorsione: MAIN ×1.5 e rallenta.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.5",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "slow",
+      "duration": 2,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

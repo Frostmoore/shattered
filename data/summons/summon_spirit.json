@@ -1,0 +1,26 @@
+{
+  "id": "summon_spirit",
+  "schema_version": 1,
+  "name": "Spirito Protettore",
+  "entity_blueprint": "spirit_summon",
+  "faction": "player_summon",
+  "lifetime": { "type": "turns", "value": 6 },
+  "spawn": {
+    "mode": "adjacent_free_tile",
+    "fallback": "nearest_free_tile_within_3"
+  },
+  "ai": { "type": "pursuer_nearest_enemy" },
+  "scaling": {
+    "hp_formula":     "6 + intelligence + char_level * 2",
+    "attack_formula": "4 + intelligence / 2",
+    "defense":        0
+  },
+  "rules": {
+    "blocks_movement":            false,
+    "triggers_traps":             false,
+    "can_open_doors":             false,
+    "persists_between_floors":    false,
+    "can_be_targeted_by_enemies": true,
+    "counts_as_kill_for_buffs":   false
+  }
+}

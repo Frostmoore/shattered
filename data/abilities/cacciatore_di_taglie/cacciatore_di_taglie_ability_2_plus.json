@@ -1,0 +1,40 @@
+{
+  "id": "cacciatore_di_taglie_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_di_taglie",
+  "archetype": "enemy_debuff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "cacciatore_di_taglie_ability_2",
+  "name": "Cacciatore Di Taglie Ability 2+",
+  "desc": "Marchio: il bersaglio subisce +30% danni per 4t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.3
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "7"
+  }
+}

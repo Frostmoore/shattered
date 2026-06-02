@@ -1,0 +1,21 @@
+{
+  "id": "contadino_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "contadino",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Lavoro Duro",
+  "desc": "Stringe i denti: +20% ATK per 3 turni.",
+  "category": "DMG",
+  "target": "self",
+  "cost": { "stamina": 3 },
+  "cooldown": { "type": "turns", "value": 5, "tick_policy": "danger_only" },
+  "effects": [
+    { "type": "buff_self", "stat": "atk", "mult": 1.2, "duration": 3 }
+  ],
+  "implementation": { "status": "implemented" }
+}

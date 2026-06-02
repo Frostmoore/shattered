@@ -5,11 +5,15 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "recupero",
+  "consumable_role": "healing",
   "description": "Erbe curative che combattono infezioni e febbre.",
   "effect": {
     "type": "disease_cure_by_item"
   },
-  "tags": ["herbal", "medicine"],
+  "tags": [
+    "herbal",
+    "medicine"
+  ],
   "stackable": true,
   "loot_weight": 10
 }

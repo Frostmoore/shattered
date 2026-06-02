@@ -1,0 +1,37 @@
+{
+  "id": "spettro_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spettro",
+  "archetype": "lifesteal_hit",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Spettro Ability 1",
+  "desc": "Tocco spettrale: MAIN ×1.7, drena il 40% come PV.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.7",
+      "damage_type": "physical",
+      "lifesteal": 0.4
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "specchio_abisso_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "specchio_abisso",
+  "archetype": "enemy_debuff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Specchio Abisso Ability 2",
+  "desc": "Specchio del dolore: +50% danni subiti 4t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "mp": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.5
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

@@ -5,11 +5,25 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "lancio",
+  "consumable_role": "offensive",
   "effect": {
     "damage": 90,
     "area": 4,
     "throw_type": "physical"
   },
   "stackable": true,
-  "loot_weight": 3
+  "loot_weight": 3,
+  "throw": {
+    "range": 10,
+    "effects": [
+      {
+        "type": "damage",
+        "formula": "90",
+        "damage_type": "physical",
+        "aoe": {
+          "radius": 2
+        }
+      }
+    ]
+  }
 }

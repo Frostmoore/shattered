@@ -164,23 +164,30 @@ func take_turn() -> void:
 		else:
 			var eff_range: int = detection_range
 			if target == player and not _alerted:
-				var cr: Node = get_node_or_null("/root/ClassRuntime")
-				if cr:
-					var cap: int = int(cr.call("get_detection_range_cap"))
-					if cap >= 0:
-						eff_range = mini(detection_range, cap)
+				# [M9+] Stealth v5: lo status "stealth" sul player riduce il
+				# range di rilevamento (data.detection_cap, default 2).
+				if sem and sem.call("has_effect", player, "stealth"):
+					var seff: Dictionary = sem.call("get_effect", player, "stealth")
+					var cap: int = int((seff.get("data", {}) as Dictionary).get("detection_cap", 2))
+					eff_range = mini(detection_range, cap)
 			if dist <= eff_range:
 				_alerted = true
 				_move_toward(target.grid_position, map)
 
-	# Bruciatura: danno prima del tick
-	if sem and sem.call("has_effect", self, "burn") and not is_dead:
-		var burn_eff: Dictionary = sem.call("get_effect", self, "burn")
-		var burn_dmg: int = int(burn_eff.get("data", {}).get("dmg_per_turn", 0))
-		if burn_dmg > 0:
-			take_damage(burn_dmg)
-			if not is_dead:
-				EventBus.combat_log.emit("%s brucia per %d danni!" % [display_name, burn_dmg])
+	# [M5b] DoT generici (burn/bleed/poison): danno prima del tick. Tutti
+	# usano data.dmg_per_turn.
+	if sem and not is_dead:
+		for _dot_id: String in ["burn", "bleed", "poison"]:
+			if not sem.call("has_effect", self, _dot_id):
+				continue
+			var _dot_eff: Dictionary = sem.call("get_effect", self, _dot_id)
+			var _dot_dmg: int = int(_dot_eff.get("data", {}).get("dmg_per_turn", 0))
+			if _dot_dmg > 0:
+				take_damage(_dot_dmg)
+				if not is_dead:
+					EventBus.combat_log.emit("%s subisce %d danni da %s!" % [display_name, _dot_dmg, _dot_id])
+				if is_dead:
+					break
 
 	if sem and not is_dead:
 		sem.call("tick", self)

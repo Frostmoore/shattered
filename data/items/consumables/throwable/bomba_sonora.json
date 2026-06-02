@@ -5,11 +5,32 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "lancio",
+  "consumable_role": "offensive",
   "effect": {
     "area": 5,
     "throw_type": "sonic",
     "stun": 1
   },
   "stackable": true,
-  "loot_weight": 7
+  "loot_weight": 7,
+  "throw": {
+    "range": 10,
+    "effects": [
+      {
+        "type": "damage",
+        "formula": "4",
+        "damage_type": "physical",
+        "aoe": {
+          "radius": 2
+        }
+      },
+      {
+        "type": "status_apply",
+        "id": "stun",
+        "duration": 1,
+        "stacking": "refresh",
+        "data": {}
+      }
+    ]
+  }
 }

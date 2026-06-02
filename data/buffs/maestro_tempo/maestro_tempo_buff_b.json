@@ -1,0 +1,26 @@
+{
+  "id": "maestro_tempo_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "maestro_tempo",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Maestro Tempo Buff B",
+  "desc": "+15 MP max.",
+  "category": "SUS",
+  "stack_group": "maestro_tempo_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_mp_add": 15
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

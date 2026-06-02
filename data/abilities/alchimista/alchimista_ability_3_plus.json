@@ -1,0 +1,48 @@
+{
+  "id": "alchimista_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "alchimista",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "alchimista_ability_3",
+  "name": "Nube Velenosa",
+  "desc": "Vapore tossico: MAIN ×1.2 in area (1 tile) e avvelena per 3 turni.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.5",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 2
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "poison",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, intelligence / 3)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

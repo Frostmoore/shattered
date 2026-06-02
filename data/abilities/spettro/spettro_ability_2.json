@@ -1,0 +1,41 @@
+{
+  "id": "spettro_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spettro",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Forma Eterea",
+  "desc": "Si smaterializza: +50% ATK e attraversa i muri per 4t.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "always"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.5,
+      "duration": 4
+    },
+    {
+      "type": "status_apply",
+      "id": "phasing",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

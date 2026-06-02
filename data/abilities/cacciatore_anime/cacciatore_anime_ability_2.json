@@ -1,0 +1,40 @@
+{
+  "id": "cacciatore_anime_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_anime",
+  "archetype": "enemy_debuff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Cacciatore Anime Ability 2",
+  "desc": "Anima segnata: +40% danni subiti 4t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.4
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "warrior_charge_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "guerriero",
+  "archetype": "dash_attack",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "warrior_charge",
+  "name": "Carica Inarrestabile",
+  "desc": "Dash fino a 4 tile e travolge il bersaglio: ATK ×2 e stordisce 2 turni.",
+  "category": "MOB",
+  "target": "direction",
+  "cost": { "stamina": 6 },
+  "cooldown": { "type": "per_combat", "value": 1 },
+  "range": { "formula": "4" },
+  "effects": [
+    { "type": "dash", "max_distance": 4, "direction": "input" },
+    { "type": "damage", "formula": "attack * 2", "damage_type": "physical", "trigger": "on_collision" },
+    { "type": "status_apply", "id": "stun", "duration": 2, "stacking": "refresh", "data": {} }
+  ],
+  "implementation": { "status": "implemented" }
+}

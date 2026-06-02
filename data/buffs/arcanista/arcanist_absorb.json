@@ -1,0 +1,26 @@
+{
+  "id": "arcanist_absorb",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcanista",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Assorbimento Arcano",
+  "desc": "Erudizione magica: +1 INT.",
+  "category": "UTIL",
+  "stack_group": "arcanista_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

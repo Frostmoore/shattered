@@ -1,0 +1,45 @@
+{
+  "id": "spellblade_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spellblade",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "spellblade_ability_3",
+  "name": "Spellblade Ability 3+",
+  "desc": "Taglio fiammeggiante: MAIN ×1.4 + incendio.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.7",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 3)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

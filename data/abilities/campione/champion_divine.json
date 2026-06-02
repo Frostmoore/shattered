@@ -1,0 +1,39 @@
+{
+  "id": "champion_divine",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "campione",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Benedizione Divina",
+  "desc": "Possanza divina: MAIN ×3 e recupera PV.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 3.0",
+      "damage_type": "physical"
+    },
+    {
+      "type": "heal",
+      "formula": "attack + 20"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

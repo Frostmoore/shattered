@@ -13,6 +13,12 @@ var _last_action: int = Action.MOVE
 # [17c] Attivata da Q quando l'abilità ha target="direction": prossima freccia
 # scegli la direzione del dash/charge.
 var _awaiting_direction: bool = false
+# [M1e+] Se non vuoto, il prossimo `use_active_directional` è un cast v5
+# (AbilityRuntime) invece del flow legacy ClassRuntime.
+var _pending_v5_directional_id: String = ""
+# [M6] Indicatore visivo dei raggi direzionali mentre si attende la freccia.
+const _DIR_PREVIEW := preload("res://scripts/abilities/DirectionPreview.gd")
+var _dir_preview: Node2D = null
 
 # Hold-to-move state
 var _hold_dir: Vector2i = Vector2i.ZERO
@@ -57,6 +63,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		# [17c] Q + direzione: scarica l'abilità direzionale invece di muovere.
 		if _awaiting_direction:
 			_awaiting_direction = false
+			_hide_direction_preview()
+			# [M1e+] Se c'è un'ability v5 pending, usa AbilityRuntime.
+			if not _pending_v5_directional_id.is_empty():
+				var id: String = _pending_v5_directional_id
+				_pending_v5_directional_id = ""
+				var ar: Node = get_node_or_null("/root/AbilityRuntime")
+				if ar:
+					ar.call("cast", id, {"direction": dir})
+				_action_done()
+				return
 			var runtime_d: Node = get_node_or_null("/root/ClassRuntime")
 			if runtime_d:
 				runtime_d.call("use_active_directional", dir)
@@ -88,8 +104,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
+	# [M10] Pannello progressione abilità/classe (K key).
+	if event is InputEventKey and (event as InputEventKey).keycode == KEY_K \
+			and event.is_pressed() and not event.is_echo():
+		EventBus.toggle_ability_screen.emit()
+		get_viewport().set_input_as_handled()
+		return
+
 	# Abilità di classe (Q).
 	if event.is_action_pressed("class_ability"):
+		# [M1e] Se è equipaggiato un ultimate v5, instrada all'AbilityRuntime.
+		# Altrimenti fallback al ClassRuntime legacy (17a-e).
+		var ult_id: String = str(GameState.equipped_ultimate)
+		if not ult_id.is_empty():
+			_try_cast_equipped_ability(ult_id)
+			get_viewport().set_input_as_handled()
+			return
 		var runtime: Node = get_node_or_null("/root/ClassRuntime")
 		if runtime and runtime.can_use_active():
 			_last_action = Action.ATTACK
@@ -99,6 +129,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif runtime.call("uses_direction"):
 				# [17c] In attesa della freccia successiva.
 				_awaiting_direction = true
+				_show_direction_preview(3)   # legacy: range non noto, default 3
 				EventBus.notification_shown.emit(
 					Notification.warning("Scegli direzione (frecce) o Esc per annullare."))
 			elif runtime.call("uses_menu"):
@@ -112,7 +143,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# [17c] Esc annulla la modalità "Q in attesa di direzione".
 	if _awaiting_direction and event.is_action_pressed("ui_cancel"):
-		_awaiting_direction = false
+		_awaiting_direction       = false
+		_pending_v5_directional_id = ""
+		_hide_direction_preview()
 		get_viewport().set_input_as_handled()
 		return
 
@@ -192,13 +225,12 @@ func _try_move(dir: Vector2i) -> void:
 		if entity_at.is_blocking:
 			return
 
-	var runtime: Node = get_node_or_null("/root/ClassRuntime")
 	if not map.is_walkable(target):
-		if not (runtime and runtime.call("can_phase_walls")):
+		# [M9+] Phasing v5: lo status "phasing" sul player permette di
+		# attraversare i muri (entro i bordi mappa).
+		if not _has_status("phasing"):
 			return
 		if target.x < 0 or target.y < 0 or target.x >= map.map_width or target.y >= map.map_height:
-			return
-		if not runtime.call("can_enter_wall_at", map, target):
 			return
 
 	var transition: Variant = map.get_transition_at(target)
@@ -396,3 +428,105 @@ func _do_load() -> void:
 	if SaveManager.load_game(GameState.world_name, GameState.character_name):
 		WorldManager.change_map(GameState.current_map_id, GameState.player_position)
 		print("Game loaded.")
+
+
+# [M1e+] Tentativo di cast di un'ability v5 equipaggiata, con dispatch
+# per target type:
+#   self         → cast immediato + _action_done
+#   direction    → entra in modalità _awaiting_direction (freccia decide)
+#   tile/enemy/ally → apre il targeting overlay via ClassRuntime
+#   menu         → notification, M1e+ futuro
+# Chiamabile sia da hotkey Q (Player) sia da hotkey 1/2/3 (AbilitySlotBar).
+func _try_cast_equipped_ability(id: String) -> void:
+	var rt: Node = get_node_or_null("/root/AbilityRuntime")
+	if rt == null:
+		return
+	var check: Dictionary = rt.call("can_cast", id) as Dictionary
+	if not bool(check.get("ok", false)):
+		var reason: String = str(check.get("reason", ""))
+		EventBus.notification_shown.emit(
+			Notification.warning(_cast_failure_message(reason)))
+		return
+	var reg: Node = get_node_or_null("/root/AbilityRegistry")
+	var data: Dictionary = reg.call("get_ability", id) as Dictionary if reg else {}
+	var target_kind: String = str(data.get("target", "self"))
+
+	match target_kind:
+		"self":
+			_last_action = Action.ATTACK
+			rt.call("cast", id, {})
+			_action_done()
+		"direction":
+			_last_action = Action.ATTACK
+			_pending_v5_directional_id = id
+			_awaiting_direction = true
+			var rng: int = 1
+			if rt.has_method("get_ability_range"):
+				rng = int(rt.call("get_ability_range", id))
+			_show_direction_preview(rng)
+			EventBus.notification_shown.emit(
+				Notification.warning("Scegli direzione (frecce) o Esc per annullare."))
+		"tile", "enemy", "ally":
+			_last_action = Action.ATTACK
+			var cr: Node = get_node_or_null("/root/ClassRuntime")
+			if cr == null:
+				EventBus.notification_shown.emit(
+					Notification.warning("Targeting non disponibile."))
+				return
+			cr.call("start_targeting_v5", self, id)
+		"menu":
+			EventBus.notification_shown.emit(
+				Notification.warning("Menu target non ancora supportato."))
+		_:
+			EventBus.notification_shown.emit(
+				Notification.warning("Target sconosciuto: '%s'" % target_kind))
+
+
+# [throwables] Lancio di un consumabile offensivo. Se ha un blocco `throw`
+# apre il targeting (tile, range 10, preview AoE); altrimenti fallback a
+# uso diretto (consumabili offensivi senza dati di lancio).
+func _try_throw_item(item_id: String) -> void:
+	if item_id.is_empty():
+		return
+	var throw_rt: Node = get_node_or_null("/root/ThrowableRuntime")
+	if throw_rt != null and bool(throw_rt.call("has_throw", item_id)):
+		_last_action = Action.ATTACK
+		var cr: Node = get_node_or_null("/root/ClassRuntime")
+		if cr:
+			cr.call("start_targeting_throwable", self, item_id)
+		return
+	Inventory.use_item(item_id)
+
+
+# [M9+] True se il player ha lo status indicato (es. "phasing").
+func _has_status(status_id: String) -> bool:
+	var sem: Node = get_node_or_null("/root/StatusEffectManager")
+	return sem != null and bool(sem.call("has_effect", self, status_id))
+
+
+# [M6] Mostra l'indicatore dei raggi direzionali (4 direzioni × range).
+func _show_direction_preview(rng: int) -> void:
+	_hide_direction_preview()
+	var map: BaseMap = WorldManager.get_current_map() as BaseMap
+	if map == null:
+		return
+	_dir_preview = _DIR_PREVIEW.new()
+	map.add_child(_dir_preview)
+	_dir_preview.call("show_preview", grid_position, rng, WorldManager.tile_size)
+
+
+func _hide_direction_preview() -> void:
+	if _dir_preview != null and is_instance_valid(_dir_preview):
+		_dir_preview.queue_free()
+	_dir_preview = null
+
+
+func _cast_failure_message(reason: String) -> String:
+	match reason:
+		"on_cooldown":     return "Ability in cooldown"
+		"no_stamina":      return "Stamina insufficiente"
+		"no_mp":           return "MP insufficienti"
+		"no_hp":           return "HP insufficienti"
+		"not_unlocked":    return "Ability non sbloccata"
+		"unknown_ability": return "Ability sconosciuta"
+		_:                 return "Impossibile usare l'ability"

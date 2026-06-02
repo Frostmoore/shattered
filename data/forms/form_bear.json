@@ -1,0 +1,24 @@
+{
+  "id": "form_bear",
+  "schema_version": 1,
+  "name": "Forma d'Orso",
+  "duration": { "type": "turns", "value": 10 },
+  "stat_modifiers": {
+    "strength_add": 6,
+    "vitality_add": 4,
+    "dexterity_add": -1,
+    "intelligence_add": -3
+  },
+  "sprite": "res://sprites/forms/bear.png",
+  "ability_overrides": {},
+  "equipment_policy": {
+    "can_change_equipment": false,
+    "equipment_stats_active": true
+  },
+  "item_policy": { "can_use_items": false },
+  "interaction_policy": {
+    "can_talk": false,
+    "can_open_doors": true
+  },
+  "on_expire": { "return_to_previous_form": true }
+}

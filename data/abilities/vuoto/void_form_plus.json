@@ -1,0 +1,39 @@
+{
+  "id": "void_form_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "vuoto",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "void_form",
+  "name": "Intangibilità+",
+  "desc": "Oblio: MAIN ×3.5 in area, ignora ogni difesa.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 4.1",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      },
+      "ignore_defense": true
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "lich_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "lich",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Lich Ability 2",
+  "desc": "Servo non-morto: rianima uno scheletro.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "mp": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_skeleton"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

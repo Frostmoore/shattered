@@ -1,0 +1,44 @@
+{
+  "id": "assassin_poison_blade_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "assassino",
+  "archetype": "execute_low_hp",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "assassin_poison_blade",
+  "name": "Lama Avvelenata+",
+  "desc": "Esecuzione: MAIN ×3 + emorragia 4t.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 3.5",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "bleed",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 3)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

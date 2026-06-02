@@ -1,0 +1,47 @@
+{
+  "id": "archmage_repertoire_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcimago",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "archmage_repertoire",
+  "name": "Repertorio Arcano+",
+  "desc": "Apocalisse arcana: MAIN ×3.5 in area ampia + incendio.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 4.1",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, intelligence / 2)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "7"
+  }
+}

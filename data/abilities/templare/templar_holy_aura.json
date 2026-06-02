@@ -1,0 +1,39 @@
+{
+  "id": "templar_holy_aura",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "templare",
+  "archetype": "enemy_debuff",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Luce Sacra",
+  "desc": "Aura sacra: tutti i nemici entro 2 tile hanno ATK ridotto 3t.",
+  "category": "CTRL",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "atk_down",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "atk_mult": 0.6
+      },
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

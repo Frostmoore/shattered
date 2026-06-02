@@ -1,0 +1,26 @@
+{
+  "id": "geo_stoneskin",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "geomante",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Pelle di Pietra",
+  "desc": "Radicamento: +1 VIT.",
+  "category": "UTIL",
+  "stack_group": "geomante_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "vit_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

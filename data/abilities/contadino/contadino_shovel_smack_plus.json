@@ -1,0 +1,23 @@
+{
+  "id": "contadino_shovel_smack_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "contadino",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "contadino_shovel_smack",
+  "name": "Manico di Vanga Letale",
+  "desc": "Vangata in pieno volto: ATK ×2.5 e stordisce per 3 turni.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": { "stamina": 5 },
+  "cooldown": { "type": "per_combat", "value": 1 },
+  "range": { "formula": "1" },
+  "effects": [
+    { "type": "damage", "formula": "attack * 2.5", "damage_type": "physical" },
+    { "type": "status_apply", "id": "stun", "duration": 3, "stacking": "refresh", "data": {} }
+  ],
+  "implementation": { "status": "implemented" }
+}

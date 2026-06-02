@@ -1,0 +1,37 @@
+{
+  "id": "stregone_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "stregone",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "stregone_ability_1",
+  "name": "Stregone Ability 1+",
+  "desc": "Dardo oscuro: MAIN ×1.8 (alimentato dal sangue).",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 2,
+    "hp": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 2.1",
+      "damage_type": "magic"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

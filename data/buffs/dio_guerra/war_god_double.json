@@ -1,0 +1,26 @@
+{
+  "id": "war_god_double",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "dio_guerra",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Doppio Colpo",
+  "desc": "Forza marziale: +2 FOR.",
+  "category": "UTIL",
+  "stack_group": "dio_guerra_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "str_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

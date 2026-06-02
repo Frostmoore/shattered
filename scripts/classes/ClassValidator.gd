@@ -24,6 +24,11 @@ const VALID_COOLDOWN_TYPES := ["none", "per_combat", "per_floor", "per_run", "tu
 const VALID_TARGETS := ["self", "direction", "tile", "ally", "enemy", "menu"]
 const VALID_IMPL_STATUS := ["implemented", "planned"]
 
+# [§17] Coverage attesa per classe v5: 8 abilità (3 normal + 1 ultimate + 4
+# upgrade) + 2 buff = 10 unlock totali.
+const EXPECTED_ABILITIES_PER_CLASS: int = 8
+const EXPECTED_BUFFS_PER_CLASS:     int = 2
+
 
 static func validate(classes: Dictionary) -> void:
 	var errors: Array[String] = []
@@ -68,6 +73,67 @@ static func validate(classes: Dictionary) -> void:
 	else:
 		for err: String in errors:
 			push_error("ClassValidator: " + err)
+
+
+# [§17] Cross-check globali sul sistema abilità v5. Richiede l'accesso agli
+# autoload AbilityRegistry/BuffRegistry (caricati prima di ClassRegistry).
+# Usa push_warning: sono check di completezza content, non errori fatali.
+# Conta atteso per classe: EXPECTED_ABILITIES_PER_CLASS + EXPECTED_BUFFS_PER_CLASS (vedi top).
+static func validate_coverage(classes: Dictionary, tree: SceneTree) -> void:
+	if tree == null:
+		return
+	var root: Node = tree.root
+	var ability_reg: Node = root.get_node_or_null("AbilityRegistry")
+	var buff_reg:    Node = root.get_node_or_null("BuffRegistry")
+	var warnings: Array[String] = []
+
+	# 1. Reachability T5: ogni classe con tier < 5 deve poter raggiungere T5.
+	var memo: Dictionary = {}
+	for id: String in classes:
+		var tier: int = int((classes[id] as Dictionary).get("tier", 0))
+		if tier >= 5:
+			continue
+		if not _reaches_tier5(id, classes, memo):
+			warnings.append("Classe '%s' (T%d) è un dead-end: non raggiunge T5." % [id, tier])
+
+	# 2. Coverage unlock: ogni classe ha 8 abilità + 2 buff.
+	if ability_reg != null and buff_reg != null:
+		for id: String in classes:
+			var ab_count: int = (ability_reg.call("get_by_owner_class", id) as Array).size()
+			var bf_count: int = (buff_reg.call("get_by_owner_class", id) as Array).size()
+			if ab_count != EXPECTED_ABILITIES_PER_CLASS:
+				warnings.append("Classe '%s': %d abilità (attese %d)." % [
+					id, ab_count, EXPECTED_ABILITIES_PER_CLASS])
+			if bf_count != EXPECTED_BUFFS_PER_CLASS:
+				warnings.append("Classe '%s': %d buff (attesi %d)." % [
+					id, bf_count, EXPECTED_BUFFS_PER_CLASS])
+
+	if warnings.is_empty():
+		print("ClassValidator: coverage OK (%d classi, 8 abilità + 2 buff ciascuna, no dead-end)" % classes.size())
+	else:
+		for w: String in warnings:
+			push_warning("ClassValidator coverage: " + w)
+
+
+# Ritorna true se `class_id` può raggiungere un percorso fino a T5 seguendo
+# `evolves_to`. Memoizzato per evitare ricomputo.
+static func _reaches_tier5(class_id: String, classes: Dictionary, memo: Dictionary) -> bool:
+	if memo.has(class_id):
+		return bool(memo[class_id])
+	var d: Dictionary = classes.get(class_id, {}) as Dictionary
+	if int(d.get("tier", 0)) >= 5:
+		memo[class_id] = true
+		return true
+	# Marca in-progress come false per spezzare eventuali cicli.
+	memo[class_id] = false
+	var evos: Variant = d.get("evolves_to", [])
+	if evos is Array:
+		for target_v: Variant in (evos as Array):
+			var target: String = str(target_v)
+			if classes.has(target) and _reaches_tier5(target, classes, memo):
+				memo[class_id] = true
+				return true
+	return false
 
 
 # [17a] Validazione del blocco passive.

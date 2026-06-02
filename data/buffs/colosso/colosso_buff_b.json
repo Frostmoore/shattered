@@ -1,0 +1,26 @@
+{
+  "id": "colosso_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "colosso",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Colosso Buff B",
+  "desc": "+4 DIF.",
+  "category": "SUS",
+  "stack_group": "colosso_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "defense_add": 4
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

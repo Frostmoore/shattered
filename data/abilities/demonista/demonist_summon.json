@@ -1,0 +1,36 @@
+{
+  "id": "demonist_summon",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "demonista",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Servo Demoniaco",
+  "desc": "Cataclisma demoniaco: MAIN ×3 a costo del sangue.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4,
+    "hp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.0",
+      "damage_type": "magic"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

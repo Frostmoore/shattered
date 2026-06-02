@@ -1,0 +1,26 @@
+{
+  "id": "spellblade_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spellblade",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Spellblade Buff B",
+  "desc": "+2 ATK.",
+  "category": "SUS",
+  "stack_group": "spellblade_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "paladino_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "paladino",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Paladino Buff B",
+  "desc": "Fede incrollabile: +2 DIF.",
+  "category": "SUS",
+  "stack_group": "paladino_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "defense_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

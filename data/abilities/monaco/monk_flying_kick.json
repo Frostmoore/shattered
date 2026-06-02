@@ -1,0 +1,47 @@
+{
+  "id": "monk_flying_kick",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "monaco",
+  "archetype": "dash_attack",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Calcio Volante",
+  "desc": "Calcio volante: scatta 3 tile, MAIN ×2 e stordisce per 2 turni.",
+  "category": "MOB",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "dash",
+      "max_distance": 3,
+      "direction": "input"
+    },
+    {
+      "type": "damage",
+      "formula": "attack * 2.0",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 2,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "3"
+  }
+}

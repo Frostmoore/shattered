@@ -1,0 +1,36 @@
+{
+  "id": "monaco_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "monaco",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "monaco_ability_1",
+  "name": "Colpo del Vento",
+  "desc": "Colpo veloce: MAIN ×1.1, cooldown brevissimo.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 2
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 1,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.4",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

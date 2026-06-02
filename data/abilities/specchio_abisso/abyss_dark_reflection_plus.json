@@ -1,0 +1,50 @@
+{
+  "id": "abyss_dark_reflection_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "specchio_abisso",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "abyss_dark_reflection",
+  "name": "Riflesso Oscuro+",
+  "desc": "Abisso condiviso: MAIN ×3 in area + vulnerabilità diffusa.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.6",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.4
+      },
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

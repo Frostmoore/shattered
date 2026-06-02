@@ -1,0 +1,46 @@
+{
+  "id": "eletto_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "eletto",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "eletto_ability_2",
+  "name": "Corazza del Destino Suprema",
+  "desc": "Plot armor potenziata: recupera tutti PV/MP/ST e immune ai danni per 4 turni. Una volta per dungeon.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 5
+  },
+  "cooldown": {
+    "type": "per_dungeon",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "max_hp"
+    },
+    {
+      "type": "restore_mp",
+      "formula": "max_mp"
+    },
+    {
+      "type": "restore_stamina",
+      "formula": "max_stamina"
+    },
+    {
+      "type": "status_apply",
+      "id": "immune",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

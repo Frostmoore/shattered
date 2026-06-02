@@ -1,0 +1,26 @@
+{
+  "id": "witch_cursed_blood",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "strega",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Sangue Maledetto",
+  "desc": "Sapienza occulta: +1 INT.",
+  "category": "UTIL",
+  "stack_group": "strega_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

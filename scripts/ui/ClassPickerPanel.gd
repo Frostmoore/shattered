@@ -10,9 +10,15 @@ const GRID_COLUMNS  := 8
 var _cards: Array        = []
 var _selected_class: Dictionary = {}
 var _confirm_btn: Button
+var _cancel_btn:  Button
 var _tooltip: PanelContainer
 var _tooltip_label: Label
 var _grid: GridContainer
+# [M4.2] from_class parametrizzato. Default "contadino" per il new-game
+# (T0 → T1). Per le evoluzioni forzate viene impostato a runtime via
+# open_for_evolution(from_class).
+var _from_class: String = "contadino"
+var _is_blocking: bool  = false   # se true, ui_cancel non chiude il picker
 
 
 func _ready() -> void:
@@ -26,8 +32,27 @@ func _get_card_count() -> int:
 
 
 func open() -> void:
+	_from_class = "contadino"
+	_is_blocking = false
 	_selected_class = {}
 	_confirm_btn.disabled = true
+	if _cancel_btn != null:
+		_cancel_btn.visible = true
+	_refresh_grid()
+	visible = true
+
+
+# [M4.2/M4.5+] Apre il picker filtrato per le evoluzioni di `from_class`.
+# Se `allow_cancel` è false (default), il bottone Indietro è nascosto
+# (evoluzione forzata). Se true, l'utente può cancellare (usato dal
+# RespecWizardScreen).
+func open_for_evolution(from_class: String, allow_cancel: bool = false) -> void:
+	_from_class = from_class
+	_is_blocking = not allow_cancel
+	_selected_class = {}
+	_confirm_btn.disabled = true
+	if _cancel_btn != null:
+		_cancel_btn.visible = allow_cancel
 	_refresh_grid()
 	visible = true
 
@@ -99,13 +124,13 @@ func _build_ui() -> void:
 	btn_row.add_theme_constant_override("separation", 12)
 	outer.add_child(btn_row)
 
-	var cancel_btn := Button.new()
-	cancel_btn.text = "← Indietro"
-	cancel_btn.pressed.connect(func() -> void:
+	_cancel_btn = Button.new()
+	_cancel_btn.text = "← Indietro"
+	_cancel_btn.pressed.connect(func() -> void:
 		visible = false
 		cancelled.emit()
 	)
-	btn_row.add_child(cancel_btn)
+	btn_row.add_child(_cancel_btn)
 
 	_confirm_btn = Button.new()
 	_confirm_btn.text = LocaleManager.t("CLASS_PICKER_CONFIRM")
@@ -120,10 +145,10 @@ func _populate_grid(grid: GridContainer) -> void:
 	var reg: Node = get_node_or_null("/root/ClassRegistry")
 	if not reg:
 		return
-	# [16l] Branching tree: il character parte come contadino. Il picker mostra
-	# solo le classi raggiungibili (evoluzioni di contadino = tutte le T1).
-	# Filtra inoltre per unlock (milestone) e implementation status.
-	var allowed_ids: Array[String] = reg.call("get_evolutions", "contadino")
+	# [16l/M4.2] Branching tree: il picker mostra solo le evoluzioni di
+	# `_from_class` (default "contadino" al new-game). Filtra inoltre per
+	# unlock (milestone) e implementation status.
+	var allowed_ids: Array[String] = reg.call("get_evolutions", _from_class)
 	var implemented: Array = reg.call("get_implemented")
 	implemented = implemented.filter(func(data: Dictionary) -> bool:
 		return allowed_ids.has(str(data.get("id", "")))

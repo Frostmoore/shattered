@@ -1,0 +1,35 @@
+{
+  "id": "priest_exorcism",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sacerdote",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Esorcismo",
+  "desc": "Miracolo: cura enorme e recupera MP.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "intelligence * 4 + 30"
+    },
+    {
+      "type": "restore_mp",
+      "formula": "intelligence * 2"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

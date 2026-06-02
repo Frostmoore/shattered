@@ -1,0 +1,32 @@
+{
+  "id": "biomante_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "biomante",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "biomante_ability_2",
+  "name": "Biomante Ability 2+",
+  "desc": "Rigenerazione: recupera 12 + INT×2 PV.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "12 + intelligence * 2"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

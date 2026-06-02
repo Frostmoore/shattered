@@ -1,0 +1,37 @@
+{
+  "id": "shaman_totem_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sciamano",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "shaman_totem",
+  "name": "Totem Curativo+",
+  "desc": "Assemblea degli spiriti: evoca uno spirito e +40% ATK per 4t.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_spirit"
+    },
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.5,
+      "duration": 5
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

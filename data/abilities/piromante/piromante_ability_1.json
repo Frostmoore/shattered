@@ -1,0 +1,45 @@
+{
+  "id": "piromante_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "piromante",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Piromante Ability 1",
+  "desc": "Dardo infuocato: MAIN ×1.5 + incendio.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.5",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, intelligence / 3)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

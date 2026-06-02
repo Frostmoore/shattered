@@ -1,0 +1,32 @@
+{
+  "id": "maestro_tempo_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "maestro_tempo",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "maestro_tempo_ability_2",
+  "name": "Maestro Tempo Ability 2+",
+  "desc": "Riavvolgi ferite: recupera INT×3+10 PV.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "intelligence * 3 + 10"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

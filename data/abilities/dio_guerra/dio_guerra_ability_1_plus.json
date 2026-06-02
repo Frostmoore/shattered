@@ -1,0 +1,41 @@
+{
+  "id": "dio_guerra_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "dio_guerra",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "dio_guerra_ability_1",
+  "name": "Dio Guerra Ability 1+",
+  "desc": "Doppio fendente: due colpi da MAIN ×0.9.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.3",
+      "damage_type": "physical"
+    },
+    {
+      "type": "damage",
+      "formula": "attack * 1.3",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

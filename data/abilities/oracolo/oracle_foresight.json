@@ -1,0 +1,44 @@
+{
+  "id": "oracle_foresight",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "oracolo",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Presagio",
+  "desc": "Profezia: MAIN ×2.4 in area e +30% potere 4t.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 2.4",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 1
+      }
+    },
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.3,
+      "duration": 4
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "contadino_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "contadino",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Tempra Contadina",
+  "desc": "Resistenza naturale ai colpi: +5 HP max.",
+  "category": "SUS",
+  "stack_group": "contadino_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    { "type": "conditional_modifier", "modifier": { "max_hp_add": 5 } }
+  ],
+  "implementation": { "status": "implemented" }
+}

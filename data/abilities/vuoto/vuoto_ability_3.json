@@ -1,0 +1,44 @@
+{
+  "id": "vuoto_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "vuoto",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Vuoto Ability 3",
+  "desc": "Vuoto assoluto: MAIN ×1.6 ignora difesa e stordisce.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.6",
+      "damage_type": "magic",
+      "ignore_defense": true
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 1,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "death_incarnate",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "morte_incarnata",
+  "archetype": "lifesteal_hit",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Falce della Morte",
+  "desc": "Mietitore: ogni uccisione cura ATK+10 PV.",
+  "category": "SUS",
+  "stack_group": "morte_incarnata_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "attack + 10"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "trigger": {
+    "event": "on_kill",
+    "filters": {
+      "killer": "player"
+    }
+  }
+}

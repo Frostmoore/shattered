@@ -427,7 +427,18 @@ GameState.effective_attributes        # base + class_bonus — usati dal gioco
 GameState.current_class               # String, es. "warrior"
 GameState.inventory                   # Array di item dict
 GameState.equipped                    # {head, body, left_hand, right_hand, ring_1, ring_2, neck, feet, cloak, trinket, hands}
-GameState.quick_slots                 # Array[String] di 5 item_id (slot rapidi consumabili); pad a "" su save vecchi a 3
+GameState.quick_slots                 # Array[String] di 5 item_id (slot rapidi consumabili LEGACY); pad a "" su save vecchi a 3
+# [M1b/M1c — Sistema Abilità v5]
+GameState.class_level                 # int 1–10 — class_level corrente nel tier; reset a 1 ad ogni evoluzione forzata
+GameState.unlocked_abilities          # Array[String] — ability_id sbloccati cross-classe (preservati al cambio classe, azzerati solo dal respec)
+GameState.unlocked_buffs              # Array[String] — buff_id permanenti sbloccati (idem)
+GameState.ability_cooldowns           # Dictionary ability_id → int (turn_left), -1 = consumato (per_combat/floor/run); serializzato
+GameState.equipped_normal             # Array[String] di 3 — ability_id slot 1/2/3 (slot_type="normal")
+GameState.equipped_ultimate           # String — ability_id slot Q (slot_type="ultimate")
+GameState.equipped_item_healing       # String — item_id slot 4 (consumable_role="healing")
+GameState.equipped_item_offensive     # String — item_id slot 5 (consumable_role="offensive")
+# Versioning const (in cima al file):
+# GameState.SAVE_SCHEMA_VERSION, ABILITY_SCHEMA_VERSION, ABILITY_CONTENT_VERSION (tutti 1)
 GameState.explored_tiles              # PackedByteArray bitmask 18 MB (lazy alloc al primo set_tile_explored); 12000×12000 = 144 M bit
 # Helper FOW: GameState.is_tile_explored(x,y) / set_tile_explored(x,y) / clear_fow() / _ensure_fow_allocated()
 GameState.current_weather             # int 0–3 (Sereno/Pioggia/Tempesta/Neve) — Fase 0 Overworld
@@ -488,6 +499,251 @@ defense = GameState.player_stats["defense"] + Equipment.get_defense_bonus()
 **Nota**: `accuracy` e `evasion` su `Entity` sono sempre 0 per il player (non usati attivamente). I nemici li usano per specializzarsi (es. schivata).
 
 ---
+
+## Sistema Abilità v5 (M1a – M4) — `scripts/abilities/`
+
+Vedi `.claude/plan_magic_system.md` (v5) per il design completo. **Stato: infrastruttura M1-M4 completa (100%)** — M1a-M3c + M4.1-M4.6 (cap 60, evoluzione forzata, Licenza, respec wizard, content migration). Manca solo content reale degli effetti (M5b-M8) e polish (M9). Checklist puntuale in `plan_magic_system.md` §23.
+
+### Autoload aggiunti
+
+| Ordine `project.godot` | Autoload | Ruolo |
+|---|---|---|
+| dopo LocaleManager | `FormulaEvaluator` | Parser whitelisted (Expression + alias `dex/wil/vit/hp/mp/st`, `chance()` / `rand_range()` via inner `_FormulaContext`) |
+| | `AbilityRegistry` | Scan `res://data/abilities/<class>/*.json`, indici per `owner_class`/`archetype`/`slot_type`/`unlock_level` |
+| | `BuffRegistry` | Scan `res://data/buffs/<class>/*.json`, indici per `owner_class`/`stack_group`/`unlock_level` |
+| dopo EventBus | `AbilityIdRemap` | Carica `res://data/migrations/ability_id_remap.json` per rinominare id deprecati al load save |
+| | `AbilityUnlockService` | Hook `player_leveled_up` + `player_class_changed`; concede unlock + emette `evolution_required` ai char_lv 11/21/31/41/51 |
+| dopo SaveManager | `LoadoutService` | Slot 1/2/3/Q ability + 4/5 item (healing/offensive); validazione `slot_type`; auto-replace base→upgrade; blocco in combat; `auto_equip_if_empty()` (level-up) + `resolve_item_slot(role)` (auto-assign primo consumabile col `consumable_role` corretto, svuota se esaurito) |
+| | `AbilityRuntime` | Cast transazionale: `can_cast`/`cast(id, target_info)` con refund se nessun effect applicato; cooldown per turns/per_combat/per_floor/per_run con `tick_policy` (always/combat_only/danger_only/manual_reset); effect handlers core (damage/heal/restore_*/status_*/buff_self/conditional_modifier) + delega M2b/M3 |
+| | `BuffRuntime` | Aggregazione buff permanenti con 5 stacking policy (`additive`/`highest_only`/`multiplicative_limited`/`unique`/`independent_proc`). API `get_multiplier(key)` consumata da DamagePipeline (`attack_multiplier`) |
+| | `MovementEffects` | `dash` (collision-aware), `teleport` (mode tile/random_safe), `reveal` (mode floor/radius via formula) |
+| | `SummonRegistry` + `SummonRuntime` | Blueprint da `res://data/summons/*.json`; spawn riusa `AllyManager.add_ally` con scaling formula |
+| | `FormRegistry` + `TransformRuntime` | Blueprint da `res://data/forms/*.json`; snapshot+restore stat; ability_overrides + equipment/item/interaction policy; durata via `turn_ended` |
+| | `PassiveEventBus` | Bridge EventBus → 20 trigger canonici (`on_kill`, `on_turn_start`, `on_damage_taken`, …); filter DSL (`{key: expected}`); custom hook whitelist `HOOK_REGISTRY` (es. `soul_harvest`) |
+| | `ThrowableRuntime` | Lancio consumabili offensivi (slot 5): blocco `throw` sugli item, targeting tile range 10 con preview AoE, `resolve` via `AbilityRuntime._apply_effect` |
+
+### Schema JSON (estratto — vedi piano §5)
+
+```json
+// data/abilities/<class>/<id>.json
+{
+  "id": "warrior_charge",
+  "schema_version": 1, "content_version": 1,
+  "owner_class": "guerriero",
+  "archetype": "dash_attack",       // taxonomy §18
+  "kind": "ability",                 // "ability" | "buff"
+  "slot_type": "ultimate",           // "normal" | "ultimate"
+  "unlock_level": 5,                 // 1/2/4/7/8/9 normal; 5/10 ultimate; 3/6 buff
+  "upgrade_of": null,                // id base se è un upgrade (Lv 7-10)
+  "name": "Carica", "desc": "...",
+  "category": "MOB",                 // DMG | MOB | CTRL | SUS | UTIL | TRA | RES
+  "target": "direction",             // self | direction | tile | enemy | ally | menu
+  "cost":     { "stamina": 6 },
+  "cooldown": { "type": "per_combat", "value": 1 },
+                                     // type=turns richiede anche "tick_policy"
+  "range":    { "formula": "3" },
+  "effects":  [ ... ],
+  "implementation": { "status": "implemented" }  // | "planned"
+}
+```
+
+```json
+// data/buffs/<class>/<id>.json (extra campi rispetto ability)
+{
+  "kind": "buff",
+  "stack_group":     "low_hp_damage_bonus",
+  "stacking_policy": "highest_only",  // 5 policy supportate
+  "priority":        10,
+  "max_stacks":      3,                // opz. (multiplicative_limited)
+  "max_multiplier":  1.75,             // opz. (multiplicative_limited)
+  "trigger":  { "event": "on_kill", "filters": {...} },  // opz. (passive_trigger)
+  "handler":  { "type": "custom_hook", "hook_id": "..." } // opz. (whitelisted)
+}
+```
+
+### Effect type supportati (`AbilityRuntime._apply_effect`)
+
+| Type | Modulo | Note |
+|---|---|---|
+| `damage` | core | Risolve target via `tile`/`target_node`/`direction` (`_first_entity_in_direction`); emette `combat_log` + `damage_dealt` + linea visiva Line2D |
+| `heal` | core | Player only, cap su `max_hp` |
+| `restore_mp` / `restore_stamina` | core | Cap su max_* |
+| `status_apply` | core | Via `StatusEffectManager.apply` con `_expand_data_formulas` (campi `*_formula` valutati) |
+| `status_remove` | core | Via `StatusEffectManager.remove` |
+| `buff_self` | core | Status temporaneo "buff_<stat>" con `<stat>_mult`. **`atk` è applicato** in DamagePipeline quando il player attacca (M5b fix). |
+| `conditional_modifier` | BuffRuntime | NO-op nel cast — solo registrazione passiva da `BuffRuntime`. Modifier additivi (`max_hp_add`/`max_mp_add`/`max_stamina_add`/`attack_add`/`defense_add`) → `recalculate_derived_stats`; `attack_multiplier` conditional → DamagePipeline |
+| `dash` / `teleport` / `reveal` | MovementEffects | Vedi §M2b piano |
+| `summon` / `transform` / `passive_trigger` | M3 subsystem | Riferimenti a blueprint dedicati |
+
+### Targeting v5
+
+Player.gd `_try_cast_equipped_ability(id)` fa dispatch per `target`:
+
+- **self** → cast immediato + `_action_done()`
+- **direction** → `_awaiting_direction = true` + `_pending_v5_directional_id = id`. La prossima freccia chiama `AbilityRuntime.cast(id, {direction: dir})`. Esc cancella.
+- **tile/enemy/ally** → `ClassRuntime.start_targeting_v5(player, id)` riusa il `TargetingOverlay`; al `confirm_targeting(tile)` ClassRuntime devia su `AbilityRuntime.cast(id, {tile: tile})` (campo `_pending_v5_ability_id`).
+- **menu** → notification "non supportato" (unico target type non ancora gestito).
+
+### Feedback visivo (M6)
+
+- **TargetingOverlay** (`scripts/ui/TargetingOverlay.gd`): tile validi verdi, cursore giallo/rosso (WASD+mouse), e **anteprima area AoE** arancione attorno al cursore (`activate(valid, aoe_radius)`; il raggio viene da `AbilityRuntime.get_ability_aoe_radius`).
+- **DirectionPreview** (`scripts/abilities/DirectionPreview.gd`, Node2D figlio della map): raggi ciano nelle 4 direzioni fino al `range` dell'ability, mostrati mentre il Player è in `_awaiting_direction`. Range v5 da `AbilityRuntime.get_ability_range`; legacy 17a-e default 3. Player `_show/_hide_direction_preview`.
+- **AoeFlash** (`scripts/abilities/AoeFlash.gd`, Node2D one-shot): flash sui tile dell'area a risoluzione, arancio per il danno e viola per status/aura, fade ~0.45s. Spawnato da `AbilityRuntime._spawn_aoe_flash` in entrambi i rami AoE.
+- **Cast line** (`_spawn_cast_line`): linea gialla player→bersaglio per i colpi singoli a distanza.
+
+### HUD: AbilitySlotBar a 6 slot (M1e+)
+
+`scripts/ui/hud/components/AbilitySlotBar.gd` (istanziato da HUDV2, niente `class_name`). Layout `[1][2][3][4][5][Q]`:
+- 1/2/3 → ability normali (`LoadoutService.get_normal_slot`)
+- 4 → item curativo, 5 → item offensivo (bordo verdastro; `LoadoutService.resolve_item_slot("healing"/"offensive")`, label con quantità `[4:Pozione×3]`)
+- Q → ultimate (hotkey gestita in Player.gd per il turn system)
+- hotkey 1-5 via `_unhandled_input`; press ability → `Player._try_cast_equipped_ability`; press item → `Inventory.use_item`
+
+**Il `QuickSlotBar` legacy è stato RIMOSSO da HUDV2**: tutti i 6 hotkey sono gestiti da AbilitySlotBar. `GameState.quick_slots` resta serializzato per retro-compat ma non è più mostrato. NB: lo slot 5 usa `Inventory.use_item` che NON applica ancora il danno AoE delle bombe (throwable system = content separato, vedi TODO).
+
+### Evoluzione forzata (M4.2)
+
+`AbilityUnlockService._on_player_leveled_up`:
+- se `new_char_level in [11, 21, 31, 41, 51]` e la classe corrente ha `evolves_to` non vuoto → emette `EventBus.evolution_required(from_class, new_char_level)` e fa early-return (no grant).
+- `Main._on_evolution_required` apre `ClassPickerPanel.open_for_evolution(from_class)` (modalità bloccante, no bottone Indietro).
+- `Main._on_class_confirmed` con `_pending_evolution=true` → `class_level = 1`, `apply_class(new_class)` → `player_class_changed` → grant ability/buff Lv 1 nuova classe.
+
+`_compute_class_level(char_level)`: `((char - 1) % 10) + 1`. `MAX_CHAR_LEVEL = 60`, `MAX_CLASS_LEVEL = 10`.
+
+### Respec v5 (M4.5)
+
+`Licenza di Ripristino` (`data/items/consumables/keys/licenza_ripristino.json`) ha `effect.type: "respec_request"`. `Inventory.use_item` la riconosce e emette `EventBus.respec_screen_requested` SENZA consumarla.
+
+`Main._on_respec_screen_requested` apre `RespecWizardScreen` (CanvasLayer layer 92):
+1. **Intro dialog**: descrive il costo (1 Licenza + 5000 oro) e l'azzeramento collezione/slot
+2. **Picking** (N stage): per ogni tier raggiungibile dal `char_level`, apre `ClassPickerPanel.open_for_evolution(from, allow_cancel=true)`; T0 contadino sempre implicito
+3. **Preview**: catena scelta + numero unlock attesi (via `AbilityRegistry.get_for_class_at_level` per tier) + costo
+4. **Commit**: chiama `ClassRespecService.respec_chain(chain, char_level)` che verifica oro+Licenza, paga, azzera tutto, `grant_unlocks_up_to(class, clampi(char_level - tier*10, 0, 10))` per ogni classe della catena, infine `apply_class(active_class)` dove `active_tier_idx = (char_level - 1) / 10`.
+
+Tutti gli stage prima del Commit sono cancellabili senza consumo. Il wizard ha priorità sullo `ClassRespecScreen` legacy, che resta accessibile dal DebugScreen.
+
+### Migration script — `scripts/migrations/migrate_classes_to_abilities_v5.py`
+
+Legge `data/classes/<tier>/*.json` e genera 10 entries per classe in `data/abilities/<class>/` + `data/buffs/<class>/`:
+- 3 ability normali (Lv 1, 2, 4) — template per `combat_type` (`melee`/`ranged`/`magic`/`caster`/`psy`)
+- 3 upgrade (Lv 7, 8, 9) — `upgrade_of` puntato all'ability base
+- 2 buff (Lv 3, 6) — Buff A da `passive` 17a-e, Buff B stub
+- 1 ultimate (Lv 5) da `active` 17a-e + 1 ultimate upgrade (Lv 10)
+
+Skippa file già esistenti (preserva edit manuali tipo `warrior_charge.json`). Output stub `implementation.status: "planned"` da bilanciare in M5-M8. Run: `python scripts/migrations/migrate_classes_to_abilities_v5.py`.
+
+### Drop source Licenza
+
+Aggiunta a `data/loot/default/tier4/chest.json` (weight 3) e `tier5/chest.json` (weight 5), level_band 41-999. Drop opzionale, non guaranteed. Più drop source previsti (quest boss, dungeon segreto) in M5+.
+
+### Transform: persistenza + policy (M3b)
+
+- **Save/load**: `SaveManager` serializza `transform_state` = `TransformRuntime.serialize()` ({} se non trasformato). Al load chiama `deserialize()` DOPO aver caricato `base_attributes` (deserialize ri-applica i modificatori forma sullo snapshot).
+- **Policy rispettate**: `Equipment.equip/unequip` bloccano se `TransformRuntime.can_change_equipment()` è false (notification). `Inventory.use_item` blocca se `can_use_items()` è false — ECCETTO la Licenza di Ripristino (`effect.type == "respec_request"`), sempre permessa per non intrappolare il player.
+
+### XP curve (M4) — `LevelSystem`
+
+`MAX_LEVEL = 60`. Curva piecewise per bracket-tier (10 livelli ciascuno), NON più `100*level^1.4`:
+```gdscript
+_TIER_BASE = [30, 150, 450, 1100, 2600, 6000]   # XP del 1° livello del tier
+_TIER_STEP = [10,  30,  60,  120,  250,  600]   # incremento per livello nel tier
+xp_for_next_level(L) = _TIER_BASE[tier] + _TIER_STEP[tier] * local
+  # tier = (L-1)/10 clamp 0..5;  local = (L-1)%10
+```
+Cumulativo a lv 60 ≈ 151k XP. Kill-count crescente per tier (~75 ai bassi → ~350 agli alti) calibrato sui reward nemici (T1~10 … T5~135).
+
+### Validator coverage + CI (§17)
+
+- `ClassValidator.validate_coverage(classes, tree)` (chiamato deferred da `ClassRegistry._ready`): reachability T5 via `_reaches_tier5` (no dead-end) + coverage 8 ability + 2 buff per classe. `push_warning` (non fatale).
+- `tools/validate_ability_system.py` — validator strutturale standalone per CI (campi obbligatori, slot_type/unlock_level, archetype, upgrade_of, coverage, reachability). Exit 0/1, flag `--strict`. Stato: 60 classi / 480 ability / 120 buff / 0 errori.
+
+### Segnali EventBus (M1b-M4)
+
+```text
+player_class_changed(class_id: String)              # emesso da GameState.apply_class
+ability_unlocked(id: String, owner_class: String, class_level: int)
+ability_replaced(old_id: String, new_id: String)    # upgrade replace
+buff_unlocked(id: String, owner_class: String, class_level: int)
+class_level_changed(new_class_level: int)
+evolution_required(from_class: String, new_char_level: int)  # M4.2 popup forzato
+loadout_changed(slot_kind: String, slot_index: int) # slot_kind ∈ {normal, ultimate, item_healing, item_offensive}
+loadout_blocked_in_combat()
+form_applied(form_id: String)                       # M3b transform
+form_removed(form_id: String)
+```
+
+### Stato: infrastruttura M1-M4 COMPLETA (100%) + M5b pilota
+
+Chiusi: item slot 4/5 (AbilitySlotBar a 6 slot, QuickSlotBar rimosso), transform save/load + policy, XP curve piecewise, validator coverage + CI tool. Naming reale 10 classi starter. `consumable_role` retaggato su 57 item.
+
+**M5b: TUTTE le 10 classi starter (T0 contadino + 9 T1) hanno effetti reali.** contadino/guerriero/mago a mano; le altre 7 (alchimista/barbaro/bardo/druido/ladro/monaco/ranger) via `scripts/migrations/author_tier1_effects.py` (role-mapping per slot_type+unlock_level, risorsa/stat dal `combat_type`). 9 runtime fix che rendono "vivi" gli effetti data-driven:
+1. `DamagePipeline`: il player attaccante applica i propri `atk_mult` (buff_self funziona)
+2. `AbilityRuntime._process_player_statuses` (in `_on_turn_ended`): DoT su player (burn/bleed/poison) + tick durate status del player (prima mai ticckati → buff eterni)
+3. `GameState.recalculate_derived_stats`: somma additivi `BuffRuntime.get_additive(...)` (max_hp/mp/stamina/attack/defense_add); `BuffRuntime._recompute` chiama recalc
+4. `Enemy.gd`: DoT generico burn/bleed/poison (prima solo burn)
+5. `AbilityRuntime._resolve_status_target`: status di ability direzionali a vuoto NON ricadono sul player (fallback a self solo se `target_info` vuoto)
+6. `SaveManager`: dopo il load chiama `BuffRuntime.recompute()` + `PassiveEventBus.recompute()` (i segnali di unlock non scattano al load)
+7. `GameState.recalculate_effective_attributes`: buff su attributi raw (`str_add`/`dex_add`/`int_add`/`vit_add`/`wil_add`) confluiscono in effective_attributes → influenzano stat derivate E formule
+8. `AbilityRuntime._apply_buff_self`: stat `def` mappato a `dmg_taken_mult` inverso (riduzione danni reale)
+9. `AbilityRuntime._apply_damage`: **AoE reale** — `damage` con `aoe.radius` colpisce tutti i nemici manhattan attorno al bersaglio (`_enemies_in_radius`)
+
+Pattern di design effetti (riusabili per le altre classi):
+- **Danno**: `damage` con formula (`attack*X` fisico, `intelligence*X` magico)
+- **Controllo**: `status_apply` `stun`/`slow` (CTRL) su target direzionale/enemy
+- **DoT**: `status_apply` `burn` con `data.dmg_per_turn_formula`
+- **Debuff**: `status_apply` con `data.atk_mult<1` (indebolisce) o `data.dmg_taken_mult>1` (vulnerabilità)
+- **Difesa**: `status_apply` self `defend` con `data.dmg_taken_mult<1` (riduzione danni)
+- **Buff ATK temp**: `buff_self stat:atk mult:X`
+- **Buff permanente stat**: `conditional_modifier` SENZA `condition`, `modifier:{max_hp_add:N, attack_add:N, ...}` o attributi raw `{str_add:1, int_add:1, ...}`
+- **Buff condizionale**: `conditional_modifier` con `condition:"hp_percent < 30"`, `modifier:{attack_multiplier:X}` (stessa `stack_group:"low_hp_damage_bonus"` + `highest_only` per condividere il cap cross-classe)
+- **Passive a evento**: buff con `trigger:{event:"on_kill",filters:{killer:"player"}}` + `effects:[restore_mp...]` (via PassiveEventBus)
+- **AoE danno**: `damage` con `aoe:{radius:N}` (o `radius_formula`); colpisce tutti i nemici manhattan attorno al centro. Centro = la **tile** bersaglio se `target:tile` (atterra anche su tile vuota), altrimenti la posizione dell'entità risolta (direction/enemy); direction/enemy AoE senza bersaglio = whiff.
+- **AoE status**: `status_apply` con `aoe:{radius:N}`; applica lo status a tutti i nemici in raggio dal centro (target risolto, o player per ability self → "aura", es. templare atk_down)
+- **Throwable (slot 5)**: bombe/fiale in `data/items/consumables/throwable/` con blocco `throw:{range,effects}`. `ThrowableRuntime` (autoload) gestisce targeting (range 10, tile, preview AoE) + `resolve` (applica gli effetti con `AbilityRuntime._apply_effect`, consuma 1). Flusso: `Player._try_throw_item` → `ClassRuntime.start_targeting_throwable` → overlay → `confirm_targeting` (`_pending_throwable_id`) → `ThrowableRuntime.resolve`. `AbilitySlotBar` slot 5 instrada qui; slot 4 (heal) resta `use_item`.
+- **Summon**: `summon` con `summon_id` (blueprint `data/summons/`: `summon_wolf_minor`, `summon_skeleton`, `summon_spirit`, `summon_elemental`, `summon_demon`); usato da ranger/negromante/sciamano/evocatore/demonista
+- **Lifesteal**: `damage` con `lifesteal:0..1` cura il caster per quella frazione del danno totale (vampiro/berserker/mannaro)
+- **Reveal**: `reveal` con `mode:"radius"`(+`radius`) o `"floor"` (esploratore/inquisitore/viandante) — via MovementEffects/BaseMap
+- **Transform**: `transform` con `form_id` (blueprint `data/forms/`: `form_wolf`, `form_werewolf`); mannaro Licantropia
+- **Ignore difesa**: `damage` con `ignore_defense:true` (vuoto)
+- **Doppio colpo**: due effetti `damage` nello stesso array (dio_guerra) → due colpi sullo stesso bersaglio
+- **Divinità (T6)**: il danno è capato a 1 in `DamagePipeline` (design "dio annoiato"); kit divinità = controllo/cura/buff (stun, full-heal, AoE-stun), non danno
+- **Passive-trigger**: buff con `trigger:{event:...}` + `effects` — può anche evocare (negromante/lich raise-dead `on_kill`→summon), curare (biomante `on_low_hp`→heal, vampiro/morte_incarnata `on_kill`→heal) o ripristinare risorse (gladiatore `on_kill`→restore_stamina, cacciatore_anime `on_kill`→restore_mp+heal)
+- **Costo HP**: `cost:{hp:N}` (stregone patto di sangue / dardi alimentati dal sangue); `can_cast` blocca se l'HP è insufficiente
+- **Difesa temp**: `status_apply` self `defend` con `data.dmg_taken_mult<1`, oppure `buff_self stat:def mult:X` (mappato a dmg_taken_mult)
+- **[M9+] Stealth**: `status_apply` self `stealth` `{detection_cap:N}`; `Enemy.gd` cappa il range di rilevamento del player che ce l'ha (ladro Furtività/Ombra Densa). tick_policy `always`.
+- **[M9+] Phasing**: `status_apply` self `phasing`; `Player._try_move` permette di attraversare i muri (entro i bordi) se il player ha lo status (spettro Forma Eterea). tick `always`.
+- **[M9+] Consumabili più efficaci**: buff `conditional_modifier` con `modifier:{consumable_effect_multiplier:1.25}`; `Inventory.use_item` legge `BuffRuntime.get_multiplier("consumable_effect_multiplier")` (alchimista Tolleranza Alchemica).
+- **[M9+] Immunità (plot armor)**: `status_apply` self `immune`; `DamagePipeline` azzera il danno (bypassa DAMAGE_MIN) se il difensore ha `immune`. Eletto Corazza del Destino = ability `per_run` con heal `max_hp` + restore_mp/stamina pieni + `immune`.
+
+### Status effect riconosciuti dall'engine (riepilogo)
+
+| Status | Letto da | data |
+|---|---|---|
+| `stun` | Enemy (salta turno) | — |
+| `slow` | Enemy (salta turno alterno) | `skip_this_turn` (interno) |
+| `burn`/`bleed`/`poison` | Enemy + AbilityRuntime (player DoT) | `dmg_per_turn` |
+| `atk_down`/`curse` | DamagePipeline (attaccante nemico) | `atk_mult` |
+| `marked` | DamagePipeline (difensore) | `dmg_taken_mult>1` |
+| `defend` | DamagePipeline (difensore) | `dmg_taken_mult<1` |
+| `buff_atk` | DamagePipeline (player attaccante) | `atk_mult` |
+| `stealth` | Enemy (detection cap) | `detection_cap` |
+| `phasing` | Player._try_move | — |
+| `immune` | DamagePipeline (danno→0) | — |
+
+### Stato sistema abilità: COMPLETO tranne balance (~95%)
+
+- **Content**: 60/60 classi (T0-T6) con effetti reali. **Ascensione T6** a char_lv 60: `AbilityUnlockService` emette `ascension_available`, `Main` apre picker cancellabile con la sola Divinità; se accettata concede subito tutti i 10 unlock (endgame). Soglie evoluzione forzata 11/21/31/41/51.
+- **[M9] ClassRuntime legacy DISATTIVATO** (`LEGACY_SPECIALS_ENABLED = false`): le special 17a-e non si caricano (no doppio conteggio); ClassRuntime resta host del targeting overlay. Le 4 utility legacy re-implementate v5.
+- **[M9] Cooldown lifecycle**: `turns`+`danger_only` scalano solo in combat con nemici ≤8 tile; reset a `combat_ended`. `per_combat`→`combat_started`. `per_floor`→`map_changed`. `per_dungeon`→ingresso dungeon root diverso (`_dungeon_root`, strip `_floor_N`). `per_run` mai resettato.
+- **[M10] `AbilitySkillScreen`** (tasto **K**, layer 93): 2 tab. **Abilità** = i 10 unlock della classe con stato 🔒/✓/equipaggiato + tooltip. **Albero classi** = branch tree visuale dell'intero DAG (60 classi, 7 colonne per tier, riquadri + linee a gomito). Colonne ordinate col baricentro dei vicini (`_order_tiers`, Sugiyama semplificato) per ridurre gli incroci; classe attuale evidenziata (oro, ▶), origine `get_evolution_chain` in oro, evoluzioni `get_evolutions` in verde, resto attenuato. Le linee sono disegnate da un `Control` di sfondo via segnale `draw`. Toggle via `EventBus.toggle_ability_screen`.
+- **HOOK_REGISTRY**: `PassiveEventBus.HOOK_REGISTRY` popolato con `soul_harvest` (`scripts/hooks/soul_harvest.gd`) — recupero MP scalato sui PV max della vittima (logica non data-driven). Usato da negromante buff_b. Validator (GD+Py): `effects` opzionale se c'è `handler`.
+- **Esempi**: 5 summon (wolf/skeleton/spirit/elemental/demon), 3 forme (wolf/werewolf/bear). NB: `entity_blueprint` dei summon e `sprite` delle forme presuppongono asset risolti con fallback da AllyManager/renderer.
+- **CI** (`tools/validate_ability_system.py`): valida campi/coverage 8+2/reachability T5 + coerenza `stacking_policy` per `stack_group`. Passa 60/480/120, 0 errori.
+
+#### Resta solo (non-bloccante)
+
+- ⏳ **Balance numerico** — rimandato di proposito a quando il Dungeon System sarà completo.
+- (opz.) Costi `charges` non gestiti in `_pay_cost`; UI Loadout panel (L) / Buff panel (B) / level-up popup grafico; pan/zoom interattivi del branch tree (ora statico/scrollabile); AoE è manhattan (non LoS).
 
 ---
 

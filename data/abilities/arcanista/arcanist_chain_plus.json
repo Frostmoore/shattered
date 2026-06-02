@@ -1,0 +1,44 @@
+{
+  "id": "arcanist_chain_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcanista",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "arcanist_chain",
+  "name": "Catena Arcana+",
+  "desc": "Annichilimento: MAIN ×3 + incendio.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.5",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, intelligence / 2)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

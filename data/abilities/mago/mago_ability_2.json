@@ -1,0 +1,21 @@
+{
+  "id": "mago_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "mago",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Scudo Arcano",
+  "desc": "Barriera magica: -40% danni subiti per 3 turni.",
+  "category": "SUS",
+  "target": "self",
+  "cost": { "mp": 4 },
+  "cooldown": { "type": "turns", "value": 5, "tick_policy": "danger_only" },
+  "effects": [
+    { "type": "status_apply", "id": "defend", "duration": 3, "stacking": "refresh", "data": { "dmg_taken_mult": 0.6 } }
+  ],
+  "implementation": { "status": "implemented" }
+}

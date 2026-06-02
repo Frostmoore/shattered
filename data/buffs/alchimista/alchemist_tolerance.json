@@ -1,0 +1,26 @@
+{
+  "id": "alchemist_tolerance",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "alchimista",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Tolleranza Alchemica",
+  "desc": "Metabolismo allenato: i consumabili sono +25% più efficaci.",
+  "category": "UTIL",
+  "stack_group": "alchimista_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "consumable_effect_multiplier": 1.25
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "gladiator_retaliation",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "gladiatore",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Rappresaglia",
+  "desc": "Spazzata: MAIN ×2.2 ai nemici vicini.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 2.2",
+      "damage_type": "physical",
+      "aoe": {
+        "radius": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

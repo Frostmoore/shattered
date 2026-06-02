@@ -1,0 +1,36 @@
+{
+  "id": "cacciatore_di_taglie_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_di_taglie",
+  "archetype": "ranged_projectile",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "cacciatore_di_taglie_ability_1",
+  "name": "Cacciatore Di Taglie Ability 1+",
+  "desc": "Colpo studiato: MAIN ×1.5 a distanza.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.8",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "7"
+  }
+}

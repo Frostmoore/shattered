@@ -1,0 +1,47 @@
+{
+  "id": "barbarian_cleave",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "barbaro",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Spaccata",
+  "desc": "Falciata: MAIN ×2.2 ai nemici vicini e li fa sanguinare per 3 turni.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 2.2",
+      "damage_type": "physical",
+      "aoe": {
+        "radius": 1
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "bleed",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 3)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

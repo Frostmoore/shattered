@@ -1,0 +1,43 @@
+{
+  "id": "divinity_decree_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "divinita",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "divinity_decree",
+  "name": "Decreto+",
+  "desc": "Decreto: il mondo si ferma — stun a tutti entro 4 tile e potere ×2.",
+  "category": "CTRL",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {},
+      "aoe": {
+        "radius": 4
+      }
+    },
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 2.15,
+      "duration": 6
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

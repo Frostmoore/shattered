@@ -1,0 +1,47 @@
+{
+  "id": "knight_defensive_stance_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cavaliere",
+  "archetype": "dash_attack",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "knight_defensive_stance",
+  "name": "Postura Difensiva+",
+  "desc": "Carica del cavaliere: scatta 4 tile, MAIN ×2.2 e stordisce 2t.",
+  "category": "MOB",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "dash",
+      "max_distance": 5,
+      "direction": "input"
+    },
+    {
+      "type": "damage",
+      "formula": "attack * 2.7",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

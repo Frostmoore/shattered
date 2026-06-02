@@ -1,0 +1,43 @@
+{
+  "id": "colosso_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "colosso",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "colosso_ability_3",
+  "name": "Colosso Ability 3+",
+  "desc": "Pestone: MAIN ×1.5 e stordisce.",
+  "category": "CTRL",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.9",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 2,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

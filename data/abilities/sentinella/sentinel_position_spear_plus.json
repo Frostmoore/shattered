@@ -1,0 +1,40 @@
+{
+  "id": "sentinel_position_spear_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sentinella",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "sentinel_position_spear",
+  "name": "Lancia di Posizione+",
+  "desc": "Inespugnabile: -70% danni per 5t e recupero.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "defend",
+      "duration": 6,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 0.3
+      }
+    },
+    {
+      "type": "heal",
+      "formula": "attack + 20"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

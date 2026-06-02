@@ -1,0 +1,34 @@
+{
+  "id": "soul_harvest",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_anime",
+  "archetype": "lifesteal_hit",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Raccolta Anime",
+  "desc": "Raccolta d'anime: ogni uccisione ridà 4 MP e cura 6 PV.",
+  "category": "RES",
+  "stack_group": "cacciatore_anime_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "restore_mp",
+      "formula": "4"
+    },
+    {
+      "type": "heal",
+      "formula": "6"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "trigger": {
+    "event": "on_kill",
+    "filters": {
+      "killer": "player"
+    }
+  }
+}

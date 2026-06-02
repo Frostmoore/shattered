@@ -1,0 +1,44 @@
+{
+  "id": "bounty_hunter_mark",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "cacciatore_di_taglie",
+  "archetype": "execute_low_hp",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Marchio",
+  "desc": "Taglia riscossa: MAIN ×2.6 e marchio pesante 4t.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 2.6",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.4
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

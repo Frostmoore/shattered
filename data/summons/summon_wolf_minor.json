@@ -1,0 +1,26 @@
+{
+  "id": "summon_wolf_minor",
+  "schema_version": 1,
+  "name": "Lupo Evocato",
+  "entity_blueprint": "wolf_summon",
+  "faction": "player_summon",
+  "lifetime": { "type": "turns", "value": 6 },
+  "spawn": {
+    "mode": "adjacent_free_tile",
+    "fallback": "nearest_free_tile_within_3"
+  },
+  "ai": { "type": "aggressive_protect_caster" },
+  "scaling": {
+    "hp_formula":     "10 + intelligence * 2 + char_level * 2",
+    "attack_formula": "3 + intelligence / 2",
+    "defense":        1
+  },
+  "rules": {
+    "blocks_movement":            true,
+    "triggers_traps":             false,
+    "can_open_doors":             false,
+    "persists_between_floors":    false,
+    "can_be_targeted_by_enemies": true,
+    "counts_as_kill_for_buffs":   false
+  }
+}

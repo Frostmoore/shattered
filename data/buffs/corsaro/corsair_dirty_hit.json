@@ -1,0 +1,26 @@
+{
+  "id": "corsair_dirty_hit",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "corsaro",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Colpo Sporco",
+  "desc": "+1 DEX.",
+  "category": "UTIL",
+  "stack_group": "corsaro_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "dex_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

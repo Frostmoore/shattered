@@ -35,8 +35,24 @@ func _save_character(world_name: String, char_name: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var data: Dictionary = {
 		"character_name":    char_name,
+		# [M1b] Versioning (in cima per facilitare le migrazioni future).
+		"save_schema_version":    GameState.SAVE_SCHEMA_VERSION,
+		"ability_schema_version": GameState.ABILITY_SCHEMA_VERSION,
+		"content_version":        GameState.ABILITY_CONTENT_VERSION,
 		"level":             GameState.level,
 		"xp":                GameState.xp,
+		# [M1b] Sistema abilità.
+		"class_level":        GameState.class_level,
+		"unlocked_abilities": GameState.unlocked_abilities.duplicate(),
+		"unlocked_buffs":     GameState.unlocked_buffs.duplicate(),
+		"ability_cooldowns":  GameState.ability_cooldowns.duplicate(),
+		# [M1c] Loadout slot.
+		"equipped_normal":           GameState.equipped_normal.duplicate(),
+		"equipped_ultimate":         GameState.equipped_ultimate,
+		"equipped_item_healing":     GameState.equipped_item_healing,
+		"equipped_item_offensive":   GameState.equipped_item_offensive,
+		# [M3b] Stato transform attivo ({} se non trasformato).
+		"transform_state":           _serialize_transform(),
 		"current_class":     GameState.current_class,
 		"base_attributes":   GameState.base_attributes.duplicate(),
 		"class_bonus":       GameState.class_bonus.duplicate(),
@@ -164,6 +180,45 @@ func _apply_save_data(data: Dictionary, world_name: String, char_name: String) -
 	# [16l] Migration: save v1 con "noob" → "contadino" (rename Fase 16l).
 	var raw_class: String = str(data.get("current_class", "contadino"))
 	GameState.current_class = "contadino" if raw_class == "noob" else raw_class
+
+	# [M1b] Sistema abilità: carica progressione e collezione cross-classe.
+	GameState.class_level        = int(data.get("class_level", 1))
+	GameState.unlocked_abilities = _load_id_list(data.get("unlocked_abilities", []), "AbilityRegistry")
+	GameState.unlocked_buffs     = _load_id_list(data.get("unlocked_buffs", []), "BuffRegistry")
+	var raw_cd: Variant = data.get("ability_cooldowns", {})
+	if raw_cd is Dictionary:
+		GameState.ability_cooldowns = (raw_cd as Dictionary).duplicate()
+	else:
+		GameState.ability_cooldowns = {}
+
+	# [M1c] Loadout slot (con remap + verifica esistenza).
+	var raw_en: Variant = data.get("equipped_normal", ["", "", ""])
+	if raw_en is Array:
+		var arr: Array = raw_en as Array
+		GameState.equipped_normal = ["", "", ""]
+		for i: int in mini(arr.size(), 3):
+			var id: String = str(arr[i])
+			GameState.equipped_normal[i] = _resolve_ability_id(id)
+	GameState.equipped_ultimate       = _resolve_ability_id(str(data.get("equipped_ultimate", "")))
+	GameState.equipped_item_healing   = str(data.get("equipped_item_healing", ""))
+	GameState.equipped_item_offensive = str(data.get("equipped_item_offensive", ""))
+
+	# [M3b] Ripristina transform attivo (deve avvenire DOPO il caricamento di
+	# base_attributes, perché deserialize() ri-applica i modificatori forma).
+	var tform: Node = get_node_or_null("/root/TransformRuntime")
+	if tform != null:
+		var ts: Variant = data.get("transform_state", {})
+		tform.call("deserialize", ts if ts is Dictionary else {})
+
+	# [M5b] Ricomputa buff aggregati + indice trigger passivi: al load i
+	# segnali buff_unlocked/player_class_changed non scattano, quindi le
+	# cache resterebbero vuote (niente bonus additivi né passive on_kill).
+	var br: Node = get_node_or_null("/root/BuffRuntime")
+	if br != null:
+		br.call("recompute")   # ricalcola anche recalculate_derived_stats
+	var peb: Node = get_node_or_null("/root/PassiveEventBus")
+	if peb != null:
+		peb.call("recompute")
 
 	var raw_base: Variant = data.get("base_attributes", data.get("attributes", {}))
 	if raw_base is Dictionary:
@@ -294,3 +349,51 @@ func _apply_save_data(data: Dictionary, world_name: String, char_name: String) -
 
 	# [redesign-v2 Fase 14] Ri-inietta le quest del board nel QuestManager (runtime dict).
 	QuestManager.reload_board_quests()
+
+
+# [M1b] Carica una lista di ability/buff id applicando remap deprecated +
+# filtraggio di entry inesistenti. `registry_name` è il nome dell'autoload
+# (AbilityRegistry o BuffRegistry) usato per verificare l'esistenza degli id.
+func _load_id_list(raw: Variant, registry_name: String) -> Array[String]:
+	var result: Array[String] = []
+	if not raw is Array:
+		return result
+	var id_remap: Node = get_node_or_null("/root/AbilityIdRemap")
+	var registry: Node = get_node_or_null("/root/" + registry_name)
+	var has_fn: String = "has_ability" if registry_name == "AbilityRegistry" else "has_buff"
+	for v: Variant in (raw as Array):
+		var id: String = str(v)
+		if id.is_empty():
+			continue
+		if id_remap != null:
+			id = str(id_remap.call("remap", id))
+		if registry != null and not bool(registry.call(has_fn, id)):
+			push_warning("SaveManager: %s id sconosciuto '%s' scartato" % [registry_name, id])
+			continue
+		result.append(id)
+	return result
+
+
+# [M3b] Serializza lo stato transform corrente ({} se non trasformato).
+func _serialize_transform() -> Dictionary:
+	var tform: Node = get_node_or_null("/root/TransformRuntime")
+	if tform == null:
+		return {}
+	return tform.call("serialize") as Dictionary
+
+
+# [M1c] Risolve un id ability: applica remap deprecated e verifica esistenza
+# nel registry. Ritorna "" se l'id non esiste più (slot da svuotare).
+func _resolve_ability_id(id: String) -> String:
+	if id.is_empty():
+		return ""
+	var id_remap: Node = get_node_or_null("/root/AbilityIdRemap")
+	if id_remap != null:
+		id = str(id_remap.call("remap", id))
+	var registry: Node = get_node_or_null("/root/AbilityRegistry")
+	if registry == null:
+		return id
+	if not bool(registry.call("has_ability", id)):
+		push_warning("SaveManager: equipped ability sconosciuta '%s' svuotata" % id)
+		return ""
+	return id

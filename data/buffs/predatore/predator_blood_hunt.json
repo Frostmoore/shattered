@@ -1,0 +1,26 @@
+{
+  "id": "predator_blood_hunt",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "predatore",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Sangue di Caccia",
+  "desc": "+1 DEX.",
+  "category": "UTIL",
+  "stack_group": "predatore_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "dex_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

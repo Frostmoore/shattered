@@ -1,0 +1,26 @@
+{
+  "id": "paladin_light_aura",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "paladino",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Aura di Luce",
+  "desc": "Vigore sacro: +12 HP max.",
+  "category": "SUS",
+  "stack_group": "paladino_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_hp_add": 12
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

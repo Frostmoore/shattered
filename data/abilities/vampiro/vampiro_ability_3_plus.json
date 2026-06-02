@@ -1,0 +1,46 @@
+{
+  "id": "vampiro_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "vampiro",
+  "archetype": "lifesteal_hit",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "vampiro_ability_3",
+  "name": "Vampiro Ability 3+",
+  "desc": "Squarcio: MAIN ×1.4 assorbe PV + sanguinamento.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.7",
+      "damage_type": "physical",
+      "lifesteal": 0.5
+    },
+    {
+      "type": "status_apply",
+      "id": "bleed",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 4)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "liche_army",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "lich",
+  "archetype": "summon_minion",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Esercito Non-Morto",
+  "desc": "Esercito eterno: ogni uccisione rianima uno scheletro.",
+  "category": "MOB",
+  "stack_group": "lich_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_skeleton"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "trigger": {
+    "event": "on_kill",
+    "filters": {
+      "killer": "player"
+    }
+  }
+}

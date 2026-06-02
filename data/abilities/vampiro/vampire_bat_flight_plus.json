@@ -1,0 +1,36 @@
+{
+  "id": "vampire_bat_flight_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "vampiro",
+  "archetype": "lifesteal_hit",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "vampire_bat_flight",
+  "name": "Volo di Pipistrello+",
+  "desc": "Dissanguamento: MAIN ×2.6, assorbe il 60% come PV.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 3.1",
+      "damage_type": "physical",
+      "lifesteal": 0.6
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "3"
+  }
+}

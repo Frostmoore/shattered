@@ -1,0 +1,47 @@
+{
+  "id": "alchemist_brew_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "alchimista",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "alchemist_brew",
+  "name": "Combustione Alchemica",
+  "desc": "Reazione alchemica: MAIN ×2 in area ampia (2 tile) e avvelena pesantemente per 4 turni.",
+  "category": "DMG",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 2.5",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "poison",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, intelligence / 2)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

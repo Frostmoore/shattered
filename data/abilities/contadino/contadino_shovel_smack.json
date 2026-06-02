@@ -1,0 +1,23 @@
+{
+  "id": "contadino_shovel_smack",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "contadino",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Manico di Vanga",
+  "desc": "Colpo deciso col manico: ATK ×2 e stordisce per 2 turni.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": { "stamina": 5 },
+  "cooldown": { "type": "per_combat", "value": 1 },
+  "range": { "formula": "1" },
+  "effects": [
+    { "type": "damage", "formula": "attack * 2", "damage_type": "physical" },
+    { "type": "status_apply", "id": "stun", "duration": 2, "stacking": "refresh", "data": {} }
+  ],
+  "implementation": { "status": "implemented" }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "mage_arcane_bolt",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "mago",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Proiettile Arcano",
+  "desc": "Dardo arcano devastante: INT ×3 e incendia per 3 turni.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": { "mp": 8 },
+  "cooldown": { "type": "per_combat", "value": 1 },
+  "range": { "formula": "6" },
+  "effects": [
+    { "type": "damage", "formula": "intelligence * 3", "damage_type": "magic" },
+    { "type": "status_apply", "id": "burn", "duration": 3, "stacking": "refresh", "data": { "dmg_per_turn_formula": "max(1, intelligence / 2)" } }
+  ],
+  "implementation": { "status": "implemented" }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "arcicacciatore_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcicacciatore",
+  "archetype": "ranged_projectile",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Arcicacciatore Ability 3",
+  "desc": "Freccia perforante: MAIN ×1.6 + sanguinamento.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.6",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "bleed",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 4)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "7"
+  }
+}

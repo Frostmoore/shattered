@@ -1,0 +1,18 @@
+{
+  "id": "negromante_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "negromante",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Raccolta d'Anime",
+  "desc": "Ogni nemico ucciso restituisce MP in base ai suoi PV massimi.",
+  "category": "RES",
+  "stack_group": "negromante_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "trigger": { "event": "on_kill", "filters": { "killer": "player" } },
+  "handler": { "type": "custom_hook", "hook_id": "soul_harvest" },
+  "implementation": { "status": "implemented" }
+}

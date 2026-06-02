@@ -1,0 +1,43 @@
+{
+  "id": "paradosso_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "paradosso",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "paradosso_ability_2",
+  "name": "Paradosso Ability 2+",
+  "desc": "Glitch temporale: MAIN ×1.3 e stordisce 2t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.7",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

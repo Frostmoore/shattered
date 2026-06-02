@@ -8,6 +8,11 @@ const VALID_SLOTS: Array[String] = [
 
 # Equips a base item_id or an instance_id. Returns false if class-restricted.
 func equip(item_id: String) -> bool:
+	# [M3b] Forma attiva può vietare il cambio equipaggiamento.
+	if not _transform_allows_equipment_change():
+		EventBus.notification_shown.emit(Notification.warning(
+			"Non puoi cambiare equipaggiamento in questa forma."))
+		return false
 	var data: Dictionary = get_base_data(item_id)
 	if data.is_empty():
 		return false
@@ -45,8 +50,21 @@ func equip_instance(instance: Dictionary) -> bool:
 func unequip(slot: String) -> void:
 	if not GameState.equipped.has(slot):
 		return
+	# [M3b] Forma attiva può vietare il cambio equipaggiamento.
+	if not _transform_allows_equipment_change():
+		EventBus.notification_shown.emit(Notification.warning(
+			"Non puoi cambiare equipaggiamento in questa forma."))
+		return
 	GameState.equipped[slot] = ""
 	EventBus.equipment_changed.emit()
+
+
+# [M3b] True se non trasformati o se la forma permette di cambiare equip.
+func _transform_allows_equipment_change() -> bool:
+	var tform: Node = get_node_or_null("/root/TransformRuntime")
+	if tform == null:
+		return true
+	return bool(tform.call("can_change_equipment"))
 
 
 func get_equipped_slot(item_id: String) -> String:

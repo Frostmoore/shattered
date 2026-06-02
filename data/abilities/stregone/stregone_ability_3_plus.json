@@ -1,0 +1,45 @@
+{
+  "id": "stregone_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "stregone",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "stregone_ability_3",
+  "name": "Stregone Ability 3+",
+  "desc": "Maledizione oscura: MAIN ×1.5 e indebolisce l'ATK 3t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "mp": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.8",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "curse",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "atk_mult": 0.7
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

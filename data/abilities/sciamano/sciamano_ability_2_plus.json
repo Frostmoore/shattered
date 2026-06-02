@@ -1,0 +1,32 @@
+{
+  "id": "sciamano_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sciamano",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "sciamano_ability_2",
+  "name": "Sciamano Ability 2+",
+  "desc": "Invoca Spirito: evoca uno spirito che insegue i nemici.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "mp": 5
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_spirit"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "summoner_elemental",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "evocatore",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Spirito Elementale",
+  "desc": "Convergenza: evoca un elementale e +40% potere 4t.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "summon",
+      "summon_id": "summon_elemental"
+    },
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.4,
+      "duration": 4
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

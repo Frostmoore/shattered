@@ -1,0 +1,41 @@
+{
+  "id": "ladro_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "ladro",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Furtività",
+  "desc": "Si dilegua nell'ombra: +50% ATK per 2t e i nemici ti notano solo a 2 tile per 3t.",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 6,
+    "tick_policy": "always"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.5,
+      "duration": 2
+    },
+    {
+      "type": "status_apply",
+      "id": "stealth",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": { "detection_cap": 2 }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

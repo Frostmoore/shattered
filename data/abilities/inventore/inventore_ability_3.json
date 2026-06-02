@@ -1,0 +1,43 @@
+{
+  "id": "inventore_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "inventore",
+  "archetype": "ranged_projectile",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Inventore Ability 3",
+  "desc": "Trappola a rete: MAIN ×1.0 e blocca 1t.",
+  "category": "CTRL",
+  "target": "enemy",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.0",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 1,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "5"
+  }
+}

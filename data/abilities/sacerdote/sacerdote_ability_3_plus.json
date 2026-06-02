@@ -1,0 +1,34 @@
+{
+  "id": "sacerdote_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sacerdote",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "sacerdote_ability_3",
+  "name": "Sacerdote Ability 3+",
+  "desc": "Benedizione: +30% ATK per 4t.",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.4,
+      "duration": 5
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

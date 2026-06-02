@@ -1,0 +1,41 @@
+{
+  "id": "barbaro_ability_3_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "barbaro",
+  "archetype": "dash_attack",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 9,
+  "upgrade_of": "barbaro_ability_3",
+  "name": "Carica Sanguinaria",
+  "desc": "Carica selvaggia: scatta 2 tile e travolge (MAIN ×1.4).",
+  "category": "MOB",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "dash",
+      "max_distance": 3,
+      "direction": "input"
+    },
+    {
+      "type": "damage",
+      "formula": "attack * 1.7",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "3"
+  }
+}

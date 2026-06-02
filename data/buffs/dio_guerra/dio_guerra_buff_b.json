@@ -1,0 +1,26 @@
+{
+  "id": "dio_guerra_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "dio_guerra",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Dio Guerra Buff B",
+  "desc": "+3 ATK.",
+  "category": "SUS",
+  "stack_group": "dio_guerra_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_add": 3
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

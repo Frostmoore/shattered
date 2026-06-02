@@ -5,6 +5,7 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "scroll",
+  "consumable_role": "offensive",
   "effect": {
     "scroll_type": "delete_enemy"
   },

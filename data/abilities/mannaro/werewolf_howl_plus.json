@@ -1,0 +1,31 @@
+{
+  "id": "werewolf_howl_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "mannaro",
+  "archetype": "transform_form",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "werewolf_howl",
+  "name": "Furia Bestiale",
+  "desc": "Forma d'Orso: +6 FOR e +4 VIT per 10 turni.",
+  "category": "TRA",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "transform",
+      "form_id": "form_bear"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

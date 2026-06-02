@@ -1,0 +1,32 @@
+{
+  "id": "viandante_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "viandante",
+  "archetype": "reveal_area",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Viandante Ability 2",
+  "desc": "Conoscenza del territorio: rivela l'intera mappa.",
+  "category": "UTIL",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 8,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "reveal",
+      "mode": "floor"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

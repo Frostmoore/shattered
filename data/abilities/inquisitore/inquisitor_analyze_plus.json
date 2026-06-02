@@ -1,0 +1,44 @@
+{
+  "id": "inquisitor_analyze_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "inquisitore",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "inquisitor_analyze",
+  "name": "Analisi+",
+  "desc": "Giudizio: MAIN ×2.6 + marchio pesante.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 3.1",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.4
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

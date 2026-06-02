@@ -1,0 +1,23 @@
+{
+  "id": "warrior_fury",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "guerriero",
+  "archetype": "execute_low_hp",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Furia",
+  "desc": "Sotto il 30% dei PV: ATK ×1.5.",
+  "category": "DMG",
+  "stack_group": "low_hp_damage_bonus",
+  "stacking_policy": "highest_only",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "condition": "hp_percent < 30",
+      "modifier": { "attack_multiplier": 1.5 }
+    }
+  ],
+  "implementation": { "status": "implemented" }
+}

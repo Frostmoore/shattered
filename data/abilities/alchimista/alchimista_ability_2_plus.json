@@ -1,0 +1,32 @@
+{
+  "id": "alchimista_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "alchimista",
+  "archetype": "heal_self",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "alchimista_ability_2",
+  "name": "Elisir Potente",
+  "desc": "Distillato rinvigorente: recupera 8 + INT PV.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "8 + intelligence"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

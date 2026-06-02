@@ -5,11 +5,34 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "lancio",
+  "consumable_role": "offensive",
   "effect": {
     "random_effects": 1,
     "area": 4,
     "throw_type": "chaos"
   },
   "stackable": true,
-  "loot_weight": 4
+  "loot_weight": 4,
+  "throw": {
+    "range": 10,
+    "effects": [
+      {
+        "type": "damage",
+        "formula": "20",
+        "damage_type": "magic",
+        "aoe": {
+          "radius": 2
+        }
+      },
+      {
+        "type": "status_apply",
+        "id": "burn",
+        "duration": 3,
+        "stacking": "refresh",
+        "data": {
+          "dmg_per_turn": 4
+        }
+      }
+    ]
+  }
 }

@@ -1,0 +1,34 @@
+{
+  "id": "dio_guerra_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "dio_guerra",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Dio Guerra Ability 2",
+  "desc": "Furia bellica: +60% ATK per 4t.",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.6,
+      "duration": 4
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

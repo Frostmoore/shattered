@@ -196,3 +196,48 @@ UI_HUD_ACTION_WAIT,Aspetta un turno (R) / tieni premuto per aspettare più turni
 UI_HUD_ACTION_FLEE,Tenta la fuga (F)
 UI_HUD_ACTION_INVENTORY,Apri inventario (I)
 UI_HUD_ACTION_MENU,Menu principale (Esc)
+# Overworld — stagioni
+TIME_SEASON_PRIMAVERA,Primavera
+TIME_SEASON_ESTATE,Estate
+TIME_SEASON_AUTUNNO,Autunno
+TIME_SEASON_INVERNO,Inverno
+# Overworld — meteo
+WEATHER_SERENO,Sereno
+WEATHER_PIOGGIA,Pioggia
+WEATHER_TEMPESTA,Tempesta
+WEATHER_NEVE,Neve
+# Overworld — ecoregioni
+ECOREGION_PLAINS,Pianura
+ECOREGION_COAST,Costa
+ECOREGION_RIVERLAND,Fiumi
+ECOREGION_HILLS,Colline
+ECOREGION_FOREST,Foresta
+ECOREGION_DENSE_FOREST,Foresta Fitta
+ECOREGION_WETLANDS,Paludi
+ECOREGION_HIGHLANDS,Altipiani
+ECOREGION_MOUNTAIN,Montagna
+ECOREGION_MOUNTAIN_PEAK,Picchi
+ECOREGION_DRY_HILLS,Colline Secche
+ECOREGION_SEA,Mare
+# Overworld — mount
+MOUNT_NONE,A piedi
+MOUNT_MULO,Mulo
+MOUNT_CAVALLO,Cavallo
+MOUNT_CARRETTO,Carretto
+# Overworld — UI gabella
+UI_GABELLA_TITLE,Posto di Frontiera
+UI_GABELLA_PROMPT,La guardia richiede {amount} oro per attraversare il confine.
+UI_GABELLA_PAY,Paga
+UI_GABELLA_REFUSE,Rifiuta
+# Overworld — UI carovana
+UI_CARAVAN_TITLE,Carovana — Maestro di Posta
+UI_CARAVAN_DESTINATION,Destinazione
+UI_CARAVAN_COST,Costo
+UI_CARAVAN_DURATION,Durata
+UI_CARAVAN_DEPART,Parti
+# Overworld — UI nave
+UI_SHIP_TITLE,Nave — Capitano
+UI_SHIP_DESTINATION,Porto
+UI_SHIP_COST,Costo
+UI_SHIP_DURATION,Giorni
+UI_SHIP_DEPART,Salpa

@@ -54,3 +54,13 @@ NOTIF_DISEASE_REGRESSED,"{name} sta migliorando: {stage}"
 NOTIF_MEAL_PRANZO,È ora di pranzo.
 NOTIF_MEAL_CENA,È ora di cena.
 NOTIF_PLAYER_COLLAPSED,Sei collassato dalla stanchezza.
+# Overworld — meteo / stagione / signoria / mount / gabella
+NOTIF_WEATHER_CHANGE,Il tempo è cambiato: {weather}
+NOTIF_SEASON_CHANGE,Inizia la {season}
+NOTIF_SIGNORIA_ENTER,Entri nel territorio di {signoria}
+NOTIF_MOUNT_INCOMPATIBLE,La tua {mount} non può proseguire qui — procedi a piedi
+NOTIF_MOUNT_PARKED,La tua {mount} è parcheggiata qui
+NOTIF_MOUNT_RETRIEVED,Hai recuperato la tua {mount}
+NOTIF_GABELLA_PAID,Hai pagato {amount} oro di gabella
+NOTIF_REGION_REVEALED,Hai rivelato la regione di {location}
+NOTIF_LOCATION_DISCOVERED,Hai scoperto: {location}

@@ -1,0 +1,26 @@
+{
+  "id": "priest_blessing",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sacerdote",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Benedizione",
+  "desc": "Devozione: +1 WIL.",
+  "category": "UTIL",
+  "stack_group": "sacerdote_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "wil_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

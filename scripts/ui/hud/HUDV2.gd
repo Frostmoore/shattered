@@ -10,7 +10,7 @@ const _SCENE_QUEST:     String = "res://scenes/ui/hud/components/QuestTracker.ts
 const _SCENE_MINIMAP:   String = "res://scenes/ui/hud/components/MinimapPanel.tscn"
 const _SCENE_LOG:       String = "res://scenes/ui/hud/components/MessageLog.tscn"
 const _SCENE_ACTIONBAR: String = "res://scenes/ui/hud/components/ActionBar.tscn"
-const _SCENE_SLOTS:     String = "res://scenes/ui/hud/components/QuickSlotBar.tscn"
+const _AbilitySlotBarScript := preload("res://scripts/ui/hud/components/AbilitySlotBar.gd")
 
 var _state:    HUDState          = null
 var _settings: HUDSettings       = null
@@ -20,7 +20,7 @@ var _quest:    QuestTracker      = null
 var _minimap:  MinimapPanel      = null
 var _log:      MessageLog        = null
 var _actionbar: ActionBar        = null
-var _slots:    QuickSlotBar      = null
+var _ability_slots: HBoxContainer = null    # [M1e+] barra a 6 slot (AbilitySlotBar)
 
 
 func _ready() -> void:
@@ -78,7 +78,7 @@ func _build_bottom_strip() -> Control:
 	strip.anchor_right  = 1.0
 	strip.anchor_top    = 1.0
 	strip.anchor_bottom = 1.0
-	strip.offset_top    = -38.0
+	strip.offset_top    = -38.0     # [M1e+] 2 righe da 19px (log/actionbar + slot bar)
 	strip.offset_bottom = 0.0
 
 	var strip_style := StyleBoxFlat.new()
@@ -101,14 +101,17 @@ func _build_bottom_strip() -> Control:
 	_actionbar = (load(_SCENE_ACTIONBAR) as PackedScene).instantiate() as ActionBar
 	row1.add_child(_actionbar)
 
-	# Riga 2: QuickSlotBar
+	# [M1e+] Riga 2: AbilitySlotBar a 6 slot (1/2/3 ability, 4/5 item, Q
+	# ultimate). Sostituisce il QuickSlotBar legacy: i hotkey 1-5 sono
+	# gestiti interamente da questa barra.
 	var row2 := HBoxContainer.new()
 	row2.custom_minimum_size = Vector2(0.0, 19.0)
 	row2.add_theme_constant_override("separation", 0)
 	rows.add_child(row2)
 
-	_slots = (load(_SCENE_SLOTS) as PackedScene).instantiate() as QuickSlotBar
-	row2.add_child(_slots)
+	_ability_slots = _AbilitySlotBarScript.new() as HBoxContainer
+	_ability_slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row2.add_child(_ability_slots)
 
 	return strip
 
@@ -153,8 +156,8 @@ func _wire_eventbus() -> void:
 	# update HUD anche se eco/signoria sono uguali ai precedenti (no signal)
 	EventBus.player_moved.connect(func(_p: Vector2i): _worldinfo.refresh_ecoregion())
 
-	EventBus.inventory_changed.connect(func(): _slots.refresh())
-	EventBus.quick_slots_changed.connect(func(): _slots.refresh())
+	# [M1e+] AbilitySlotBar si auto-aggiorna su inventory_changed; nessun
+	# wiring legacy QuickSlotBar necessario.
 
 	EventBus.quest_started.connect(func(_id: String): _quest.refresh())
 	EventBus.quest_completed.connect(func(_id: String): _quest.refresh())
@@ -220,7 +223,8 @@ func _refresh_all() -> void:
 	_worldinfo.refresh_time()
 	_worldinfo.refresh_weather()
 	_worldinfo.refresh_ecoregion()
-	_slots.refresh()
+	if _ability_slots != null:
+		_ability_slots.call("refresh")
 	_quest.refresh()
 
 

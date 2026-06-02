@@ -1,0 +1,39 @@
+{
+  "id": "berserker_wild_charge",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "berserker",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Carica Selvaggia",
+  "desc": "Carneficina: MAIN ×2.4 in area, assorbe PV.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 2.4",
+      "damage_type": "physical",
+      "aoe": {
+        "radius": 1
+      },
+      "lifesteal": 0.4
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

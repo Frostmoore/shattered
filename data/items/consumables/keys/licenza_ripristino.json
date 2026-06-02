@@ -1,0 +1,15 @@
+{
+  "id": "licenza_ripristino",
+  "name": "Licenza di Ripristino",
+  "gender": "f",
+  "icon": "?",
+  "item_category": "consumable",
+  "item_subtype": "respec_token",
+  "effect": {
+    "type": "respec_request"
+  },
+  "stackable": false,
+  "loot_weight": 1,
+  "lore": "Permette di rinunciare alla propria carriera e ridisegnare l'intera catena di classi.",
+  "flavor": "Un timbro reale ti restituisce a te stesso."
+}

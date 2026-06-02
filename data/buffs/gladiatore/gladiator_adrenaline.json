@@ -1,0 +1,30 @@
+{
+  "id": "gladiator_adrenaline",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "gladiatore",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Adrenalina",
+  "desc": "Slancio: ogni uccisione restituisce 3 stamina.",
+  "category": "RES",
+  "stack_group": "gladiatore_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "restore_stamina",
+      "formula": "3"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "trigger": {
+    "event": "on_kill",
+    "filters": {
+      "killer": "player"
+    }
+  }
+}

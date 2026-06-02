@@ -1,0 +1,26 @@
+{
+  "id": "summon_elemental",
+  "schema_version": 1,
+  "name": "Elementale Evocato",
+  "entity_blueprint": "elemental_summon",
+  "faction": "player_summon",
+  "lifetime": { "type": "turns", "value": 8 },
+  "spawn": {
+    "mode": "adjacent_free_tile",
+    "fallback": "nearest_free_tile_within_3"
+  },
+  "ai": { "type": "aggressive_protect_caster" },
+  "scaling": {
+    "hp_formula":     "12 + intelligence * 2 + char_level * 2",
+    "attack_formula": "4 + intelligence / 2",
+    "defense":        2
+  },
+  "rules": {
+    "blocks_movement":            true,
+    "triggers_traps":             false,
+    "can_open_doors":             false,
+    "persists_between_floors":    false,
+    "can_be_targeted_by_enemies": true,
+    "counts_as_kill_for_buffs":   false
+  }
+}

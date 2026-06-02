@@ -1,0 +1,26 @@
+{
+  "id": "sentinel_guard",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sentinella",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Posizione di Guardia",
+  "desc": "+18 HP max.",
+  "category": "SUS",
+  "stack_group": "sentinella_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_hp_add": 18
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "archunter_pierce",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcicacciatore",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Perforazione",
+  "desc": "Occhio infallibile: +2 DEX.",
+  "category": "UTIL",
+  "stack_group": "arcicacciatore_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "dex_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

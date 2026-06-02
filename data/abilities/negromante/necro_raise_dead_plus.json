@@ -1,0 +1,42 @@
+{
+  "id": "necro_raise_dead_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "negromante",
+  "archetype": "summon_minion",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "necro_raise_dead",
+  "name": "Risurrezione+",
+  "desc": "Ondata di morte: MAIN ×2 in area ed evoca uno scheletro.",
+  "category": "MOB",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 2.5",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      }
+    },
+    {
+      "type": "summon",
+      "summon_id": "summon_skeleton"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

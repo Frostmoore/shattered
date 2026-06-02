@@ -1,5 +1,12 @@
 extends Node
 
+# Versioning save / content. Bump quando le strutture cambiano in modo
+# non backward-compatible. ABILITY_CONTENT_VERSION usato anche dai remap.
+const SAVE_SCHEMA_VERSION:     int = 1
+const ABILITY_SCHEMA_VERSION:  int = 1
+const ABILITY_CONTENT_VERSION: int = 1
+
+
 var world_name:     String = ""
 var character_name: String = ""
 var permadeath:     bool   = false
@@ -75,6 +82,23 @@ var current_signoria_id: String = ""   # signoria del tile overworld (per crime)
 var level: int = 1
 var xp:    int = 0
 
+# [M1b] Sistema abilità: progressione 1-10 per ogni classe (cap a 10), poi
+# evoluzione forzata. unlocked_* sono la collezione cross-classe (mantenuta
+# al cambio classe, azzerata solo da respec). ability_cooldowns è popolato a
+# runtime (M1d) ma serializzato così persiste tra save/load mid-combat.
+var class_level:        int            = 1
+var unlocked_abilities: Array[String]  = []
+var unlocked_buffs:     Array[String]  = []
+var ability_cooldowns:  Dictionary     = {}    # ability_id → turns_left
+
+# [M1c] Loadout slot ability/item. Tre slot normali (hotkey 1/2/3), uno
+# ultimate (Q), e due slot item (4 healing, 5 offensive). Gestiti da
+# LoadoutService; serializzati interamente nel save.
+var equipped_normal:           Array[String] = ["", "", ""]
+var equipped_ultimate:         String        = ""
+var equipped_item_healing:     String        = ""
+var equipped_item_offensive:   String        = ""
+
 var total_minutes: int = 480   # contatore assoluto, mai resettato
 
 var world_time: int:
@@ -93,6 +117,15 @@ var known_faction_members:        Dictionary = {} # {faction_id: {npc_id: npc_na
 func recalculate_effective_attributes() -> void:
 	for attr: String in base_attributes:
 		effective_attributes[attr] = int(base_attributes[attr]) + int(class_bonus.get(attr, 0))
+	# [M5b] Bonus additivi su attributi raw dai buff permanenti v5
+	# (es. Memoria Antica +1 INT). Confluiscono in effective_attributes,
+	# quindi influenzano sia le stat derivate sia le formule abilità.
+	var br: Node = get_node_or_null("/root/BuffRuntime")
+	if br != null:
+		for attr: String in base_attributes:
+			var add: int = int(br.call("get_additive", attr + "_add"))
+			if add != 0:
+				effective_attributes[attr] = int(effective_attributes[attr]) + add
 
 
 func recalculate_derived_stats() -> void:
@@ -109,6 +142,16 @@ func recalculate_derived_stats() -> void:
 	player_stats["max_stamina"] = (str_a + dex) * 2
 	player_stats["attack"]      = 2 + int(str_a * 0.5)
 	player_stats["defense"]     = int(vit * 0.25)
+
+	# [M5b] Bonus additivi dai buff permanenti v5 (BuffRuntime). Es. Tempra
+	# Contadina +5 HP max. Applicati DOPO la formula base, prima del clamp.
+	var br: Node = get_node_or_null("/root/BuffRuntime")
+	if br != null:
+		player_stats["max_hp"]      = int(player_stats["max_hp"])      + int(br.call("get_additive", "max_hp_add"))
+		player_stats["max_mp"]      = int(player_stats["max_mp"])      + int(br.call("get_additive", "max_mp_add"))
+		player_stats["max_stamina"] = int(player_stats["max_stamina"]) + int(br.call("get_additive", "max_stamina_add"))
+		player_stats["attack"]      = int(player_stats["attack"])      + int(br.call("get_additive", "attack_add"))
+		player_stats["defense"]     = int(player_stats["defense"])     + int(br.call("get_additive", "defense_add"))
 
 	player_stats["hp"]      = mini(int(player_stats["hp"]),      int(player_stats["max_hp"]))
 	player_stats["mp"]      = mini(int(player_stats["mp"]),      int(player_stats["max_mp"]))
@@ -191,6 +234,9 @@ func apply_class(class_id: String) -> void:
 	if runtime:
 		runtime.set_active_class(class_id)
 	EventBus.player_stats_changed.emit()
+	# [M1b] AbilityUnlockService ascolta per concedere gli unlock fino al
+	# class_level corrente (idempotente).
+	EventBus.player_class_changed.emit(class_id)
 
 
 # ── helpers per ClassRegistry (workaround finché l'editor non rileva l'autoload) ──

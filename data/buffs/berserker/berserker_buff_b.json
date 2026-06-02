@@ -1,0 +1,26 @@
+{
+  "id": "berserker_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "berserker",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Berserker Buff B",
+  "desc": "+12 HP max.",
+  "category": "SUS",
+  "stack_group": "berserker_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_hp_add": 12
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

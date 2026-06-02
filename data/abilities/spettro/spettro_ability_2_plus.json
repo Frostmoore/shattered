@@ -1,0 +1,41 @@
+{
+  "id": "spettro_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "spettro",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "spettro_ability_2",
+  "name": "Forma Eterea Perfetta",
+  "desc": "Smaterializzazione totale: +65% ATK e attraversa i muri per 5t.",
+  "category": "MOB",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "always"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.65,
+      "duration": 5
+    },
+    {
+      "type": "status_apply",
+      "id": "phasing",
+      "duration": 5,
+      "stacking": "refresh",
+      "data": {}
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "assassino_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "assassino",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Assassino Ability 1",
+  "desc": "Pugnalata mortale: MAIN ×1.7 + sanguinamento 3t.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.7",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "bleed",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "max(1, attack / 4)"
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

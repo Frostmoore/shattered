@@ -1,0 +1,49 @@
+{
+  "id": "geomante_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "geomante",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Geomante Ability 3",
+  "desc": "Sisma: MAIN ×1.4 in area e stordisce.",
+  "category": "CTRL",
+  "target": "tile",
+  "cost": {
+    "mp": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.4",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 1
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 1,
+      "stacking": "refresh",
+      "data": {},
+      "aoe": {
+        "radius": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "4"
+  }
+}

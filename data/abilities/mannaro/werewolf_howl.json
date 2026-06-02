@@ -1,0 +1,31 @@
+{
+  "id": "werewolf_howl",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "mannaro",
+  "archetype": "transform_form",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 5,
+  "upgrade_of": null,
+  "name": "Ululato",
+  "desc": "Licantropia: assumi la Forma Mannara (+FOR/DES/VIT) per 8t.",
+  "category": "TRA",
+  "target": "self",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "transform",
+      "form_id": "form_werewolf"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "abyss_mirror",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "specchio_abisso",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Riflesso dell'Abisso",
+  "desc": "Empatia abissale: +2 INT.",
+  "category": "UTIL",
+  "stack_group": "specchio_abisso_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

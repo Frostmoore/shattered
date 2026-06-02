@@ -1,0 +1,45 @@
+{
+  "id": "inquisitore_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "inquisitore",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Inquisitore Ability 3",
+  "desc": "Marchio del peccato: MAIN ×1.3 + vulnerabilità.",
+  "category": "CTRL",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.3",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "marked",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 1.3
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "dominator_control_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "dominatore",
+  "archetype": "aoe_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "dominator_control",
+  "name": "Controllo Mentale+",
+  "desc": "Volontà schiacciante: MAIN ×2.6 in area e stordisce tutti 2t.",
+  "category": "CTRL",
+  "target": "tile",
+  "cost": {
+    "mp": 8
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.2",
+      "damage_type": "magic",
+      "aoe": {
+        "radius": 3
+      }
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {},
+      "aoe": {
+        "radius": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

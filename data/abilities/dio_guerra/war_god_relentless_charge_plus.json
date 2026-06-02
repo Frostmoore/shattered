@@ -1,0 +1,40 @@
+{
+  "id": "war_god_relentless_charge_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "dio_guerra",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "ultimate",
+  "unlock_level": 10,
+  "upgrade_of": "war_god_relentless_charge",
+  "name": "Carica Implacabile+",
+  "desc": "Tempesta di lame: due colpi da MAIN ×1.6.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 2.2",
+      "damage_type": "physical"
+    },
+    {
+      "type": "damage",
+      "formula": "attack * 2.2",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "2"
+  }
+}

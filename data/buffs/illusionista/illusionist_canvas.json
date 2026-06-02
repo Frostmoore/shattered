@@ -1,0 +1,26 @@
+{
+  "id": "illusionist_canvas",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "illusionista",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Tela d'Illusione",
+  "desc": "Mente acuta: +1 INT.",
+  "category": "UTIL",
+  "stack_group": "illusionista_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

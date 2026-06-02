@@ -1,0 +1,26 @@
+{
+  "id": "assassin_execute",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "assassino",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Esecuzione/Ombra",
+  "desc": "Letalità: +1 DEX.",
+  "category": "UTIL",
+  "stack_group": "assassino_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "dex_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

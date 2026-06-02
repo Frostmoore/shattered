@@ -1,0 +1,37 @@
+{
+  "id": "monaco_ability_2",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "monaco",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 2,
+  "upgrade_of": null,
+  "name": "Postura del Vento",
+  "desc": "Postura del vento: -35% danni subiti per 3 turni.",
+  "category": "SUS",
+  "target": "self",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "status_apply",
+      "id": "defend",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 0.65
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "monaco_ability_3",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "monaco",
+  "archetype": "directional_damage",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 4,
+  "upgrade_of": null,
+  "name": "Pugno Spirituale",
+  "desc": "Pugno spirituale: MAIN ×1.6.",
+  "category": "DMG",
+  "target": "direction",
+  "cost": {
+    "stamina": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.6",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "1"
+  }
+}

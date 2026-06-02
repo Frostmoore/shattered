@@ -1,0 +1,26 @@
+{
+  "id": "archmage_wisdom",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "arcimago",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Saggezza Magica",
+  "desc": "Onniscienza: +2 INT.",
+  "category": "UTIL",
+  "stack_group": "arcimago_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 2
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

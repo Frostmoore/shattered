@@ -59,6 +59,11 @@ func _on_slot_pressed(idx: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	for i: int in range(SLOT_COUNT):
 		if event.is_action_pressed("quick_slot_%d" % (i + 1)):
+			# [M1e+] Se lo slot consumabile è vuoto, NON consumare l'evento:
+			# lascia che l'AbilitySlotBar lo gestisca (potrebbe avere un'ability
+			# equipaggiata nello stesso hotkey).
+			if i >= GameState.quick_slots.size() or str(GameState.quick_slots[i]) == "":
+				return
 			_on_slot_pressed(i)
 			get_viewport().set_input_as_handled()
 			return

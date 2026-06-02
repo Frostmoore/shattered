@@ -1,0 +1,36 @@
+{
+  "id": "illusionista_ability_1_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "illusionista",
+  "archetype": "single_target_spell",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 7,
+  "upgrade_of": "illusionista_ability_1",
+  "name": "Illusionista Ability 1+",
+  "desc": "Lama mentale: MAIN ×1.4.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.7",
+      "damage_type": "magic"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

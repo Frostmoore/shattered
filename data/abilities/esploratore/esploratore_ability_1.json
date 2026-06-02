@@ -1,0 +1,36 @@
+{
+  "id": "esploratore_ability_1",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "esploratore",
+  "archetype": "ranged_projectile",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 1,
+  "upgrade_of": null,
+  "name": "Esploratore Ability 1",
+  "desc": "Tiro da ricognizione: MAIN ×1.5.",
+  "category": "DMG",
+  "target": "enemy",
+  "cost": {
+    "stamina": 3
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "damage",
+      "formula": "attack * 1.5",
+      "damage_type": "physical"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "range": {
+    "formula": "6"
+  }
+}

@@ -5,11 +5,29 @@
   "icon": "!",
   "item_category": "consumable",
   "item_subtype": "lancio",
+  "consumable_role": "offensive",
   "effect": {
     "damage": 22,
     "throw_type": "lightning",
     "stun": 1
   },
   "stackable": true,
-  "loot_weight": 11
+  "loot_weight": 11,
+  "throw": {
+    "range": 10,
+    "effects": [
+      {
+        "type": "damage",
+        "formula": "22",
+        "damage_type": "magic"
+      },
+      {
+        "type": "status_apply",
+        "id": "stun",
+        "duration": 1,
+        "stacking": "refresh",
+        "data": {}
+      }
+    ]
+  }
 }

@@ -1,0 +1,26 @@
+{
+  "id": "shaman_spirit_companion",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "sciamano",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Compagno Spirituale",
+  "desc": "Sintonia spirituale: +1 INT.",
+  "category": "UTIL",
+  "stack_group": "sciamano_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "int_add": 1
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

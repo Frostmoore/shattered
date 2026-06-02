@@ -1,0 +1,30 @@
+{
+  "id": "vampire_lifesteal",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "vampiro",
+  "archetype": "lifesteal_hit",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Morso Vitale",
+  "desc": "Nutrimento: ogni uccisione recupera PV.",
+  "category": "SUS",
+  "stack_group": "vampiro_passive",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "heal",
+      "formula": "attack + 6"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  },
+  "trigger": {
+    "event": "on_kill",
+    "filters": {
+      "killer": "player"
+    }
+  }
+}

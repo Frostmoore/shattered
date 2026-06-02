@@ -1,0 +1,27 @@
+{
+  "id": "champion_divine",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "campione",
+  "archetype": "execute_low_hp",
+  "kind": "buff",
+  "unlock_level": 3,
+  "name": "Grazia Divina",
+  "desc": "Sotto il 50% dei PV: ATK ×1.6.",
+  "category": "DMG",
+  "stack_group": "low_hp_damage_bonus",
+  "stacking_policy": "highest_only",
+  "priority": 12,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "attack_multiplier": 1.6
+      },
+      "condition": "hp_percent < 50"
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

@@ -16,6 +16,9 @@ var _options_from_main_menu: bool = false
 
 var _class_picker:    Node = null
 var _respec_screen:   Node = null
+# [M4.5+] Nuovo wizard full §14 piano. Aperto al posto del vecchio
+# _respec_screen quando viene usata la Licenza di Ripristino.
+var _respec_wizard:   Node = null
 var _faction_screen:  Node = null
 # [redesign-v2 Fase 4] _quick_food_menu rimosso (needs system eliminato)
 # [redesign-v2 Fase 8] Fast travel UI (overworld v2)
@@ -23,6 +26,12 @@ var _fast_travel_menu: CanvasLayer = null
 var _pending_world: String = ""
 var _pending_char: String  = ""
 var _pending_pd: bool      = false
+# [M4.2] Quando true, la prossima class_confirmed è un'evoluzione forzata,
+# non un new game. Vedi _on_evolution_required + _on_class_confirmed.
+var _pending_evolution: bool = false
+# [M10] Quando true, la prossima class_confirmed è l'ascensione T6 (Divinità):
+# concede subito tutti i 10 unlock (endgame, niente più level-up).
+var _pending_ascension: bool = false
 
 
 
@@ -35,25 +44,35 @@ func _ready() -> void:
 	# [redesign-v2 Fase 4] _setup_quick_food_menu + _connect_needs_signals rimossi
 	_setup_targeting_overlay()
 	_setup_enemy_tooltip()
+	_setup_ability_screen()
 	_connect_menus()
 	main_menu.show_menu()
 	_setup_debug_screen()
 
 
 func _setup_respec_screen() -> void:
+	# [M4.5+] Legacy: lo `_respec_screen` resta per debug/back-compat.
 	_respec_screen = load("res://scripts/ui/ClassRespecScreen.gd").new()
 	add_child(_respec_screen)
 	_respec_screen.class_confirmed.connect(_on_respec_confirmed)
+
+	# [M4.5+] Nuovo wizard full §14: apertura via Licenza di Ripristino
+	# dall'inventario. Costo + reset + ri-grant gestiti internamente.
+	_respec_wizard = load("res://scripts/ui/RespecWizardScreen.gd").new()
+	add_child(_respec_wizard)
 	EventBus.respec_screen_requested.connect(_on_respec_screen_requested)
 
 
 func _on_respec_screen_requested() -> void:
-	if _respec_screen:
-		_respec_screen.open()
+	# [M4.5+] Apre il wizard nuovo (consumo Licenza + oro avviene su commit).
+	if _respec_wizard:
+		_respec_wizard.call("open")
 
 
 func _on_respec_confirmed(class_id: String) -> void:
-	Inventory.remove_item("class_license", 1)
+	# [M4.5+] Legacy path (dal vecchio _respec_screen, oggi non più usato
+	# nel flow standard ma raggiungibile dal DebugScreen). Bypassa il
+	# costo Licenza per consentire test rapidi di cambio classe.
 	var svc: Node = get_node_or_null("/root/ClassRespecService")
 	if svc:
 		svc.call("respec", class_id)
@@ -97,6 +116,14 @@ func _setup_targeting_overlay() -> void:
 		runtime.call("register_targeting_overlay", overlay)
 
 
+func _setup_ability_screen() -> void:
+	# [M10] Pannello progressione abilità/classe (tasto K). Si auto-registra
+	# a EventBus.toggle_ability_screen.
+	var screen: Node = load("res://scripts/ui/AbilitySkillScreen.gd").new()
+	screen.name = "AbilitySkillScreen"
+	add_child(screen)
+
+
 func _setup_enemy_tooltip() -> void:
 	var layer := CanvasLayer.new()
 	layer.name  = "EnemyTooltipLayer"
@@ -115,6 +142,10 @@ func _setup_class_picker() -> void:
 	add_child(_class_picker)
 	_class_picker.class_confirmed.connect(_on_class_confirmed)
 	_class_picker.cancelled.connect(_on_class_picker_cancelled)
+	# [M4.2] Evoluzione forzata a char_lv 11/21/31/41/51.
+	EventBus.evolution_required.connect(_on_evolution_required)
+	# [M10] Ascensione T6 opzionale a char_lv 60.
+	EventBus.ascension_available.connect(_on_ascension_available)
 
 
 func _connect_menus() -> void:
@@ -201,18 +232,67 @@ func _show_main_menu_from_panel() -> void:
 
 
 func _on_class_selection_requested(world_name: String, char_name: String, permadeath: bool) -> void:
+	# [M4.2+] Piano v5: nuova partita parte SEMPRE come contadino (T0). La
+	# scelta della classe avviene alle soglie di evoluzione (char_lv
+	# 11/21/31/41/51) tramite `evolution_required`. Il class picker
+	# rimane registrato e accessibile solo per quel flow.
 	_pending_world = world_name
 	_pending_char  = char_name
 	_pending_pd    = permadeath
-	_class_picker.open()
+	_start_new_game(world_name, char_name, permadeath, "contadino")
 
 
 func _on_class_confirmed(class_id: String) -> void:
+	# [M10] Branch ascensione T6: concede subito TUTTI i 10 unlock (endgame,
+	# niente più level-up oltre il cap).
+	if _pending_ascension:
+		_pending_ascension = false
+		GameState.class_level = 10
+		EventBus.class_level_changed.emit(10)
+		GameState.apply_class(class_id)   # → grant_unlocks_up_to(class, 10)
+		EventBus.notification_shown.emit(
+			Notification.warning("Ascensione: sei diventato %s!" %
+				ClassRegistry.get_display_name(class_id)))
+		return
+	# [M4.2] Branch evoluzione vs new game.
+	if _pending_evolution:
+		_pending_evolution = false
+		# Applica la classe (set_active_class, recompute, emit
+		# player_class_changed → AbilityUnlockService grant_unlocks_up_to).
+		# Il class_level si resetta a 1 (nuovo tier).
+		GameState.class_level = 1
+		EventBus.class_level_changed.emit(1)
+		GameState.apply_class(class_id)
+		EventBus.notification_shown.emit(
+			Notification.warning("Evoluzione: ora sei %s" %
+				ClassRegistry.get_display_name(class_id)))
+		return
 	_start_new_game(_pending_world, _pending_char, _pending_pd, class_id)
 
 
 func _on_class_picker_cancelled() -> void:
+	# [M10] Ascensione/evoluzione annullata in-game: chiudi e basta (non
+	# riaprire il pannello di nuova partita).
+	if _pending_ascension or _pending_evolution:
+		_pending_ascension = false
+		_pending_evolution = false
+		return
 	new_game_panel.open()
+
+
+# [M4.2] Riceve evolution_required da AbilityUnlockService. Apre il
+# picker filtrato per le evoluzioni della classe corrente, in modalità
+# bloccante (l'utente DEVE scegliere).
+func _on_evolution_required(from_class: String, _new_char_level: int) -> void:
+	_pending_evolution = true
+	_class_picker.open_for_evolution(from_class)
+
+
+# [M10] Ascensione T6 opzionale a char_lv 60: picker cancellabile con la
+# sola Divinità. Se confermata, _on_class_confirmed concede tutto.
+func _on_ascension_available(from_class: String) -> void:
+	_pending_ascension = true
+	_class_picker.open_for_evolution(from_class, true)
 
 
 func _start_new_game(world_name: String, char_name: String,
@@ -388,6 +468,16 @@ func _reset_game_state(world_name: String, char_name: String, permadeath: bool =
 	GameState.permadeath      = permadeath
 	GameState.level           = 1
 	GameState.xp              = 0
+	# [M1b] Reset sistema abilità per nuova partita.
+	GameState.class_level        = 1
+	GameState.unlocked_abilities = []
+	GameState.unlocked_buffs     = []
+	GameState.ability_cooldowns  = {}
+	# [M1c] Reset loadout slot.
+	GameState.equipped_normal           = ["", "", ""]
+	GameState.equipped_ultimate         = ""
+	GameState.equipped_item_healing     = ""
+	GameState.equipped_item_offensive   = ""
 	GameState.total_minutes   = start_minutes
 	GameState.current_map_id  = "overworld"
 	GameState.player_position = Vector2i(5, 5)

@@ -1,0 +1,26 @@
+{
+  "id": "bardo_buff_b",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "bardo",
+  "archetype": "self_buff",
+  "kind": "buff",
+  "unlock_level": 6,
+  "name": "Eloquenza Magica",
+  "desc": "Fiato lungo: +8 stamina max.",
+  "category": "SUS",
+  "stack_group": "bardo_buff_b",
+  "stacking_policy": "unique",
+  "priority": 10,
+  "effects": [
+    {
+      "type": "conditional_modifier",
+      "modifier": {
+        "max_stamina_add": 8
+      }
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}

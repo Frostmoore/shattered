@@ -1,0 +1,34 @@
+{
+  "id": "vuoto_ability_2_plus",
+  "schema_version": 1,
+  "content_version": 1,
+  "owner_class": "vuoto",
+  "archetype": "self_buff",
+  "kind": "ability",
+  "slot_type": "normal",
+  "unlock_level": 8,
+  "upgrade_of": "vuoto_ability_2",
+  "name": "Vuoto Ability 2+",
+  "desc": "Nullificazione: +60% potere per 4t.",
+  "category": "DMG",
+  "target": "self",
+  "cost": {
+    "mp": 4
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
+  "effects": [
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.75,
+      "duration": 5
+    }
+  ],
+  "implementation": {
+    "status": "implemented"
+  }
+}
