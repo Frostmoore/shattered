@@ -64,7 +64,7 @@ const PRESSURE_PER_FLOOR_WEIGHTS: Array = [
 
 ## Hard cap on enemies placed in a single room.
 
-const MAX_PER_ROOM_VALUES: Array = [2, 3, 4, 5]
+const MAX_PER_ROOM_VALUES: Array = [3, 4, 6, 8]   # [C-refine] alzato: stanze più grandi → più nemici per stanza
 const MAX_PER_ROOM_WEIGHTS: Array = [
 	#   1   4   6   9  11  14  17  19  22  24  27  30  32  35  37  40  43  45  48  50
 	[  50, 44, 39, 32, 29, 26, 23, 21, 18, 16, 14, 13, 12, 11, 10,  9,  8,  7,  6,  5 ],

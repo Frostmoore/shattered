@@ -37,7 +37,8 @@ static func place(
 	exit_idx: int,
 	floor_num: int,
 	total_floors: int,
-	enemy_balance: Dictionary = {}
+	enemy_balance: Dictionary = {},
+	rooms_meta: Array = []
 ) -> void:
 	var max_per_room:   int   = int(enemy_balance.get("max_per_room",    3))
 	var boss_hp_mult:  float = float(enemy_balance.get("boss_hp_mult",  1.8))
@@ -63,6 +64,16 @@ static func place(
 	if available.is_empty():
 		return
 
+	# [C.3] Bias del pool nemici per tema (additivo: se il filtro non svuota, usalo).
+	var fam_bias: Array = enemy_balance.get("enemy_family_bias", []) as Array
+	if not fam_bias.is_empty():
+		var biased: Array = []
+		for entry: Variant in available:
+			if fam_bias.has(str((entry as Dictionary).get("family", ""))):
+				biased.append(entry)
+		if not biased.is_empty():
+			available = biased
+
 	# Entrance and exit rooms are safe; boss room is included so minions can spawn there
 	var eligible_rooms: Array[int] = []
 	for i: int in range(rooms.size()):
@@ -72,6 +83,10 @@ static func place(
 
 	if eligible_rooms.is_empty():
 		return
+
+	# [C-refine] Scala il budget col numero di stanze (baseline 6) così i floor
+	# grandi/loopy non restano semivuoti. Cap a 2× per non esagerare.
+	budget = roundi(float(budget) * clampf(float(eligible_rooms.size()) / 5.0, 1.0, 2.5))
 
 	var per_room: int = budget / eligible_rooms.size()
 	var room_budgets: Array[int] = []
@@ -104,7 +119,13 @@ static func place(
 		var encounter_group: String = "f%d_r%d" % [floor_num, room_idx]
 
 		# ── Role-based encounter composition ─────────────────────────────────
-		var selected: Array       = _select_encounter_roles(rng, available, room_budget)
+		# [B.1] archetype_hint dalla stanza (es. GuardRoom → "bastion"), se presente.
+		var room_hint: String = ""
+		if room_idx < rooms_meta.size():
+			var rm_meta: DungeonRoom = rooms_meta[room_idx] as DungeonRoom
+			if rm_meta != null:
+				room_hint = rm_meta.archetype_hint
+		var selected: Array       = _select_encounter_roles_hinted(rng, available, room_budget, room_hint)
 		var archetype_name: String = str(selected[0]) if not selected.is_empty() else "generic"
 		var selected_roles: Array  = selected[1] as Array if not selected.is_empty() else []
 		var pool: Array = available if selected_roles.is_empty() else _filter_by_roles(available, selected_roles)
@@ -219,6 +240,38 @@ static func place(
 
 
 # ─── Role selection helpers ───────────────────────────────────────────────────
+
+## [B.1] Se `hint` è un archetipo valido e affordable, lo forza; altrimenti
+## ripiega sulla selezione casuale standard. Retro-compatibile (hint "" → random).
+static func _select_encounter_roles_hinted(rng: RandomNumberGenerator, available: Array, room_budget: int, hint: String) -> Array:
+	if hint != "":
+		for combo: Variant in ARCHETYPES:
+			var c: Array = combo as Array
+			if str(c[0]) == hint:
+				var roles: Array = c[1] as Array
+				if _archetype_affordable(available, roles, room_budget):
+					return [hint, roles.duplicate()]
+				break
+	return _select_encounter_roles(rng, available, room_budget)
+
+
+## True se tutti i ruoli dell'archetipo esistono nel pool e il costo minimo
+## complessivo rientra nel budget della stanza.
+static func _archetype_affordable(available: Array, roles: Array, room_budget: int) -> bool:
+	var role_min_cost: Dictionary = {}
+	for entry: Variant in available:
+		var e: Dictionary = entry as Dictionary
+		var role: String = str(e.get("role", "soldier"))
+		var cost: int = int(e["pressure_cost"])
+		if not role_min_cost.has(role) or cost < int(role_min_cost[role]):
+			role_min_cost[role] = cost
+	var need: int = 0
+	for r: Variant in roles:
+		if not role_min_cost.has(str(r)):
+			return false
+		need += int(role_min_cost[str(r)])
+	return need <= room_budget
+
 
 ## Returns [archetype_name, roles_array] for this room, or [] if no archetype is eligible.
 static func _select_encounter_roles(rng: RandomNumberGenerator, available: Array, room_budget: int) -> Array:

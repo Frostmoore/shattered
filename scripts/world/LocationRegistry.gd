@@ -483,6 +483,23 @@ func _OvConsts_WORLD_SIZE() -> int:
 	return OverworldConstants.WORLD_SIZE_TILES
 
 
+# [dungeon-redesign C.3] Ecoregione del sito (per scegliere il tema del dungeon).
+func _site_ecoregion(site_id: String) -> String:
+	if not WorldData.is_initialized:
+		return ""
+	var site: Site = WorldData.get_site_by_id(site_id)
+	if site == null:
+		return ""
+	var idx: int = site.position.y * _OvConsts_WORLD_SIZE() + site.position.x
+	if idx < 0 or idx >= WorldData.ecoregion.size():
+		return ""
+	var eco_enum: int = int(WorldData.ecoregion[idx])
+	var names: Array = OverworldConstants.ECOREGION_NAMES
+	if eco_enum >= 0 and eco_enum < names.size():
+		return str(names[eco_enum])
+	return ""
+
+
 # ─── Surface ruins ──────────────────────────────────────────────────────────
 # 25×25, alcune mura "rotte" + 3-4 chest, 1-2 nemici scheletro/zombie (rare).
 func _gen_surface_ruins(map_id: String, site_id: String, site: Site) -> MapData:
@@ -616,6 +633,23 @@ func _generate_site_dungeon(dungeon_prefix: String) -> void:
 	enemy_balance["boss_pressure_reserved"]  = boss_res
 	enemy_balance["elite_pressure_reserved"] = elite_res
 
+	# [dungeon-redesign C.3] Tema del dungeon (per-dungeon) + bias nemici per tema.
+	var eco_name: String = _site_ecoregion(site_id)
+	var theme: String = DungeonTheme.resolve(meta_rng, eco_name, danger_rating)
+	enemy_balance["theme"]             = theme
+	enemy_balance["ecoregion"]         = eco_name
+	enemy_balance["enemy_family_bias"] = DungeonTheme.family_bias(theme)
+
+	# [E.4] Vault + chiave cross-floor (1 per dungeon, opzionale). Il vault sta su un
+	# floor j≥2 (foglia off-path) e la chiave su un floor i<j → la chiave si trova
+	# SEMPRE prima della porta (anti-softlock). Deterministico (meta_rng).
+	if floor_count >= 2 and meta_rng.randf() < 0.6:
+		var vault_floor: int = meta_rng.randi_range(2, floor_count)
+		var key_floor: int   = meta_rng.randi_range(1, vault_floor - 1)
+		enemy_balance["vault_floor"]     = vault_floor
+		enemy_balance["vault_key_floor"] = key_floor
+		enemy_balance["vault_key_id"]    = "chiave_vault"
+
 	# Genera tutti i floor
 	var floors: Array = []
 	var floor_rng := RandomNumberGenerator.new()
@@ -671,7 +705,6 @@ func _generate(type: String, params: Dictionary) -> MapData:
 		"overworld": return OverworldGenerator.generate(params)
 		"village":   return VillageGenerator.generate(params)
 		"city":      return CityGenerator.generate(params)
-		"dungeon":   return DungeonGenerator.generate(params)
 		"building":  return BuildingGenerator.generate(params)
 		_:
 			push_error("LocationRegistry: unknown type: " + type)

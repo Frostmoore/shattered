@@ -1,6 +1,9 @@
 class_name ContentPlacer
 
-## Places non-enemy content: stairs, save point, chests, and doors.
+## Places non-enemy content: stairs, save point, chests.
+## [dungeon-redesign B] Le PORTE non sono più qui → `DoorPlacer` (un solo
+## proprietario). `rooms_meta` (Array[DungeonRoom] parallelo a `rooms`) abilita
+## i `content_tags` (es. `guaranteed_chest` nelle TreasureRoom).
 
 static func place(
 	rng: RandomNumberGenerator,
@@ -11,8 +14,9 @@ static func place(
 	exit_idx: int,
 	floor_num: int,
 	total_floors: int,
-	wall_set: Dictionary,
-	player_level: int = 1
+	player_level: int = 1,
+	rooms_meta: Array = [],
+	feeling: String = ""
 ) -> void:
 	var entrance_room: Rect2i = rooms[entrance_idx]
 	var exit_room: Rect2i     = rooms[exit_idx]
@@ -50,20 +54,32 @@ static func place(
 		for i: int in range(rooms.size()):
 			if i != entrance_idx and i != boss_idx and i != exit_idx:
 				save_eligible.append(i)
-		if save_eligible.is_empty():
-			save_eligible.append(entrance_idx)
-		var save_room_idx: int = save_eligible[rng.randi_range(0, save_eligible.size() - 1)]
+		# Stanza dedicata se c'è; altrimenti fallback alla entrance room (dungeon piccoli).
+		var save_room_idx: int = save_eligible[rng.randi_range(0, save_eligible.size() - 1)] if not save_eligible.is_empty() else entrance_idx
 		var save_room: Rect2i = rooms[save_room_idx]
-		var save_pos: Vector2i = save_room.position + Vector2i(save_room.size.x / 2, save_room.size.y / 2)
-		data.add_entity("save_point", "save_point_f%d" % floor_num, save_pos, {"label": "Falò"})
+		# Evita di piazzare il falò sopra una scala o un'entità già presente.
+		var save_pos: Vector2i = _free_tile_in_room(save_room, _occupied(data))
+		if save_pos != Vector2i(-1, -1):
+			data.add_entity("save_point", "save_point_f%d" % floor_num, save_pos, {"label": "Falò"})
 
-	# Chests: roll the total count for this floor from a level-weighted distribution
-	var chest_target: int = GameBalance.roll_chest_count(rng, player_level)
+	# ── Chest garantite nelle TreasureRoom (content_tags) ─────────────────────
+	var treasure_done: Dictionary = {}
+	for i: int in range(rooms.size()):
+		if i >= rooms_meta.size():
+			break
+		var rm: DungeonRoom = rooms_meta[i] as DungeonRoom
+		if rm != null and rm.content_tags.has("guaranteed_chest"):
+			var cpos: Vector2i = _free_tile_in_room(rooms[i], _occupied(data))
+			if cpos != Vector2i(-1, -1):
+				data.add_entity("chest", "chest_f%d_%d" % [floor_num, i], cpos, {})
+				treasure_done[i] = true
 
+	# ── Chest "normali": conteggio level-weighted, in stanze non critiche ─────
+	var chest_target: int = GameBalance.roll_chest_count(rng, player_level) + DungeonFeeling.chest_bonus(feeling)
 	if chest_target > 0:
 		var chest_eligible: Array[int] = []
 		for i: int in range(rooms.size()):
-			if i != entrance_idx and i != boss_idx and i != exit_idx:
+			if i != entrance_idx and i != boss_idx and i != exit_idx and not treasure_done.has(i):
 				chest_eligible.append(i)
 		# Fisher-Yates shuffle so chest rooms are random
 		for i: int in range(chest_eligible.size() - 1, 0, -1):
@@ -81,59 +97,29 @@ static func place(
 			)
 			data.add_entity("chest", "chest_f%d_%d" % [floor_num, room_idx], chest_pos, {})
 
-	# Doors at corridor entrances (30% chance per candidate tile)
-	_place_doors(rng, data, rooms, wall_set, floor_num)
 
-
-static func _place_doors(
-	rng: RandomNumberGenerator,
-	data: MapData,
-	rooms: Array[Rect2i],
-	wall_set: Dictionary,
-	floor_num: int
-) -> void:
-	var map_w: int = data.width
-	var map_h: int = data.height
-
-	# Occupied positions: stairs, save points, chests already placed
+## Insieme delle celle occupate (scale + entità già piazzate).
+static func _occupied(data: MapData) -> Dictionary:
 	var occupied: Dictionary = {}
-	for ent: Dictionary in data.entity_defs:
-		var raw_p: Dictionary = ent.get("pos", {}) as Dictionary
-		occupied[Vector2i(int(raw_p.get("x", -1)), int(raw_p.get("y", -1)))] = true
 	for trans: Dictionary in data.transitions:
 		var tp: Variant = trans.get("position")
 		if tp is Vector2i:
 			occupied[tp as Vector2i] = true
+	for ent: Dictionary in data.entity_defs:
+		var ep: Dictionary = ent.get("pos", {}) as Dictionary
+		occupied[Vector2i(int(ep.get("x", -1)), int(ep.get("y", -1)))] = true
+	return occupied
 
-	var placed_doors: Dictionary = {}
-	var door_uid_counter: int = 0
 
-	for room: Rect2i in rooms:
-		var rx0: int = room.position.x
-		var ry0: int = room.position.y
-		var rx1: int = rx0 + room.size.x - 1
-		var ry1: int = ry0 + room.size.y - 1
-
-		# Tiles just outside each room edge — walkable means a corridor enters here
-		var candidates: Array[Vector2i] = []
-		for x: int in range(rx0, rx1 + 1):
-			var north: Vector2i = Vector2i(x, ry0 - 1)
-			var south: Vector2i = Vector2i(x, ry1 + 1)
-			if north.y >= 0 and not wall_set.has(north) and not placed_doors.has(north) and not occupied.has(north):
-				candidates.append(north)
-			if south.y < map_h and not wall_set.has(south) and not placed_doors.has(south) and not occupied.has(south):
-				candidates.append(south)
-		for y: int in range(ry0, ry1 + 1):
-			var west: Vector2i = Vector2i(rx0 - 1, y)
-			var east: Vector2i = Vector2i(rx1 + 1, y)
-			if west.x >= 0 and not wall_set.has(west) and not placed_doors.has(west) and not occupied.has(west):
-				candidates.append(west)
-			if east.x < map_w and not wall_set.has(east) and not placed_doors.has(east) and not occupied.has(east):
-				candidates.append(east)
-
-		for door_pos: Vector2i in candidates:
-			if rng.randf() < 0.30:
-				data.add_entity("door", "door_f%d_%d" % [floor_num, door_uid_counter], door_pos, {})
-				door_uid_counter += 1
-				placed_doors[door_pos] = true
-				occupied[door_pos] = true
+## Cella libera dentro la stanza (centro se libero, altrimenti scan), evitando
+## le posizioni in `occupied`. Vector2i(-1, -1) se nessuna cella è libera.
+static func _free_tile_in_room(room: Rect2i, occupied: Dictionary) -> Vector2i:
+	var center: Vector2i = room.position + Vector2i(room.size.x / 2, room.size.y / 2)
+	if not occupied.has(center):
+		return center
+	for y: int in range(room.position.y, room.position.y + room.size.y):
+		for x: int in range(room.position.x, room.position.x + room.size.x):
+			var p := Vector2i(x, y)
+			if not occupied.has(p):
+				return p
+	return Vector2i(-1, -1)

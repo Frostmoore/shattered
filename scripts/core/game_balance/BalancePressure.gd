@@ -9,8 +9,11 @@ class_name BalancePressure
 ## calibrated to match the existing PRESSURE_BASE / PRESSURE_PER_FLOOR tables.
 
 # ─── Calibration (matches BalanceEnemy weighted tables at each danger level) ───
-const PRESSURE_BASE_BY_DANGER:      Array = [18, 26, 35, 46, 60, 78]
-const PRESSURE_PER_FLOOR_BY_DANGER: Array = [ 7, 10, 14, 19, 25, 33]
+# [dungeon-redesign C-refine] Densità mostri ~2.5× (i dungeon di Macro-C sono più
+# grandi → il vecchio budget li lasciava semivuoti). Vedi anche lo scaling per
+# numero stanze in EnemyPlacer e MAX_PER_ROOM_VALUES in BalanceEnemy.
+const PRESSURE_BASE_BY_DANGER:      Array = [45, 64, 86, 114, 148, 192]
+const PRESSURE_PER_FLOOR_BY_DANGER: Array = [17, 25, 35,  47,  62,  82]
 
 # Boss/elite budget reserved from total (currently 0 — boss is placed outside the
 # regular loop; will be non-zero once elite affixes are implemented in Phase 8)
@@ -51,7 +54,7 @@ static func _curve_weights(n: int, curve: String, rng: RandomNumberGenerator) ->
 		"rising":
 			# Each floor gets weight proportional to its depth (floor 1 lightest)
 			for i: int in range(n):
-				weights.append(float(i + 1))
+				weights.append(float(i) + 2.0)   # [C-refine] floor 1 non affamato
 		"flat":
 			for _i: int in range(n):
 				weights.append(1.0)
@@ -72,7 +75,7 @@ static func _curve_weights(n: int, curve: String, rng: RandomNumberGenerator) ->
 		_:
 			# Default: rising
 			for i: int in range(n):
-				weights.append(float(i + 1))
+				weights.append(float(i) + 2.0)   # [C-refine] floor 1 non affamato
 
 	var total_w: float = 0.0
 	for w: float in weights:

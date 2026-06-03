@@ -69,6 +69,17 @@ func change_map(location_id: String, spawn_position: Vector2i) -> void:
 
 	EventBus.map_changed.emit(location_id)
 
+	# [dungeon-redesign D.2] Annuncio del "level feeling" entrando in un piano di dungeon.
+	if data != null and data.type == "dungeon":
+		var dg: Dictionary = data.metadata.get("dungeon_gen", {}) as Dictionary
+		var feel_msg: String = DungeonFeeling.announce(str(dg.get("feeling", "")))
+		if feel_msg != "":
+			var fn := Notification.new()
+			fn.text     = feel_msg
+			fn.color    = Color(0.72, 0.66, 0.85)
+			fn.duration = 4.5
+			EventBus.notification_shown.emit(fn)
+
 
 func _update_city_id(location_id: String, data: MapData) -> void:
 	match data.type:

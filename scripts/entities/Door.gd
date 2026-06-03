@@ -5,15 +5,21 @@ var is_open: bool = false
 var door_uid: String = ""
 # {faction_id, min_rep, min_rank} — all optional; empty = no restriction
 var faction_requirement: Dictionary = {}
+# [E.4] Porta del vault: chiusa a chiave; serve `key_id` nell'inventario (consumata).
+var is_locked: bool = false
+var key_id: String = ""
 
 var _label: Label = null
 
 
 func setup(params: Dictionary) -> void:
 	door_uid = params.get("uid", "")
+	is_locked = bool(params.get("locked", false))
+	key_id    = str(params.get("key_id", ""))
 	if bool(params.get("open", false)):
 		is_open     = true
 		is_blocking = false
+		is_locked   = false   # già aperta in un caricamento precedente
 	var req_raw: Variant = params.get("faction_requirement", {})
 	if req_raw is Dictionary:
 		faction_requirement = (req_raw as Dictionary).duplicate()
@@ -30,6 +36,16 @@ func _ready() -> void:
 
 
 func interact(_player: Node) -> void:
+	# [E.4] Porta chiusa a chiave: serve la chiave (consumata all'apertura).
+	if is_locked:
+		if key_id != "" and Inventory.has_item(key_id):
+			Inventory.remove_item(key_id, 1)
+			is_locked = false
+			EventBus.notification_shown.emit(Notification.warning("Apri il forziere blindato con la chiave."))
+			open()
+		else:
+			EventBus.notification_shown.emit(Notification.warning("È sbarrato. Serve una chiave per aprirlo."))
+		return
 	if not _check_faction_access():
 		var fid: String   = str(faction_requirement.get("faction_id", ""))
 		var fname: String = FactionDisplay.get_display_name(fid) if fid != "" else "Fazione"

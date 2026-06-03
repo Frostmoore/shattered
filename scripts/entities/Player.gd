@@ -222,6 +222,11 @@ func _try_move(dir: Vector2i) -> void:
 				_action_done()
 			return
 		# Blocking entity (closed door, etc.) — use interact key to open/use
+		if entity_at is Breakable:
+			_last_action = Action.ATTACK
+			(entity_at as Breakable).break_prop(self)
+			_action_done()
+			return
 		if entity_at.is_blocking:
 			return
 
@@ -288,14 +293,28 @@ func _try_interact() -> void:
 		_use_save_point()
 		return
 	var dirs: Array[Vector2i] = [Vector2i(0,-1), Vector2i(0,1), Vector2i(-1,0), Vector2i(1,0)]
+	# Le interazioni "funzionali" (porte, casse, …) hanno PRIORITÀ sui prop di sola
+	# lettura (LoreProp): così un altare/iscrizione sul lato opposto non ti impedisce
+	# di aprire una porta adiacente. I prop testuali restano il fallback.
+	var lore_fallback: Node = null
 	for d: Vector2i in dirs:
 		var adj: Vector2i = grid_position + d
 		var entity_at: Node = map.get_entity_at(adj)
-		if entity_at != null and entity_at.has_method("interact"):
-			_last_action = Action.INTERACT
-			entity_at.interact(self)
-			_action_done()
-			return
+		if entity_at == null or not entity_at.has_method("interact"):
+			continue
+		if entity_at is LoreProp:
+			if lore_fallback == null:
+				lore_fallback = entity_at
+			continue
+		_last_action = Action.INTERACT
+		entity_at.interact(self)
+		_action_done()
+		return
+	if lore_fallback != null:
+		_last_action = Action.INTERACT
+		lore_fallback.interact(self)
+		_action_done()
+		return
 	# Check for corpse loot at adjacent tiles
 	for d: Vector2i in dirs:
 		var adj: Vector2i = grid_position + d

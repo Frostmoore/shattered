@@ -10,6 +10,13 @@ const C_PLAYER   := Color(1.0, 1.0, 1.0)
 const C_EXPLORED := Color(0.22, 0.22, 0.22)
 const C_EMPTY    := Color(0.0,  0.0,  0.0)
 
+# [minimap dungeon] layout esplorato: muri/pavimento + marcatori scale/falò.
+const C_DUN_WALL   := Color(0.20, 0.18, 0.24)
+const C_DUN_FLOOR  := Color(0.44, 0.41, 0.50)
+const C_STAIR_DOWN := Color(1.00, 0.55, 0.15)
+const C_STAIR_UP   := Color(0.40, 0.92, 0.45)
+const C_SAVE       := Color(0.40, 0.88, 0.95)
+
 # [redesign-v2 Fase 8] Overworld: usa ECOREGION_COLORS da WorldData
 const _OvConsts = preload("res://scripts/world/OverworldConstants.gd")
 const _SiteCls  = preload("res://scripts/world/Site.gd")
@@ -97,8 +104,39 @@ func refresh_image() -> void:
 	# [redesign-v2 Fase 8] Branch overworld: rendering colorato da WorldData.
 	if GameState.current_map_id == "overworld":
 		_refresh_image_overworld()
+		return
+	# [minimap dungeon] layout esplorato (muri/pavimento/scale) dal FOW della mappa.
+	var map: BaseMap = WorldManager.get_current_map()
+	if map != null and map.map_type == "dungeon":
+		_refresh_image_dungeon(map)
 	else:
 		_refresh_image_legacy()
+
+
+func _refresh_image_dungeon(map: BaseMap) -> void:
+	_image.fill(C_EMPTY)
+	var center: Vector2i = GameState.player_position
+	var half: int = TILE_RADIUS
+	for py: int in range(MAP_SIZE.y):
+		var ty: int = center.y + py - half
+		if ty < 0 or ty >= map.map_height:
+			continue
+		for px: int in range(MAP_SIZE.x):
+			var tx: int = center.x + px - half
+			if tx < 0 or tx >= map.map_width:
+				continue
+			var tile := Vector2i(tx, ty)
+			if map.is_tile_seen(tile) == 0:
+				continue   # FOW: solo tile esplorate
+			var col: Color = C_DUN_WALL if map.is_blocked_tile(tile) else C_DUN_FLOOR
+			var trans: Variant = map.get_transition_at(tile)
+			if trans != null:
+				col = C_STAIR_DOWN if str((trans as Dictionary).get("stair_type", "")) == "down" else C_STAIR_UP
+			elif map.has_save_point_at(tile):
+				col = C_SAVE
+			_image.set_pixel(px, py, col)
+	_image.set_pixel(half, half, C_PLAYER)
+	_texture.update(_image)
 
 
 func _refresh_image_legacy() -> void:

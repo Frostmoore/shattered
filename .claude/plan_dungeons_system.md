@@ -1,7 +1,9 @@
 # Piano: Dungeons System
 
-**Stato**: Da implementare — refactor del sistema dungeon esistente + supporto multi-dungeon.  
-**Dipendenze**: WorldSaveManager ✓, LocationRegistry ✓, FloorGenerator ✓, CampingSystem (usa dungeon_id).
+> ⚠️ **SUPERSEDED dal redesign SPD-style (2026-06)** → vedi **`plan_dungeon_redesign.md`** (macro-fasi A→F, **COMPLETO**). La generazione dungeon è stata riscritta: pipeline Initialize→Build→Paint, builder di topologia (Loop/Line/Bsp/Template), tile-grid a livelli + painter tematici, special/segrete/vault/props/flavor-text, persistenza stato, validator anti-softlock + metriche. Questo file resta come storico; i riferimenti a CampingSystem sono obsoleti (sistema rimosso).
+
+**Stato**: ✅ Sostituito dal redesign (vedi sopra).  
+**Dipendenze**: WorldSaveManager ✓, LocationRegistry ✓, FloorGenerator ✓ (v2 redesign).
 
 ---
 

@@ -48,6 +48,7 @@ const TILE_DEFS: Array[Dictionary] = [
 	{"id": "loot",          "title": "LOOT / ITEM",    "color": Color(0.08, 0.28, 0.14)},
 	{"id": "bisogni",       "title": "BISOGNI",        "color": Color(0.38, 0.18, 0.04)},
 	{"id": "overworld",     "title": "OVERWORLD",      "color": Color(0.06, 0.32, 0.20)},
+	{"id": "dungeon",       "title": "DUNGEON",        "color": Color(0.10, 0.10, 0.16)},
 ]
 
 # ── Stato UI ─────────────────────────────────────────────────────────────────
@@ -134,6 +135,10 @@ func _ready() -> void:
 	_add_section("overworld_status", "Status",     _sections_grids["overworld"])
 	_add_section("overworld_chunks", "ChunkStats", _sections_grids["overworld"])
 	_build_overworld_tools(_tile_bodies["overworld"])
+
+	# ── DUNGEON ───────────────────────────────────────────────────────────────
+	_add_section("dungeon_info", "Dungeon", _sections_grids["dungeon"])
+	_build_dungeon_tools(_tile_bodies["dungeon"])
 
 	_refresh()
 
@@ -457,6 +462,7 @@ func _refresh(_arg: Variant = null) -> void:
 	# [redesign-v2 Fase 4] _update_needs() rimosso
 	_update_overworld_status()
 	_update_overworld_chunks()
+	_update_dungeon()
 
 
 # ── Status bar ────────────────────────────────────────────────────────────────
@@ -1894,6 +1900,48 @@ func _on_show_world_viewer() -> void:
 		_world_viewer = ViewerScript.new()
 		get_tree().root.add_child(_world_viewer)
 	_world_viewer.call("open")
+
+
+# ── Dungeon (dungeon-redesign A.2) ────────────────────────────────────────────
+
+var _dungeon_viewer: CanvasLayer = null
+
+func _on_show_dungeon_viewer() -> void:
+	if _dungeon_viewer == null or not is_instance_valid(_dungeon_viewer):
+		var ViewerScript = load("res://scripts/debug/DungeonViewer.gd")
+		_dungeon_viewer = ViewerScript.new()
+		get_tree().root.add_child(_dungeon_viewer)
+	_dungeon_viewer.call("open")
+
+
+func _update_dungeon() -> void:
+	var sec = _sections.get("dungeon_info", null) as DebugSection
+	if sec == null:
+		return
+	var mid: Variant = GameState.get("current_map_id")
+	var map_id: String = str(mid) if mid != null else ""
+	var is_dungeon: bool = map_id.find("_floor_") != -1
+	sec.update([
+		"[b]Mappa corrente[/b]: %s" % (map_id if map_id != "" else "—"),
+		"[b]In dungeon[/b]: %s" % ("sì" if is_dungeon else "no"),
+		"[i]'Show Dungeon': genera/ispeziona un dungeon da seed (validazione + metriche).[/i]",
+	])
+
+
+func _build_dungeon_tools(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var btn := Button.new()
+	btn.text = "Show Dungeon"
+	btn.add_theme_font_size_override("font_size", 10)
+	btn.pressed.connect(_on_show_dungeon_viewer)
+	row.add_child(btn)
+	var hint := Label.new()
+	hint.text = "Genera e ispeziona un dungeon da seed (con validazione)."
+	hint.add_theme_font_size_override("font_size", 9)
+	hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65))
+	row.add_child(hint)
 
 
 func _update_overworld_status() -> void:

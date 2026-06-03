@@ -1,0 +1,22 @@
+{
+  "_comment": "Template d'esempio per dungeon handcrafted/quest (D.4). Layout fisso: entrance → hub centrale → corridoio → boss → exit; treasure e shrine su rami laterali opzionali. Usato impostando enemy_balance['template']='example_crossroads'. rect=[x,y,w,h]; connections=coppie di indici nell'array rooms.",
+  "width": 46,
+  "height": 30,
+  "rooms": [
+    { "rect": [2, 12, 8, 6],  "role": "entrance" },
+    { "rect": [14, 11, 8, 8], "role": "standard" },
+    { "rect": [16, 2, 7, 6],  "role": "treasure", "content_tags": ["guaranteed_chest"] },
+    { "rect": [16, 21, 7, 6], "role": "shrine",   "content_tags": ["altar"] },
+    { "rect": [26, 12, 7, 6], "role": "standard" },
+    { "rect": [34, 10, 9, 9], "role": "boss",     "archetype_hint": "bastion" },
+    { "rect": [34, 21, 8, 6], "role": "exit" }
+  ],
+  "connections": [
+    [0, 1],
+    [1, 2],
+    [1, 3],
+    [1, 4],
+    [4, 5],
+    [5, 6]
+  ]
+}

@@ -12,6 +12,10 @@ var open_entity_uids: Array[String] = []
 var fog_of_war: PackedByteArray = PackedByteArray()
 # Corpse positions: [{x, y, color: [r,g,b,a]}, ...]
 var corpse_defs: Array[Dictionary] = []
+# [dungeon-redesign E.1] Stato per-uid mutabile generico: uid → { key: value, ... }
+# (es. "discovered" segrete, "unlocked" vault, stati futuri). "destroyed" passa
+# invece per dead_entity_uids (meccanismo skip-on-load esistente).
+var entity_states: Dictionary = {}
 
 
 func serialize() -> Dictionary:
@@ -24,6 +28,7 @@ func serialize() -> Dictionary:
 		"open_doors":        open_entity_uids.duplicate(),
 		"fog_of_war":        fog_of_war.hex_encode(),
 		"corpses":           corpse_defs.duplicate(true),
+		"entity_states":     entity_states.duplicate(true),
 	}
 
 
@@ -63,5 +68,12 @@ static func deserialize(data: Dictionary) -> LocationState:
 		for cd: Variant in (raw_corpses as Array):
 			if cd is Dictionary:
 				state.corpse_defs.append(cd as Dictionary)
+
+	var raw_estates: Variant = data.get("entity_states", {})
+	if raw_estates is Dictionary:
+		for uid: Variant in (raw_estates as Dictionary):
+			var st: Variant = (raw_estates as Dictionary)[uid]
+			if st is Dictionary:
+				state.entity_states[str(uid)] = (st as Dictionary).duplicate(true)
 
 	return state

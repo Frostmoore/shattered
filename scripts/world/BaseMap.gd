@@ -10,6 +10,11 @@ var _blocked_tiles: Dictionary = {}
 var _transitions: Array[Dictionary] = []
 var _entities: Array = []
 var _entity_uids: Dictionary = {}        # entity node → spawn uid string
+# [E.1] uid → { key: value } stato per-uid caricato dal LocationState, applicato in
+# `_add_entity` su nodi con `apply_state()` (es. segrete scoperte, vault sbloccati).
+var _loaded_entity_states: Dictionary = {}
+# [E.3] porte segrete sulla mappa, per la scoperta passiva per prossimità.
+var _secret_doors: Array = []
 var _save_point_positions: Array[Vector2i] = []
 var _map_data: MapData = null            # kept for enemy respawn
 var _player: Player = null
@@ -69,6 +74,7 @@ func populate(data: MapData, state: LocationState) -> void:
 		dead_uids       = state.dead_entity_uids
 		open_door_uids  = state.open_entity_uids
 		saved_positions = state.entity_positions
+		_loaded_entity_states = state.entity_states   # [E.1] stato per-uid → apply_state in _add_entity
 		# Restore fog of war
 		if state.fog_of_war.size() == tile_count:
 			_seen_tiles = state.fog_of_war.duplicate()
@@ -108,6 +114,34 @@ func populate(data: MapData, state: LocationState) -> void:
 	_inject_world_persistent_entities()
 
 
+# [dungeon-redesign C.1] Valore tile più in alto (z-index) per la cella, o -1 se
+# non ci sono tile_layers (→ il renderer usa il tema binario). Layer 0 = base
+# (sempre reale); layer >0 = overlay (0 = trasparente).
+func get_top_tile(x: int, y: int) -> int:
+	if _map_data == null or _map_data.tile_layers.is_empty():
+		return -1
+	var idx: int = y * map_width + x
+	for li: int in range(_map_data.tile_layers.size() - 1, -1, -1):
+		var layer: PackedByteArray = _map_data.tile_layers[li]
+		if idx < 0 or idx >= layer.size():
+			continue
+		var v: int = layer[idx]
+		if li == 0 or v != 0:
+			return v
+	return -1
+
+
+# [sprite] Valore del SOLO layer base (terreno: pavimenti/muri/voragine); -1 se assente.
+func get_base_tile(x: int, y: int) -> int:
+	if _map_data == null or _map_data.tile_layers.is_empty():
+		return -1
+	var layer: PackedByteArray = _map_data.tile_layers[0]
+	var idx: int = y * map_width + x
+	if idx < 0 or idx >= layer.size():
+		return -1
+	return layer[idx]
+
+
 func _spawn_entity(def: Dictionary, uid: String, open_door_uids: Array[String] = []) -> void:
 	var kind: String       = def.get("kind", "")
 	var raw_pos: Dictionary = def.get("pos", {"x": 0, "y": 0}) as Dictionary
@@ -142,6 +176,37 @@ func _spawn_entity(def: Dictionary, uid: String, open_door_uids: Array[String] =
 			chest.setup(params)
 			_add_entity(chest, pos, uid)
 
+		# [dungeon-redesign D.3] props testuali read-only (altare/iscrizione/tomba)
+		"altar", "inscription", "tomb":
+			var prop: LoreProp = LoreProp.new()
+			prop.prop_kind = kind
+			prop.setup(params)
+			_add_entity(prop, pos, uid)
+
+		# [dungeon-redesign E.2] props rompibili (barile/cassa)
+		"barrel", "crate":
+			var br: Breakable = Breakable.new()
+			br.setup(params)
+			br.prop_kind  = kind
+			br.entity_uid = uid
+			_add_entity(br, pos, uid)
+
+		# [dungeon-redesign E.3] porta segreta (finto muro → scoperta passiva)
+		"secret_door":
+			var sd: SecretDoor = SecretDoor.new()
+			sd.setup(params)
+			sd.door_uid = uid
+			_add_entity(sd, pos, uid)
+			_secret_doors.append(sd)
+
+		# [dungeon-redesign E.4] chiave del vault (raccogli con interact → inventario)
+		"vault_key":
+			var vk: VaultKey = VaultKey.new()
+			var vkp: Dictionary = params.duplicate()
+			vkp["uid"] = uid
+			vk.setup(vkp)
+			_add_entity(vk, pos, uid)
+
 		"post_station":
 			var ps: Node = (load("res://scripts/entities/PostStation.gd") as GDScript).new()
 			ps.call("setup", params)
@@ -152,7 +217,9 @@ func _spawn_entity(def: Dictionary, uid: String, open_door_uids: Array[String] =
 			amb.call("setup", params)
 			_add_entity(amb, pos, uid)
 
-		"light_source":
+		# [dungeon-redesign] torce dei dungeon = sorgenti di luce montate sui muri
+		# (la sprite la disegna MapRenderer; qui registriamo solo la luce).
+		"light_source", "torch":
 			var raw_col: Array = params.get("color", [1.0, 0.82, 0.20]) as Array
 			var lc: Color = Color(float(raw_col[0]), float(raw_col[1]), float(raw_col[2]))
 			_light_sources.append({"pos": pos, "radius": int(params.get("radius", 3)), "color": lc})
@@ -203,6 +270,11 @@ func save_location_state() -> void:
 	var state := LocationState.new()
 	state.location_id = map_id
 	state.visited = true
+	# [E.1] Carry-forward dello stato per-uid generico (marks fatte durante il gioco);
+	# i nodi vivi lo rinfrescano sotto (fonte di verità all'uscita).
+	var prev: LocationState = LocationRegistry.get_state(map_id)
+	if prev != null:
+		state.entity_states = prev.entity_states.duplicate(true)
 
 	for entity_node: Variant in _entity_uids:
 		var uid: String = str(_entity_uids[entity_node])
@@ -212,6 +284,13 @@ func save_location_state() -> void:
 		var e: Node = entity_node as Node
 		if e == null:
 			continue
+		# [E.1] stato per-uid generico dai nodi vivi (segrete scoperte, vault sbloccati…).
+		if e.has_method("get_persistent_state"):
+			var est: Dictionary = e.call("get_persistent_state")
+			if est.is_empty():
+				state.entity_states.erase(uid)
+			else:
+				state.entity_states[uid] = est
 		# Doors: track open state
 		if e is Door:
 			if (e as Door).is_open:
@@ -380,6 +459,29 @@ func mark_entity_dead_for_save(uid: String) -> void:
 		state.dead_entity_uids.append(uid)
 
 
+# [E.1] API GENERICA di stato per-uid: persiste subito nel registry (sopravvive
+# a re-entry e a un save a metà mappa). `destroyed` delega al meccanismo esistente
+# (dead_entity_uids → l'entità non viene ricreata); ogni altra chiave finisce in
+# `entity_states` → applicata in spawn via `apply_state()` (entità ricreata nello
+# stato giusto). Chiamata da props rompibili (E.2), segrete (E.3), vault (E.4).
+func mark_entity_state(uid: String, key: String, value: Variant) -> void:
+	if uid == "":
+		return
+	var state: LocationState = LocationRegistry.get_state(map_id)
+	if state == null:
+		state = LocationState.new()
+		state.location_id = map_id
+		state.visited = true
+		LocationRegistry.set_state(map_id, state)
+	if key == "destroyed" and bool(value):
+		if not state.dead_entity_uids.has(uid):
+			state.dead_entity_uids.append(uid)
+		return
+	if not state.entity_states.has(uid):
+		state.entity_states[uid] = {}
+	(state.entity_states[uid] as Dictionary)[key] = value
+
+
 # ── Enemy respawn ─────────────────────────────────────────────────────────────
 
 func respawn_non_boss_enemies() -> void:
@@ -429,6 +531,9 @@ func _add_entity(entity: Node, pos: Vector2i, uid: String = "") -> void:
 	add_child(entity)
 	entity.grid_position = pos
 	entity.snap_to_grid()
+	# [E.1] applica lo stato per-uid salvato (segrete scoperte, vault sbloccati, …).
+	if uid != "" and _loaded_entity_states.has(uid) and entity.has_method("apply_state"):
+		entity.call("apply_state", (_loaded_entity_states[uid] as Dictionary))
 
 
 # ── Fog of War / Field of View ────────────────────────────────────────────────
@@ -437,6 +542,19 @@ func _on_player_moved(_pos: Vector2i) -> void:
 	if map_width == 0 or map_height == 0:
 		return
 	_compute_fov(GameState.player_position, _get_player_fov_radius())
+	_reveal_secret_doors_near(GameState.player_position)
+
+
+# [E.3] Scoperta passiva delle porte segrete: rivela quelle entro RADIUS dal player.
+const SECRET_REVEAL_RADIUS: int = 1
+
+func _reveal_secret_doors_near(ppos: Vector2i) -> void:
+	for sd: Variant in _secret_doors:
+		if not is_instance_valid(sd) or bool(sd.get("discovered")):
+			continue
+		var dp: Vector2i = sd.grid_position
+		if absi(dp.x - ppos.x) <= SECRET_REVEAL_RADIUS and absi(dp.y - ppos.y) <= SECRET_REVEAL_RADIUS:
+			sd.call("reveal")
 
 
 func toggle_lights() -> void:

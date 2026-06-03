@@ -8,7 +8,9 @@
 
 - ✅ **Completi**: Time (flavor only), Overworld v2 (400×400), Dungeons (scopi correnti), Local Map (centrale), **Crafting**, Class System (A–L + branching + UI tree), **Sistema Abilità / Magic v5**, Item base (0–9), Enemy (30), Faction (13 attive), Quest base + **Adventurer's Guild** (quest procedurali).
 - 🟡 **Quasi**: Crime System (solo omicidio NPC — alcune voci pending).
-- 🔜 **Prossimi grossi pezzi**: **Item System — attributi personaggio** (STR/DEX/INT/VIT/WIL) → NPC Fase 2 → Vendor (economia) → Quest espansioni.
+- ✅ **Redesign generazione dungeon COMPLETO** (SPD-style, `plan_dungeon_redesign.md` — macro-fasi **A→F tutte ✅**): pipeline Initialize→Build→Paint · builder Loop/Line/Bsp/Template/**FigureEight** · tile-grid a livelli+temi (acqua/vegetazione/voragini organiche stile `Patch.generate`)+muri interni · contenuto gen-time (shrine/feelings/altari+flavor-text/quest TemplateBuilder) · stato&persistenza (props rompibili/segrete/vault+chiave cross-floor) · validator **anti-softlock**+metriche. Harness 0 violazioni/193 floor. *(resta solo: playtest in-game D/E save/load)* → **sblocca il balance numerico**.
+- 🔝 **In corso / prossimo**: **Item System — attributi personaggio** (STR/DEX/INT/VIT/WIL) e/o **balance numerico** abilità/classi (ora sbloccato dal dungeon system completo).
+- 🔜 **Poi**: **Item System — attributi personaggio** (STR/DEX/INT/VIT/WIL) → NPC Fase 2 → Vendor (economia) → Quest espansioni.
 - ⏳ **Bloccato di proposito**: balance numerico abilità/classi (serve un Dungeon System "completo del tutto").
 - ⛔ **Rimossi dallo scope** (vedi sezione sotto): Needs, Camping, Travel, Mount, Weather meccanico.
 
@@ -29,6 +31,16 @@
 ---
 
 ## 1. Sistemi da implementare (ordine per dipendenze)
+
+- [~] **🔝 Redesign generazione procedurale dungeon** *(plan_dungeon_redesign.md — SPD-style, macro-fasi A→F)*
+  Pipeline Initialize→Build→Paint, stanze tipizzate, builder di topologia (loop/figure-8), tile-grid a livelli (vocab City Builder) + painter tematici, special/secret/vault/quest rooms + props/flavor-text, tooling+validator. **Backwards-compatible** (firma `FloorGenerator.generate` + `MapData` + stack enemy/loot invariati; persistenza deterministica nel mondo).
+  - [x] **Macro-A** — Fondamenta & tooling: pipeline a fasi (`DungeonRoom`/`DungeonConnection`/`BspBuilder`/`BasePainter`), `FloorGenerator` v2 byte-identico, `DungeonValidator` + `DungeonViewer` (DebugScreen tile DUNGEON) + harness headless. Compile-clean · **validator 0 violazioni/50 seed (129 floor)** · fix bug pre-esistente falò-su-scala (`ContentPlacer`). *(playtest dungeon reale in-game da fare)*
+  - [x] **Macro-B** — Topologia & stanze: `LoopBuilder` (griglia/anello, no-overlap), room types treasure/guard (`RoomInitializer`), `DoorPlacer` (porte su connessioni), `EnemyPlacer`/`ContentPlacer` hint+guaranteed-chest. Rimosso `DungeonGenerator` legacy. Harness 0 violazioni/129 floor. *(playtest in-game da fare)*
+  - [x] **Macro-C** — Estetica & temi: tile-grid a livelli (`tile_layers` z-index, vocab City Builder, RLE+round-trip) + `MapRenderer` gated, `TileVocabulary`, `ThemePainter` (cave/crypt/ruin/tower), `DungeonTheme`, `LineBuilder`, retune `BalanceDungeon` (più grandi/più piani). Harness 0 violazioni/193 floor. **+ C-refine** (feedback): densità mostri ~2.5-3×, palette tema distinte + acqua/rampicanti/**chasm** bloccanti. **+ C-refine 2**: acqua/vegetazione/voragine ora **organiche** via port di `Patch.generate` SPD (noise+cellular-automata→blob connessi, variante per vicini); harness blob 6-15/100-300 celle, 0 violazioni/193 floor. **+ C-refine 3**: acqua/chasm in **tutti i temi** (water 100% floor, chasm 26-85%), fill+smoothing più alti (meno sparso), chasm su stanze medie 1-3 pit, + **muri interni** "non portanti" con varco (BFS connettività). 0 violazioni/193 floor.
+  - [x] **Macro-D** — Contenuto gen-time: special su branch (`RoomInitializer` + shrine + `_critical_path`), **level feelings** (`DungeonFeeling` none/large/lush/flooded/dark, modula sizing/painter/loot, annuncio in `WorldManager`), **props testuali** altari/iscrizioni/tombe (`LoreProp` + `FlavorText` da `data/dungeon/flavor_text/*.json` no-repeat seeded + `PropPlacer`), **quest dungeon** (`TemplateBuilder` + `data/dungeon/templates/*.json`). Harness 0 violazioni/193 floor + template 0 issues. *(D.4 capability pronta, nessun quest la usa ancora)*
+  - [x] **Macro-E** — Stato interattivo & persistenza: **E.1** fondazione (`LocationState.entity_states` + `mark_entity_state`/`apply_state`/`get_persistent_state`, round-trip JSON PASS), **E.2** props rompibili (`Breakable` bump-to-break, non respawnano), **E.3** segrete (`SecretDoor` scoperta passiva, strict off-path, solo ricompense), **E.4** vault+chiave cross-floor (`LocationRegistry` decide j≥2/i<j, `VaultKey`+`Door` locked con `chiave_vault`, anti-softlock by-construction). Harness 0 violazioni/193 floor + persistence/vault PASS. *(playtest save/load in-game da fare)*
+  - [x] **Macro-F** — Validazione & rifinitura: `DungeonValidator` completo (special raggiungibili · **anti-softlock**: porte locked/secret mai sulla critical path, nessuna chiave in segreta · `validate_dungeon` cross-floor chiave-prima-della-porta), `DungeonViewer` mostra vault+entità D/E, `_metrics_report` (min/avg/max), **`FigureEightBuilder`** (topologia a 8, figure8=49/193 floor). 0 violazioni/193 floor con tutto attivo.
+  - **🎉 REDESIGN DUNGEON COMPLETO (A→F)**. Builder: Loop/Line/Bsp/Template/FigureEight. Resta solo: playtest in-game D/E (save/load props/segrete/vault). **Sblocca il balance numerico.**
 
 - [ ] **Item System — attributi personaggio** *(plan_item_system.md)*
   STR/DEX/INT/VIT/WIL che scalano le stat. **Prerequisito** per: bilanciamento classi Tier 4–6, Licenza di Classe, requisiti-attributo sugli item, affissi con requisiti. Dipende da Class System (fatto).
@@ -93,6 +105,7 @@
 - [x] **Dungeons System** *(plan_dungeons_system.md — scopi correnti, redesign-11)*
   Per-site lazy generation, `dungeon_<site>_floor_<n>`, dungeon_entrance bridge (cave_mouth/surface_ruin/abandoned_mine), balance per signoria/danger_rating.
   → Rivedere: typing per ecoregion (cave/crypt/tower); `dungeon_bosses_defeated` dict per quest reward. **Il "completo del tutto" qui sblocca il balance abilità/classi.**
+  → 🔧 **Redesign generazione layout in corso** (macro-fasi A→F): `plan_dungeon_redesign.md`. **Macro-A ✅** (pipeline a fasi + tooling, compile-clean). Vedi §1.
 
 - [x] **Local Map System** *(plan_local_map_system.md — CENTRALE, redesign-12/16h/16i)*
   Wild sites procedurali (bandit_camp/creature_lair/surface_ruins), encounter di esplorazione (5%/step, cooldown 8), template manuali dal CityBuilder (settlement/city), dungeon entrance.
@@ -134,7 +147,9 @@
 - [ ] **Più template local map** — varietà insediamenti/wild (5–8 per tipo).
 - [ ] **Drop prestazioni minimappa** — controllare e profilare.
 - [ ] **Comportamento cadaveri** — per lootare si deve stare *sopra* il tile, non accanto.
+- [ ] **FOV dungeon** — Il FOV nel dungeon deve essere a gradiente, non a celle.
 - [ ] **Abilità — rifiniture opzionali** *(plan_magic_system.md, non bloccanti)*: UI loadout panel (L) + buff panel (B); level-up popup grafico (ora solo notification); pan/zoom del branch tree (ora statico/scrollabile); costo `charges` in `_pay_cost` (nessun content lo usa).
+- [ ] **Schermata abilità** — Sistemare la schermata delle abilità in modo da poter assegnare le abilità delle nuove classi.
 
 ---
 

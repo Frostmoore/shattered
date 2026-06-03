@@ -1,0 +1,21 @@
+{
+  "_comment": "Testi flavor per gli ALTARI (kind=altar, stanze shrine). Read-only. Scelti a caso senza ripetizioni per dungeon. Aggiungine quanti vuoi.",
+  "texts": [
+    "L'altare è gelido al tatto. Un sussurro senza parole ti attraversa la mente.",
+    "Incisioni consumate raffigurano mani tese verso un sole spezzato.",
+    "Offerte rinsecchite giacciono sulla pietra: fiori, ossa, monete annerite.",
+    "Una voce lontana sembra ringraziarti, anche se non hai lasciato nulla.",
+    "Cera colata in mille rivoli ha sigillato la base dell'altare.",
+    "Sul ripiano, l'impronta di qualcosa che è stato portato via in fretta.",
+    "Il simbolo scolpito non appartiene a nessun dio che conosci.",
+    "Quando ti avvicini, l'aria sa di incenso bruciato secoli fa.",
+    "Una preghiera è incisa così a fondo da aver spezzato la pietra.",
+    "Macchie scure colano dal calice rovesciato: non osi annusarle.",
+    "Per un istante ti pare che la statua dietro l'altare abbia mosso gli occhi.",
+    "Qualcuno ha graffiato sull'altare: «Non ascolta più».",
+    "Piccole ossa di uccello sono disposte in cerchio perfetto.",
+    "L'altare trema appena, come se qualcosa respirasse sotto il pavimento.",
+    "Una corona di ferro arrugginito attende un capo che non tornerà.",
+    "Il silenzio attorno all'altare è più pesante che nel resto del luogo."
+  ]
+}

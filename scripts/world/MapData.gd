@@ -10,6 +10,13 @@ var entity_defs: Array[Dictionary] = []   # {kind, uid, pos, params}
 var metadata: Dictionary = {}
 var player_start: Vector2i = Vector2i(1, 1)  # default spawn when entering this map
 
+# [dungeon-redesign C.1] Tile-grid a livelli (z-index). Ogni layer è una griglia
+# width*height (indice = y*width+x) di valori `categoria*16+variante` (vocabolario
+# City Builder). Layer 0 = terreno base; layer >0 = overlay (0 = trasparente).
+# OPZIONALE: vuoto → il renderer usa il tema binario (mappe esistenti invariate).
+# La COLLISIONE resta da `walls` (cosmetico): vedi MapRenderer/TileVocabulary.
+var tile_layers: Array[PackedByteArray] = []
+
 
 func add_border_walls() -> void:
 	for x: int in range(width):
@@ -72,6 +79,8 @@ func serialize() -> Dictionary:
 		# [redesign-v2 Fase 10 hotfix2] player_start serializzato per preservare lo
 		# spawn point dopo save/load (importante per dungeon prebuilt).
 		"player_start": {"x": player_start.x, "y": player_start.y},
+		# [C.1] tile-grid a livelli, RLE-encoded (vuoto → assente alla riapertura)
+		"tile_layers": _serialize_tile_layers(),
 	}
 
 
@@ -116,4 +125,50 @@ static func from_dict(d: Dictionary) -> MapData:
 				int((raw_ps as Dictionary).get("x", 1)),
 				int((raw_ps as Dictionary).get("y", 1)))
 
+	# [C.1] tile-grid a livelli (RLE)
+	var raw_tl: Variant = d.get("tile_layers", [])
+	if raw_tl is Array:
+		var n: int = data.width * data.height
+		for layer_v: Variant in (raw_tl as Array):
+			if layer_v is Array:
+				data.tile_layers.append(_rle_decode(layer_v as Array, n))
+
 	return data
+
+
+# ── Tile-grid serialization (RLE flat: [val, count, val, count, ...]) ──────────
+
+func _serialize_tile_layers() -> Array:
+	var out: Array = []
+	for layer: PackedByteArray in tile_layers:
+		out.append(_rle_encode(layer))
+	return out
+
+
+static func _rle_encode(layer: PackedByteArray) -> Array:
+	var out: Array = []
+	var i: int = 0
+	var n: int = layer.size()
+	while i < n:
+		var v: int = layer[i]
+		var c: int = 1
+		while i + c < n and layer[i + c] == v:
+			c += 1
+		out.append(v)
+		out.append(c)
+		i += c
+	return out
+
+
+static func _rle_decode(rle: Array, expected: int) -> PackedByteArray:
+	var out: PackedByteArray = PackedByteArray()
+	var i: int = 0
+	while i + 1 < rle.size():
+		var v: int = int(rle[i])
+		var c: int = int(rle[i + 1])
+		for _k: int in range(c):
+			out.append(v)
+		i += 2
+	if expected > 0 and out.size() != expected:
+		out.resize(expected)
+	return out

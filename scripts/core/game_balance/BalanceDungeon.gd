@@ -15,22 +15,22 @@ class_name BalanceDungeon
 ##      huge  │   0 %     2 %      7 %     30 %
 
 const DUNGEON_SIZE_CATEGORIES: Array = [
-	{ "label": "tiny",   "width_min":  35, "width_max":  50, "height_min": 25, "height_max":  38 },
-	{ "label": "small",  "width_min":  48, "width_max":  65, "height_min": 36, "height_max":  50 },
-	{ "label": "medium", "width_min":  63, "width_max":  82, "height_min": 48, "height_max":  65 },
-	{ "label": "large",  "width_min":  80, "width_max": 105, "height_min": 62, "height_max":  82 },
-	{ "label": "huge",   "width_min": 100, "width_max": 130, "height_min": 78, "height_max": 100 },
+	{ "label": "tiny",   "width_min":  46, "width_max":  58, "height_min": 34, "height_max":  44 },
+	{ "label": "small",  "width_min":  58, "width_max":  74, "height_min": 44, "height_max":  56 },
+	{ "label": "medium", "width_min":  74, "width_max":  96, "height_min": 56, "height_max":  74 },
+	{ "label": "large",  "width_min":  96, "width_max": 122, "height_min": 72, "height_max":  94 },
+	{ "label": "huge",   "width_min": 120, "width_max": 150, "height_min": 90, "height_max": 116 },
 ]
 
 const DUNGEON_SIZE_WEIGHT_LEVELS: Array = [1, 10, 25, 50]
 
 const DUNGEON_SIZE_WEIGHT_TABLE: Array = [
 	#  lvl1  lvl10  lvl25  lvl50
-	[  50,   25,    10,     5  ],  # tiny
-	[  35,   35,    20,    10  ],  # small
-	[  12,   28,    35,    20  ],  # medium
-	[   3,   10,    28,    35  ],  # large
-	[   0,    2,     7,    30  ],  # huge
+	[  25,   12,     5,     2  ],  # tiny
+	[  40,   33,    18,     8  ],  # small
+	[  25,   35,    35,    22  ],  # medium
+	[   8,   16,    30,    38  ],  # large
+	[   2,    4,    12,    30  ],  # huge
 ]
 
 # ─── BSP Room Placement ───────────────────────────────────────────────────────
@@ -80,18 +80,19 @@ const CORRIDOR_LOOP_MAX: float = 0.45
 ##        5 │   2 %     8 %     18 %     30 %
 ##        6 │   0 %     2 %      7 %     25 %
 
-const DUNGEON_FLOORS_MIN: int = 2
-const DUNGEON_FLOORS_MAX: int = 6  # must equal FLOORS_MIN + FLOOR_WEIGHT_TABLE.size() - 1
+const DUNGEON_FLOORS_MIN: int = 3
+const DUNGEON_FLOORS_MAX: int = 8  # must equal FLOORS_MIN + FLOOR_WEIGHT_TABLE.size() - 1
 
 const FLOOR_WEIGHT_LEVELS: Array = [1, 10, 25, 50]
 
 const FLOOR_WEIGHT_TABLE: Array = [
 	#  lvl1  lvl10  lvl25  lvl50
-	[  60,   35,    15,     5  ],  # 2 floors
-	[  30,   35,    30,    15  ],  # 3 floors
-	[   8,   20,    30,    25  ],  # 4 floors
-	[   2,    8,    18,    30  ],  # 5 floors
-	[   0,    2,     7,    25  ],  # 6 floors
+	[  50,   30,    12,     5  ],  # 3 floors
+	[  30,   35,    28,    12  ],  # 4 floors
+	[  14,   22,    30,    22  ],  # 5 floors
+	[   5,   10,    18,    28  ],  # 6 floors
+	[   1,    2,     9,    22  ],  # 7 floors
+	[   0,    1,     3,    11  ],  # 8 floors
 ]
 
 ## RNG seed step between floors (large prime keeps seeds uncorrelated).
