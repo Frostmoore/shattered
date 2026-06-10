@@ -35,7 +35,6 @@ var sites: Array[Site] = []
 # FOW bitmask globale (1 bit/tile). Dimensione = FOW_BYTES (20.000 byte).
 var world_revealed_tiles: PackedByteArray = PackedByteArray()
 
-
 # ── Lifecycle ─────────────────────────────────────────────────────────────────
 
 # Alloca arrays vuoti (tutti zero). Da chiamare quando si crea un nuovo mondo.

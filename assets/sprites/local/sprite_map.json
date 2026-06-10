@@ -1,0 +1,11 @@
+{
+  "_comment": "Config EDITABILE sprite LOCAL MAP / citta (palette City Builder, value=cat*16+var). 'tiles' chiave 'cat_var' -> file (default tile_<cat>_<var>.png); 'entities' chiave kind/stato -> file (default entity_<key>.png, relativo a questa cartella; un valore che inizia con res:// e' un path assoluto). Chiave assente = default; valore \"\" = nessuna sprite (fallback ASCII). Le porte riusano entity_door.png chiuso/aperto; le chest riusano la stessa tile del set dungeon (nessun asset chest dedicato nel set local).",
+  "tiles": {},
+  "entities": {
+    "door_closed": "entity_door.png",
+    "door_open": "entity_door.png",
+    "chest_closed": "res://assets/sprites/dungeon/entity_chest_closed.png",
+    "chest_open": "res://assets/sprites/dungeon/entity_chest_open.png"
+  },
+  "autotile": {}
+}

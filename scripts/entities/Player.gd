@@ -24,7 +24,11 @@ var _dir_preview: Node2D = null
 var _hold_dir: Vector2i = Vector2i.ZERO
 var _hold_timer: float = 0.0
 const HOLD_FIRST_DELAY: float = 0.22   # pause before repeat starts
-const HOLD_REPEAT_DELAY: float = 0.10  # step interval while held
+const HOLD_REPEAT_DELAY: float = 0.14  # step interval while held (più alto = movimento più lento)
+# [feel] velocità del follow visivo (ease esponenziale in _process): più alto = più reattivo
+# (meno trascinamento), più basso = più momentum/rallentamento. Si anima solo `position`;
+# grid/turni/FOV/culling restano per-cella e istantanei.
+const MOVE_FOLLOW_SPEED: float = 10.0
 
 
 func _ready() -> void:
@@ -164,6 +168,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_move_visual(delta)   # [feel] follow visivo morbido ogni frame (anche da fermo: finisce il glide)
 	if _hold_dir == Vector2i.ZERO:
 		return
 	if not _can_act:
@@ -188,6 +193,29 @@ func _process(delta: float) -> void:
 	if _hold_timer <= 0.0:
 		_hold_timer = HOLD_REPEAT_DELAY
 		_try_move(_hold_dir)
+
+
+# [feel] Movimento del player con FOLLOW visivo morbido (momentum) invece del salto istantaneo
+# o di un tween che si FERMA a ogni cella. La logica resta istantanea (grid_position qui sotto;
+# turni/FOV/culling per-cella). Passo adiacente: NON tocco `position` → `_update_move_visual`
+# la insegue con ease verso la cella → moto continuo + rallentamento morbido, niente stop ai
+# bordi. Teleport/spawn (non adiacente) → snap immediato. La camera è figlia → segue liscia.
+func move_to(target_position: Vector2i) -> void:
+	var step: bool = absi(target_position.x - grid_position.x) <= 1 and absi(target_position.y - grid_position.y) <= 1
+	grid_position = target_position
+	if not step:
+		position = WorldManager.grid_to_world(target_position)
+
+
+# [feel] Insegue con ease `position` verso la cella corrente, ogni frame (follow esponenziale,
+# frame-rate independent). Moto continuo tenendo premuto + rallentamento morbido allo stop.
+# Snap quando vicinissimo (evita lerp infiniti).
+func _update_move_visual(delta: float) -> void:
+	var dest: Vector2 = WorldManager.grid_to_world(grid_position)
+	if position.distance_squared_to(dest) <= 1.0:
+		position = dest
+		return
+	position = position.lerp(dest, 1.0 - exp(-delta * MOVE_FOLLOW_SPEED))
 
 
 func _try_move(dir: Vector2i) -> void:
@@ -302,7 +330,7 @@ func _try_interact() -> void:
 		var entity_at: Node = map.get_entity_at(adj)
 		if entity_at == null or not entity_at.has_method("interact"):
 			continue
-		if entity_at is LoreProp:
+		if entity_at is LoreProp or (entity_at is LocalProp and (entity_at as LocalProp).prop_kind != "item"):
 			if lore_fallback == null:
 				lore_fallback = entity_at
 			continue

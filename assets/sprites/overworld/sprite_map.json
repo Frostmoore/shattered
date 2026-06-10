@@ -1,0 +1,35 @@
+{
+  "_comment": "Config EDITABILE sprite OVERWORLD. biomes: eco_<name>→sheet texture (64×80, 20 varianti, NESSUN bordo; la cella base è scelta random per tile, i confini li fa il renderer con le maschere mask_*.png via blend per priorità _OW_PRIO). autotile: feature LINEARI (feat_road/river/bigriver, 16-tile). sites: chiave Site→icona. bridges: h/v→ponte. Chiave assente = default. Valore \"\" = disattiva (fallback ASCII).",
+  "biomes": {
+    "eco_sea": "eco_sea_texture.png",
+    "eco_lake": "eco_lake_texture.png",
+    "eco_coast": "eco_coast_texture.png",
+    "eco_plains": "eco_plains_texture.png",
+    "eco_riverland": "eco_riverland_texture.png",
+    "eco_hills": "eco_hills_texture.png",
+    "eco_forest": "eco_forest_texture.png",
+    "eco_dense_forest": "eco_dense_forest_texture.png",
+    "eco_wetlands": "eco_wetlands_texture.png",
+    "eco_highlands": "eco_highlands_texture.png",
+    "eco_mountain": "eco_mountain_texture.png",
+    "eco_mountain_peak": "eco_mountain_peak_texture.png",
+    "eco_dry_hills": "eco_dry_hills_texture.png"
+  },
+  "autotile": {
+    "feat_road": "feat_road_autotile.png",
+    "feat_river": "feat_river_autotile.png",
+    "feat_bigriver": "feat_bigriver_autotile.png"
+  },
+  "sites": {
+    "city": "site_city.png",
+    "settlement": "site_settlement.png",
+    "dungeon_entrance": "site_dungeon_entrance.png",
+    "bandit_camp": "site_bandit_camp.png",
+    "creature_lair": "site_creature_lair.png",
+    "surface_ruins": "site_surface_ruins.png"
+  },
+  "bridges": {
+    "h": "feat_bridge_h.png",
+    "v": "feat_bridge_v.png"
+  }
+}

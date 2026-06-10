@@ -16,6 +16,13 @@ var player_start: Vector2i = Vector2i(1, 1)  # default spawn when entering this 
 # OPZIONALE: vuoto → il renderer usa il tema binario (mappe esistenti invariate).
 # La COLLISIONE resta da `walls` (cosmetico): vedi MapRenderer/TileVocabulary.
 var tile_layers: Array[PackedByteArray] = []
+# [local map / City Builder] griglia tile INT (value=cat*16+var, w*h, -1=nessuno). Usata
+# dalle local map handcrafted (cat 16=256-271 sfora il byte di tile_layers). Derivata dal
+# template (CityGenerator) → non serializzata. Vuota per dungeon/overworld.
+var tiles_int: PackedInt32Array = PackedInt32Array()
+# [local map] layer OVERLAY decorazioni (cat 10-16) sopra il base; -1 = nessuna. Disegnato
+# dal renderer SOPRA tiles_int (la trasparenza rivela il terreno). Derivato dal template.
+var tiles_overlay_int: PackedInt32Array = PackedInt32Array()
 
 
 func add_border_walls() -> void:

@@ -17,6 +17,8 @@ var _loaded_entity_states: Dictionary = {}
 var _secret_doors: Array = []
 var _save_point_positions: Array[Vector2i] = []
 var _map_data: MapData = null            # kept for enemy respawn
+# [perf] pos → Door per _is_opaque O(1) nel LOS (evita get_entity_at O(entità) per passo).
+var _door_at: Dictionary = {}
 var _player: Player = null
 var _corpses: Array[Dictionary] = []     # {pos: Vector2i, color: Color}
 var _corpse_loot: Dictionary = {}        # Vector2i → Array of drop Dictionaries
@@ -52,6 +54,7 @@ func populate(data: MapData, state: LocationState) -> void:
 	_map_data  = data
 
 	_blocked_tiles = {}
+	_door_at = {}
 	for wall: Vector2i in data.walls:
 		_blocked_tiles[wall] = true
 
@@ -142,6 +145,27 @@ func get_base_tile(x: int, y: int) -> int:
 	return layer[idx]
 
 
+# [local map] valore-tile INT della cella (cat*16+var) dalla griglia City Builder; -1 se
+# nessuno. Supporta cat 16 (>255), a differenza di get_base_tile (byte).
+func get_cell_value(x: int, y: int) -> int:
+	if _map_data == null or _map_data.tiles_int.is_empty():
+		return -1
+	var idx: int = y * map_width + x
+	if idx < 0 or idx >= _map_data.tiles_int.size():
+		return -1
+	return _map_data.tiles_int[idx]
+
+
+# [local map] valore-tile INT del layer OVERLAY (decorazione cat 10-16); -1 = nessuna.
+func get_overlay_value(x: int, y: int) -> int:
+	if _map_data == null or _map_data.tiles_overlay_int.is_empty():
+		return -1
+	var idx: int = y * map_width + x
+	if idx < 0 or idx >= _map_data.tiles_overlay_int.size():
+		return -1
+	return _map_data.tiles_overlay_int[idx]
+
+
 func _spawn_entity(def: Dictionary, uid: String, open_door_uids: Array[String] = []) -> void:
 	var kind: String       = def.get("kind", "")
 	var raw_pos: Dictionary = def.get("pos", {"x": 0, "y": 0}) as Dictionary
@@ -173,7 +197,9 @@ func _spawn_entity(def: Dictionary, uid: String, open_door_uids: Array[String] =
 
 		"chest":
 			var chest: Chest = Chest.new()
-			chest.setup(params)
+			var chest_params: Dictionary = params.duplicate(true)
+			chest_params["uid"] = uid
+			chest.setup(chest_params)
 			_add_entity(chest, pos, uid)
 
 		# [dungeon-redesign D.3] props testuali read-only (altare/iscrizione/tomba)
@@ -224,7 +250,13 @@ func _spawn_entity(def: Dictionary, uid: String, open_door_uids: Array[String] =
 			var lc: Color = Color(float(raw_col[0]), float(raw_col[1]), float(raw_col[2]))
 			_light_sources.append({"pos": pos, "radius": int(params.get("radius", 3)), "color": lc})
 
-		"save_point", "plant", "well", "port", "item", "spawn_point", "event_trigger", "exit":
+		"plant", "well", "port", "item":
+			var lp: LocalProp = LocalProp.new()
+			lp.prop_kind = kind
+			lp.setup(params)
+			_add_entity(lp, pos, uid)
+
+		"save_point", "spawn_point", "event_trigger", "exit":
 			pass  # handled elsewhere or editor-only
 
 		_:
@@ -406,7 +438,6 @@ func is_blocked_tile(pos: Vector2i) -> bool:
 func get_entity_at(pos: Vector2i) -> Node:
 	if _player != null and _player.grid_position == pos and not _player.is_dead:
 		return _player
-	_entities = _entities.filter(func(e: Variant) -> bool: return is_instance_valid(e))
 	for e: Variant in _entities:
 		if not is_instance_valid(e):
 			continue
@@ -526,6 +557,8 @@ func respawn_non_boss_enemies() -> void:
 
 func _add_entity(entity: Node, pos: Vector2i, uid: String = "") -> void:
 	_entities.append(entity)
+	if entity is Door:
+		_door_at[pos] = entity   # [perf] _is_opaque LOS O(1)
 	if uid != "":
 		_entity_uids[entity] = uid
 	add_child(entity)
@@ -571,7 +604,8 @@ func _on_day_slot_changed(slot: String) -> void:
 
 
 func _get_player_fov_radius() -> int:
-	var base: int = GameBalance.FOV_RADIUS
+	# [local map] FOV piu ampio (21) nelle local map (citta/villaggi/wild) che nei dungeon.
+	var base: int = 21 if map_type in ["village", "city", "building", "local_map_stub"] else GameBalance.FOV_RADIUS
 	var tm: Node = get_node_or_null("/root/TimeManager")
 	if tm != null:
 		base = roundi(float(base) * float(tm.call("get_vision_modifier", map_type)))
@@ -632,8 +666,8 @@ func _is_opaque(pos: Vector2i) -> bool:
 	if _blocked_tiles.has(pos):
 		return true
 	if GameBalance.FOV_DOORS_BLOCK_SIGHT:
-		var e: Node = get_entity_at(pos)
-		if e != null and e.get("is_open") != null and not bool(e.get("is_open")):
+		var d: Variant = _door_at.get(pos)
+		if d != null and is_instance_valid(d) and not (d as Door).is_open:
 			return true
 	return false
 

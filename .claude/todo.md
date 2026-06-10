@@ -146,10 +146,17 @@
 - [ ] **Armi storicamente accurate** (1100–1700) + qualche fantasy.
 - [ ] **Più template local map** — varietà insediamenti/wild (5–8 per tipo).
 - [ ] **Drop prestazioni minimappa** — controllare e profilare.
+- [ ] **Drop prestazioni minimappa** — implementare tilemap Layer nativo di godot al posto dell'immediate mode draw().
 - [ ] **Comportamento cadaveri** — per lootare si deve stare *sopra* il tile, non accanto.
 - [ ] **FOV dungeon** — Il FOV nel dungeon deve essere a gradiente, non a celle.
 - [ ] **Abilità — rifiniture opzionali** *(plan_magic_system.md, non bloccanti)*: UI loadout panel (L) + buff panel (B); level-up popup grafico (ora solo notification); pan/zoom del branch tree (ora statico/scrollabile); costo `charges` in `_pay_cost` (nessun content lo usa).
 - [ ] **Schermata abilità** — Sistemare la schermata delle abilità in modo da poter assegnare le abilità delle nuove classi.
+- [ ] **(opz.) Sprite porta aperta local** — `entity_door_open.png` in `assets/sprites/local/` per distinguere visivamente la porta aperta (ora chiuso/aperto riusano `entity_door.png`). *Non bloccante.* Le **chest local riusano già la tile del set dungeon** (`sprite_map.json` → `res://…dungeon…`), nessun asset chest richiesto. Logica entità local completa: door/chest/well/plant/port/item = `LocalProp`/`Chest` con collisione+interazione+sprite+persistenza; chest generic/inventario-fisso nel City Builder.
+- [x] ~~**Blending floors dungeons**~~ ✅ FATTO — atlante floor pre-bakato a load (`_build_floor_atlas`), blend SS3 solo tiles centrali di materiale diverso, bordi invariati. Confermato "perfetto".
+- [ ] **Overworld rendering — perf/feel** *(continua sessione 2026-06-04. GIÀ FATTI: movimento player tweened `Player._update_move_visual`/`MOVE_FOLLOW_SPEED`; bake del blend bordo-bioma SPALMATO su `MapRenderer._process` → no freeze/spike; cache blend PERSISTENTE su `WorldData.ow_blend_cache` → niente ribake a ogni rientro)*:
+  - [ ] **FOV/luce "glide" col player** — *approccio DECISO: layer di luce separato* (overlay che segue la posizione VISIVA del player, solo riposizionato ogni frame, NON ridisegnato → glide perfetto + alto fps + rimuove i ~1300 poligoni del gradiente per-cella). Toccare `_draw_overworld`: Pass 1 (`ow_ov`), Pass 3 (`_draw_gradient_cell`), dimming siti Pass 4. Solo overworld (gradiente radiale, no LOS — il FOV dungeon è LOS, vedi voce separata sopra).
+  - [ ] **Pop-in prima visita** — col bake-spread le celle di bordo "appena viste" restano non-blendate 1-2 frame (riempimento cella-per-cella visibile). Opzioni: persistenza su disco (`user://`, per `world_seed`) → bake una volta per sempre; oppure pre-bake al world-gen (durante il loading) → zero pop-in.
+  - [ ] **Base ~15ms** — redraw overworld ~15ms costante anche senza bake (al limite budget 60fps): gradiente per-cella (risolto dal layer-luce sopra) + draw dei tile di bordo NON batchati → resta il batch dei tile di bordo (atlante bounded) dopo il layer-luce.
 
 ---
 
@@ -170,6 +177,7 @@
 ## 8. Promemoria a Claude
 
 - [ ] Ad ogni modifica oggetti/classi/sites/abilità: verificare che i validators siano coerenti (ClassValidator, AbilityValidator, item validator, CI `validate_ability_system.py`).
+- [ ] **(Richiesto dall'utente, 2026-06-04)** Prossima sessione ricordare le **due cose** dell'overworld: **pop-in** (prima visita) + **ottimizzazione del base ~15ms**. (+ implementare il **layer di luce** per il FOV-glide, approccio già deciso.) Dettagli in §5 "Overworld rendering — perf/feel".
 
 ---
 

@@ -81,7 +81,8 @@
       "PowerShell(& \"D:\\\\coding\\\\Godot\\\\Godot_v4.4-stable_win64.exe\" --headless --editor --quit --path e:\\\\coding\\\\Giochi\\\\shattered 2>&1 | Select-String -Pattern \"Parse Error|SCRIPT ERROR|MinimapPanel\" | Where-Object { $_ -notmatch \"DiseaseRegistry|NeedsManager\" } | Select-Object -Unique -First 15; Write-Output \"=== compile check done \\(vuoto sopra = OK\\) ===\")",
       "PowerShell(& \"D:\\\\coding\\\\Godot\\\\Godot_v4.4-stable_win64.exe\" --headless --editor --quit --path e:\\\\coding\\\\Giochi\\\\shattered 2>&1 | Select-String -Pattern \"Parse Error|SCRIPT ERROR|MapRenderer\" | Where-Object { $_ -notmatch \"DiseaseRegistry|NeedsManager\" } | Select-Object -Unique -First 12; Write-Output \"=== compile check done \\(vuoto sopra = OK\\) ===\")",
       "PowerShell(& \"D:\\\\coding\\\\Godot\\\\Godot_v4.4-stable_win64.exe\" --headless --editor --quit --path e:\\\\coding\\\\Giochi\\\\shattered 2>&1 | Select-String -Pattern \"Parse Error|SCRIPT ERROR|ThemePainter\" | Where-Object { $_ -notmatch \"DiseaseRegistry|NeedsManager\" } | Select-Object -Unique -First 8; Write-Output \"--- harness ---\"; & \"D:\\\\coding\\\\Godot\\\\Godot_v4.4-stable_win64.exe\" --headless --path e:\\\\coding\\\\Giochi\\\\shattered res://tools/dungeon_gen_test.tscn 2>&1 | Select-String -Pattern \"VALIDATION|RESULT|chasm=\" | Select-Object -First 8)",
-      "Read(//e/coding/Giochi/shattered/assets/sprites/dungeon/**)"
+      "Read(//e/coding/Giochi/shattered/assets/sprites/dungeon/**)",
+      "PowerShell(Get-ChildItem \"e:\\\\coding\\\\Giochi\\\\shattered\\\\assets\\\\sprites\\\\enemies\" -Directory | ForEach-Object { \"=== $\\($_.Name\\) \\($\\(\\(Get-ChildItem $_.FullName\\).Count\\) file\\) ===\"; \\(Get-ChildItem $_.FullName | Select-Object -First 6\\).Name })"
     ]
   }
 }

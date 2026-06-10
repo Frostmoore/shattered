@@ -34,9 +34,16 @@ func change_map(location_id: String, spawn_position: Vector2i) -> void:
 		push_error("WorldManager: unknown location: " + location_id)
 		return
 
+	# [loading] Mostra SUBITO lo schermo nero + barra, poi aspetta 1 frame così l'overlay
+	# viene DIPINTO prima del lavoro pesante (free/gen/render) → compare immediatamente e
+	# copre il freeze. (change_map diventa coroutine; i chiamanti sono fire-and-forget.)
+	ScreenFade.begin_loading()
+	if _current_map_node != null and is_instance_valid(_current_map_node):
+		TurnManager.deactivate()   # stop turni PRIMA dell'attesa (no input/movimento nel frame)
+	await get_tree().process_frame
+
 	# Save state and unload current map.
 	if _current_map_node != null and is_instance_valid(_current_map_node):
-		TurnManager.deactivate()
 		_current_map_node.save_location_state()
 		_current_map_node.queue_free()
 		_current_map_node = null

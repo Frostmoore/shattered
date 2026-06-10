@@ -51,16 +51,39 @@ static func _from_json(d: Dictionary, floor_idx: int = 0) -> MapData:
 
 	var raw_tiles: Variant = floor_d.get("tiles", [])
 	if raw_tiles is Array:
+		# [render] salva i valori-tile (INT: cat 16 sfora il byte) → il renderer disegna le
+		# sprite del set local/. -1 = nessun tile (celle/righe mancanti).
+		data.tiles_int = PackedInt32Array()
+		data.tiles_int.resize(data.width * data.height)
+		data.tiles_int.fill(-1)
 		var y: int = 0
 		for row_v: Variant in (raw_tiles as Array):
 			if row_v is Array:
 				var x: int = 0
 				for cell_v: Variant in (row_v as Array):
-					var cat: int = int(cell_v) >> 4
-					if cat in BLOCKED_CATS:
+					var val: int = int(cell_v)
+					if y < data.height and x < data.width:
+						data.tiles_int[y * data.width + x] = val
+					if (val >> 4) in BLOCKED_CATS:
 						data.walls.append(Vector2i(x, y))
 					x += 1
 			y += 1
+
+	# [render] layer OVERLAY decorazioni (cat 10-16), disegnato SOPRA il base; -1 = nessuna.
+	var raw_overlay: Variant = floor_d.get("overlay", [])
+	if raw_overlay is Array:
+		data.tiles_overlay_int = PackedInt32Array()
+		data.tiles_overlay_int.resize(data.width * data.height)
+		data.tiles_overlay_int.fill(-1)
+		var oy: int = 0
+		for orow_v: Variant in (raw_overlay as Array):
+			if orow_v is Array:
+				var ox: int = 0
+				for ocell_v: Variant in (orow_v as Array):
+					if oy < data.height and ox < data.width:
+						data.tiles_overlay_int[oy * data.width + ox] = int(ocell_v)
+					ox += 1
+			oy += 1
 
 	var raw_ents: Variant = d.get("entities", [])
 	if raw_ents is Array:
@@ -70,6 +93,10 @@ static func _from_json(d: Dictionary, floor_idx: int = 0) -> MapData:
 			var e: Dictionary   = e_v as Dictionary
 			var kind: String    = str(e.get("kind",   "npc"))
 			var uid: String     = str(e.get("uid",    ""))
+			if uid == "":
+				# [persistenza] City Builder non salva un uid → derivane uno stabile dalla posizione,
+				# cosi door/chest/item lootati/aperti non rispawnano (apply_state per-uid).
+				uid = "%s_%d_%d" % [kind, int(e.get("x", 0)), int(e.get("y", 0))]
 			var ex: int         = int(e.get("x",      0))
 			var ey: int         = int(e.get("y",      0))
 			var ep: Dictionary  = (e.get("params", {}) as Dictionary).duplicate(true)

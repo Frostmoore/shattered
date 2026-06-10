@@ -9,15 +9,15 @@ extends BaseMap
 const _OvConsts = preload("res://scripts/world/OverworldConstants.gd")
 const _SiteCls  = preload("res://scripts/world/Site.gd")
 
-const FOV_RADIUS_OW: int = 12
+const FOV_RADIUS_OW: int = 18
 
 # [redesign-v2 Fase 16h] Random encounter durante esplorazione overworld.
-# 5% chance/step di triggerare un wild site (bandit/creature/ruins). Cooldown
-# 8 step per evitare back-to-back. No trigger se il player è già su un site.
+# 1.5% chance/step di triggerare un wild site (bandit/creature/ruins). Cooldown
+# 12 step per evitare back-to-back. No trigger se il player è già su un site.
 # [16j] Min 5 tile da qualsiasi site esistente (no encounter "incollati" a
 # settlement/city/wild/dungeon).
-const RANDOM_ENCOUNTER_CHANCE: float           = 0.05
-const RANDOM_ENCOUNTER_COOLDOWN_STEPS: int     = 8
+const RANDOM_ENCOUNTER_CHANCE: float           = 0.015
+const RANDOM_ENCOUNTER_COOLDOWN_STEPS: int     = 12
 const RANDOM_ENCOUNTER_MIN_DIST_FROM_SITE: int = 5
 
 var _encounter_cooldown: int = RANDOM_ENCOUNTER_COOLDOWN_STEPS

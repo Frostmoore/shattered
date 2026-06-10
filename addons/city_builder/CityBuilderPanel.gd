@@ -311,6 +311,7 @@ const ENT_DEFS: Array = [
 	{"kind": "transition", "c": ">", "col": Color(1.00, 0.48, 0.12), "label": "Transizione"},
 	{"kind": "port",       "c": "P", "col": Color(0.30, 0.70, 1.00), "label": "Porto"},
 	{"kind": "door",       "c": "+", "col": Color(0.65, 0.45, 0.20), "label": "Porta"},
+	{"kind": "chest",      "c": "$", "col": Color(0.95, 0.80, 0.10), "label": "Forziere"},
 	{"kind": "plant",      "c": "♣", "col": Color(0.25, 0.65, 0.20), "label": "Pianta"},
 	{"kind": "well",       "c": "o", "col": Color(0.40, 0.65, 0.85), "label": "Pozzo"},
 	{"kind": "item",         "c": "?", "col": Color(0.85, 0.75, 0.30), "label": "Oggetto"},
@@ -371,7 +372,8 @@ var _ccorporazioni:     Array  = []
 var _cminimap_enabled:  bool   = false
 var _width:         int    = 40
 var _height:        int    = 30
-var _tiles:         Array  = []   # [y][x] → cat*16 + variant
+var _tiles:         Array  = []   # [y][x] → cat*16 + variant (BASE: terreno/strutture cat 0-7)
+var _overlay:       Array  = []   # [y][x] → cat*16 + variant (DECOR cat 10-16, sopra il base); -1 = nessuna
 var _entities:      Array  = []   # [{kind, x, y, uid, params}]
 var _lights_preview: bool  = false
 
@@ -711,6 +713,7 @@ func _build_ui() -> void:
 	var CanvasScript: GDScript = load("res://addons/city_builder/CityCanvas.gd")
 	_canvas = CanvasScript.new()
 	_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST   # sprite 16px crisp scalate a CELL
 	(_canvas as Object).set("on_draw",  Callable(self, "_draw_canvas"))
 	(_canvas as Object).set("on_input", Callable(self, "_on_canvas_input"))
 	scroll.add_child(_canvas)
@@ -810,12 +813,23 @@ func _rebuild_var_grid() -> void:
 	for i: int in defs.size():
 		var d: Dictionary = defs[i] as Dictionary
 		var btn := Button.new()
-		btn.text = str(d["c"])
 		btn.toggle_mode = true
 		btn.button_pressed = (i == _active_var)
 		btn.custom_minimum_size = Vector2(36, 36)
-		btn.add_theme_font_size_override("font_size", 15)
-		btn.add_theme_color_override("font_color", d["col"] as Color)
+		# Anteprima = SPRITE del set local/ (così vedi cosa posizioni); fallback glyph colorato.
+		var ptex: Texture2D = null
+		if _active_cat == CAT_ENTITY:
+			ptex = _ent_tex(str(d.get("kind", "")))
+		elif _active_cat != CAT_MARKER:
+			ptex = _tile_tex(_active_cat, i)
+		if ptex != null:
+			btn.icon = ptex
+			btn.expand_icon = true
+			btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		else:
+			btn.text = str(d["c"])
+			btn.add_theme_font_size_override("font_size", 15)
+			btn.add_theme_color_override("font_color", d["col"] as Color)
 		if _active_cat == CAT_ENTITY or _active_cat == CAT_MARKER:
 			btn.tooltip_text = str(d["label"])
 		elif d.has("tip"):
@@ -1054,14 +1068,34 @@ func _new_city() -> void:
 
 func _init_tiles() -> void:
 	_tiles.clear()
+	_overlay.clear()
 	var wall_val: int = CAT_WALL_ST * 16 + 0
 	var floor_val: int = CAT_FLOOR * 16 + 0
 	for y: int in _height:
 		var row: Array = []
+		var orow: Array = []
 		for x: int in _width:
 			var is_border: bool = (x == 0 or y == 0 or x == _width - 1 or y == _height - 1)
 			row.append(wall_val if is_border else floor_val)
+			orow.append(-1)
 		_tiles.append(row)
+		_overlay.append(orow)
+
+
+# Garantisce che _overlay abbia le dimensioni _width×_height (pad con -1); per file vecchi/resize.
+func _ensure_overlay_size() -> void:
+	if _overlay.size() != _height:
+		_overlay.resize(_height)
+	for y: int in _height:
+		var orow: Variant = _overlay[y]
+		if not (orow is Array):
+			orow = []
+		var oa: Array = orow as Array
+		if oa.size() != _width:
+			var na: Array = []
+			for x: int in _width:
+				na.append(int(oa[x]) if x < oa.size() else -1)
+			_overlay[y] = na
 
 
 func _apply_size() -> void:
@@ -1070,6 +1104,7 @@ func _apply_size() -> void:
 	if nw == _width and nh == _height:
 		return
 	var old_tiles: Array = _tiles.duplicate(true)
+	var old_overlay: Array = _overlay.duplicate(true)
 	var ow: int = _width
 	var oh: int = _height
 	_width  = nw
@@ -1078,6 +1113,8 @@ func _apply_size() -> void:
 	for y: int in mini(oh, _height):
 		for x: int in mini(ow, _width):
 			(_tiles[y] as Array)[x] = int(((old_tiles[y] as Array)[x]))
+			if y < old_overlay.size() and x < (old_overlay[y] as Array).size():
+				(_overlay[y] as Array)[x] = int((old_overlay[y] as Array)[x])
 	_entities = _entities.filter(func(e: Dictionary) -> bool:
 		return int(e.get("x", 0)) < _width and int(e.get("y", 0)) < _height)
 	if _sel >= _entities.size():
@@ -1182,13 +1219,16 @@ func _load_file(path: String) -> void:
 		var lh: int = int(d.get("height", 30))
 		_floors = [_make_floor_dict("Piano Terra", lw, lh,
 				d.get("tiles",    []) as Array,
-				d.get("entities", []) as Array)]
+				d.get("entities", []) as Array,
+				d.get("overlay",  []) as Array)]
 
 	_current_floor = 0
 	var fl: Dictionary = _floors[0] as Dictionary
 	_width    = int(fl.get("width",  40))
 	_height   = int(fl.get("height", 30))
 	_tiles    = (fl.get("tiles",    []) as Array).duplicate(true)
+	_overlay  = (fl.get("overlay",  []) as Array).duplicate(true)
+	_ensure_overlay_size()
 	_entities = (fl.get("entities", []) as Array).duplicate(true)
 	_sel = -1
 
@@ -1216,6 +1256,40 @@ func _load_file(path: String) -> void:
 
 
 # ── canvas drawing ─────────────────────────────────────────────────────────────
+
+const _LOCAL_SPRITE_DIR := "res://assets/sprites/local/"
+var _tex_cache: Dictionary = {}   # "t_c_v" / "e_name" → Texture2D|null (sprite del set local/)
+
+
+# Sprite del tile (set local/) per cat/var; null se manca (→ fallback glyph).
+func _tile_tex(cat: int, vi: int) -> Texture2D:
+	var key: String = "t_%d_%d" % [cat, vi]
+	if not _tex_cache.has(key):
+		var path: String = _LOCAL_SPRITE_DIR + "tile_%d_%d.png" % [cat, vi]
+		_tex_cache[key] = (load(path) as Texture2D) if ResourceLoader.exists(path) else null
+	return _tex_cache[key] as Texture2D
+
+
+# Sprite dell'entità (set local/) per kind del builder; null per npc/marker (→ glyph).
+func _ent_tex(kind: String) -> Texture2D:
+	var nm: String = ""
+	match kind:
+		"door":         nm = "door"
+		"well":         nm = "well"
+		"plant":        nm = "plant"
+		"port":         nm = "port"
+		"save_point":   nm = "save_point"
+		"item":         nm = "item"
+		"chest":        nm = "chest"
+		"light_source": nm = "torch"
+	if nm == "":
+		return null
+	var key: String = "e_" + nm
+	if not _tex_cache.has(key):
+		var path: String = ("res://assets/sprites/dungeon/entity_chest_closed.png" if kind == "chest" else _LOCAL_SPRITE_DIR + "entity_%s.png" % nm)
+		_tex_cache[key] = (load(path) as Texture2D) if ResourceLoader.exists(path) else null
+	return _tex_cache[key] as Texture2D
+
 
 func _draw_canvas() -> void:
 	if _tiles.is_empty():
@@ -1262,15 +1336,45 @@ func _draw_canvas() -> void:
 			var cat_data: Dictionary = (TILE_CATS.get(cat, TILE_CATS[CAT_FLOOR])) as Dictionary
 			var vars: Array  = cat_data["vars"] as Array
 			var td: Dictionary = vars[clampi(vi, 0, vars.size() - 1)] as Dictionary
-			_canvas.draw_string(font,
-					Vector2(x * CELL, y * CELL + BASELINE_Y),
-					str(td["c"]), HORIZONTAL_ALIGNMENT_CENTER, CELL, FONT_SIZE,
-					td["col"] as Color)
+			var _tt: Texture2D = _tile_tex(cat, clampi(vi, 0, vars.size() - 1))
+			if _tt != null:
+				_canvas.draw_texture_rect(_tt, Rect2(x * CELL, y * CELL, CELL, CELL), false)
+			else:
+				_canvas.draw_string(font,
+						Vector2(x * CELL, y * CELL + BASELINE_Y),
+						str(td["c"]), HORIZONTAL_ALIGNMENT_CENTER, CELL, FONT_SIZE,
+						td["col"] as Color)
 			if _lights_preview:
 				var ov: float = tile_overlay.get(Vector2i(x, y), 0.85) as float
 				if ov > 0.0:
 					_canvas.draw_rect(Rect2(x * CELL, y * CELL, CELL, CELL),
 							Color(0.0, 0.0, 0.0, ov))
+
+	# Overlay DECORAZIONI (cat 10-16) SOPRA il base: la trasparenza rivela il terreno sotto.
+	for y: int in _height:
+		if y >= _overlay.size():
+			break
+		var orow: Array = _overlay[y] as Array
+		for x: int in _width:
+			if x >= orow.size():
+				continue
+			var ov_v: int = int(orow[x])
+			if ov_v < 0:
+				continue
+			var ocat: int = ov_v / 16
+			var ovi: int = ov_v % 16
+			var omod: Color = Color.WHITE
+			if _lights_preview:
+				omod = Color.WHITE.darkened((tile_overlay.get(Vector2i(x, y), 0.85) as float) * 0.85)
+			var otex: Texture2D = _tile_tex(ocat, ovi)
+			if otex != null:
+				_canvas.draw_texture_rect(otex, Rect2(x * CELL, y * CELL, CELL, CELL), false, omod)
+			else:
+				var ocd: Dictionary = (TILE_CATS.get(ocat, TILE_CATS[CAT_FLOOR]) as Dictionary)
+				var ovars: Array = ocd["vars"] as Array
+				var otd: Dictionary = ovars[clampi(ovi, 0, ovars.size() - 1)] as Dictionary
+				_canvas.draw_string(font, Vector2(x * CELL, y * CELL + BASELINE_Y),
+						str(otd["c"]), HORIZONTAL_ALIGNMENT_CENTER, CELL, FONT_SIZE, otd["col"] as Color)
 
 	# Grid lines
 	var gc := Color(0.20, 0.18, 0.15, 0.12)
@@ -1306,9 +1410,15 @@ func _draw_canvas() -> void:
 
 		if EDITOR_ONLY_KINDS.has(kind):
 			_canvas.draw_rect(Rect2(ex * CELL, ey * CELL, CELL - 1, CELL - 1), ec.darkened(0.65))
-		_canvas.draw_string(font,
-				Vector2(ex * CELL, ey * CELL + BASELINE_Y),
-				ch, HORIZONTAL_ALIGNMENT_CENTER, CELL, FONT_SIZE, ec)
+		var _et: Texture2D = _ent_tex(kind)
+		if _et != null:
+			# light_source: tinta col colore della luce; altri: colore pieno della sprite.
+			_canvas.draw_texture_rect(_et, Rect2(ex * CELL, ey * CELL, CELL, CELL), false,
+					ec if kind == "light_source" else Color.WHITE)
+		else:
+			_canvas.draw_string(font,
+					Vector2(ex * CELL, ey * CELL + BASELINE_Y),
+					ch, HORIZONTAL_ALIGNMENT_CENTER, CELL, FONT_SIZE, ec)
 		if i == _sel:
 			_canvas.draw_rect(Rect2(ex * CELL, ey * CELL, CELL, CELL),
 					Color(1.0, 0.85, 0.1), false, 2)
@@ -1386,11 +1496,19 @@ func _apply_tool(cell: Vector2i) -> void:
 	if not _in_bounds(cell):
 		return
 	if _is_erasing:
-		(_tiles[cell.y] as Array)[cell.x] = 0   # CAT_FLOOR var 0
-		_erase_entity_at(cell)
+		# Cancella dall'alto: prima la decorazione overlay, poi entità, poi base→pavimento.
+		if int((_overlay[cell.y] as Array)[cell.x]) != -1:
+			(_overlay[cell.y] as Array)[cell.x] = -1
+		elif _entity_at(cell):
+			_erase_entity_at(cell)
+		else:
+			(_tiles[cell.y] as Array)[cell.x] = 0   # CAT_FLOOR var 0
 		_canvas.queue_redraw()
 	elif _is_tile_mode():
-		(_tiles[cell.y] as Array)[cell.x] = _current_tile_value()
+		if _active_cat >= CAT_DECO_CONT:
+			(_overlay[cell.y] as Array)[cell.x] = _current_tile_value()   # decorazione → overlay
+		else:
+			(_tiles[cell.y] as Array)[cell.x] = _current_tile_value()     # terreno/struttura → base
 		_canvas.queue_redraw()
 	else:
 		if not _entity_at(cell):
@@ -1434,6 +1552,8 @@ func _default_params(kind: String, cell: Vector2i) -> Dictionary:
 			return {"id": "port_%d_%d" % [cell.x, cell.y], "name": "Porto", "dialogue_id": ""}
 		"door":
 			return {"id": "door_%d_%d" % [cell.x, cell.y], "locked": false, "key_id": ""}
+		"chest":
+			return {"id": "chest_%d_%d" % [cell.x, cell.y], "generic": true, "inventory": [], "open": false}
 		"plant":
 			return {"id": "plant_%d_%d" % [cell.x, cell.y],
 					"plant_type": "tree", "blocks_movement": true}
@@ -1613,6 +1733,15 @@ func _rebuild_props() -> void:
 		"well":
 			_prop_field("ID",    str(params.get("id",    "")),      func(v: String) -> void: params["id"] = v)
 			_prop_field("Label", str(params.get("label", "Pozzo")), func(v: String) -> void: params["label"] = v)
+		"chest":
+			_prop_field("ID", str(params.get("id", "")), func(v: String) -> void: params["id"] = v)
+			_prop_bool("Generica (loot dungeon)", bool(params.get("generic", true)), func(v: bool) -> void:
+				params["generic"] = v
+				call_deferred("_rebuild_props"))
+			_prop_bool("Aperta (vuota)", bool(params.get("open", false)), func(v: bool) -> void: params["open"] = v)
+			if not bool(params.get("generic", true)):
+				_prop_lbl("Contenuto forziere:")
+				_build_vendor_inventory_editor(params)
 		"item":
 			_prop_field("item_id", str(params.get("item_id", "")), func(v: String) -> void: params["item_id"] = v)
 			_prop_spin("qty",      int(params.get("qty", 1)),       func(v: float) -> void: params["qty"] = int(v))
@@ -1962,9 +2091,9 @@ func _csv_to_array(csv: String) -> Array:
 
 # ── floor management ───────────────────────────────────────────────────────────
 
-func _make_floor_dict(label: String, w: int, h: int, tiles: Array, entities: Array) -> Dictionary:
+func _make_floor_dict(label: String, w: int, h: int, tiles: Array, entities: Array, overlay: Array = []) -> Dictionary:
 	return {"label": label, "width": w, "height": h,
-			"tiles": tiles.duplicate(true), "entities": entities.duplicate(true)}
+			"tiles": tiles.duplicate(true), "overlay": overlay.duplicate(true), "entities": entities.duplicate(true)}
 
 
 func _save_current_floor() -> void:
@@ -1974,6 +2103,7 @@ func _save_current_floor() -> void:
 	fl["width"]    = _width
 	fl["height"]   = _height
 	fl["tiles"]    = _tiles.duplicate(true)
+	fl["overlay"]  = _overlay.duplicate(true)
 	fl["entities"] = _entities.duplicate(true)
 
 
@@ -1984,6 +2114,8 @@ func _load_floor(idx: int) -> void:
 	_width    = int(fl.get("width",  40))
 	_height   = int(fl.get("height", 30))
 	_tiles    = (fl.get("tiles",    []) as Array).duplicate(true)
+	_overlay  = (fl.get("overlay",  []) as Array).duplicate(true)
+	_ensure_overlay_size()
 	_entities = (fl.get("entities", []) as Array).duplicate(true)
 	_sel = -1
 	if _w_spin: _w_spin.value = _width
