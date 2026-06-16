@@ -223,7 +223,9 @@ func _bake_normal(instance: Dictionary, base: Dictionary) -> Dictionary:
 
 
 func _roll_quality(player_level: int, bias: int, rng: RandomNumberGenerator) -> String:
-	var t: float = float(player_level - 1) / 99.0
+	# [balance B3] /59 = MAX_LEVEL-1 (era /99: il ramo alto della curva qualità
+	# non si raggiungeva mai col cap a 60).
+	var t: float = float(player_level - 1) / 59.0
 	var w: Array[float] = [
 		lerpf(70.0,  5.0, t),   # normale
 		lerpf(22.0, 20.0, t),   # magico

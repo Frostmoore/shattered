@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "direction",
   "cost": {
-    "stamina": 4
+    "stamina": 16
   },
   "cooldown": {
     "type": "turns",

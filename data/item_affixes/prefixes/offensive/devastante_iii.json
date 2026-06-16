@@ -1,0 +1,23 @@
+{
+  "id": "devastante_iii",
+  "type": "prefix",
+  "name_m": "Devastante III",
+  "name_f": "Devastante III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia"
+  ],
+  "min_level": 40,
+  "min_quality": "epico",
+  "allowed_tiers": [
+    "epico",
+    "leggendario"
+  ],
+  "weight": 3,
+  "bonuses": {
+    "attack_bonus": 7
+  }
+}

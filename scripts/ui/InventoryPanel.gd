@@ -88,10 +88,16 @@ func _ready() -> void:
 	tooltip.visible = false
 	$Panel/VBox/TitleRow/CloseButton.pressed.connect(_close)
 	action_btn.pressed.connect(_on_action_pressed)
-	_slot_assign_btns = [slot1_btn, slot2_btn, slot3_btn, slot4_btn, slot5_btn]
-	for i: int in 5:
-		var idx := i
-		_slot_assign_btns[i].pressed.connect(func() -> void: _assign_slot(idx))
+	# [balance B6 fix] Gli slot 1-3 (+Q) sono ABILITÀ (LoadoutService), non più
+	# assegnabili dall'inventario: i bottoni legacy 1-3 spariscono. 4 = oggetto
+	# curativo, 5 = oggetto offensivo → scrivono su LoadoutService (la barra li
+	# legge da lì; GameState.quick_slots è legacy morto).
+	slot1_btn.visible = false
+	slot2_btn.visible = false
+	slot3_btn.visible = false
+	_slot_assign_btns = [slot4_btn, slot5_btn]
+	slot4_btn.pressed.connect(func() -> void: _assign_slot("healing"))
+	slot5_btn.pressed.connect(func() -> void: _assign_slot("offensive"))
 	_build_paper_doll()
 	_build_filter_row()
 
@@ -313,25 +319,42 @@ func _update_action_area() -> void:
 
 
 func _refresh_slot_btns() -> void:
-	for i: int in 5:
-		var assigned: bool = str(GameState.quick_slots[i]) == _selected_item
-		_slot_assign_btns[i].text = "[%d]✓" % (i + 1) if assigned else "[%d]" % (i + 1)
+	# [balance B6 fix] 4 = curativo, 5 = offensivo: il bottone è attivo solo se
+	# il consumable_role dell'item selezionato combacia; ✓ = già assegnato.
+	var base: String = _selected_base_id()
+	var role: String = ItemDB.get_consumable_role(base) if base != "" else ""
+	var cur_heal: String = str(GameState.equipped_item_healing)
+	var cur_off: String = str(GameState.equipped_item_offensive)
+	slot4_btn.text = "[4]✓" if cur_heal == _selected_item and _selected_item != "" else "[4]"
+	slot4_btn.disabled = role != "healing"
+	slot4_btn.tooltip_text = "Assegna al tasto 4 (curativo)" if role == "healing" else "Solo oggetti curativi"
+	slot5_btn.text = "[5]✓" if cur_off == _selected_item and _selected_item != "" else "[5]"
+	slot5_btn.disabled = role != "offensive"
+	slot5_btn.tooltip_text = "Assegna al tasto 5 (offensivo)" if role == "offensive" else "Solo oggetti offensivi"
 
 
-func _assign_slot(slot_idx: int) -> void:
+func _selected_base_id() -> String:
+	if _selected_item == "":
+		return ""
+	var e_v: Variant = _get_inventory_entry(_selected_item)
+	return _get_entry_base_id((e_v as Dictionary) if e_v != null else {"id": _selected_item})
+
+
+func _assign_slot(role: String) -> void:
 	if _selected_item == "":
 		return
-	var _e_v: Variant = _get_inventory_entry(_selected_item)
-	var _e_base: String = _get_entry_base_id(
-		(_e_v as Dictionary) if _e_v != null else {"id": _selected_item})
-	var data: Dictionary = ItemDB.get_item(_e_base)
-	if str(data.get("type", data.get("item_category", ""))) != "consumable":
+	if ItemDB.get_consumable_role(_selected_base_id()) != role:
 		return
-	if str(GameState.quick_slots[slot_idx]) == _selected_item:
-		GameState.quick_slots[slot_idx] = ""
+	var current: String = str(GameState.equipped_item_healing) if role == "healing" \
+			else str(GameState.equipped_item_offensive)
+	var target: String = "" if current == _selected_item else _selected_item
+	var ok: bool
+	if role == "healing":
+		ok = LoadoutService.set_item_healing(target)
 	else:
-		GameState.quick_slots[slot_idx] = _selected_item
-	EventBus.quick_slots_changed.emit()
+		ok = LoadoutService.set_item_offensive(target)
+	if not ok:
+		EventBus.notification_shown.emit(Notification.warning("Non puoi cambiare il loadout con nemici vicini."))
 	_refresh_slot_btns()
 
 

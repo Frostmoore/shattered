@@ -35,6 +35,8 @@ func equip(item_id: String) -> bool:
 			if _is_two_handed(rh_base):
 				return false
 	GameState.equipped[slot] = item_id
+	# [balance B3] hp/mp/attributi da item sono vivi → ricalcolo derivate.
+	GameState.recalculate_derived_stats()
 	EventBus.equipment_changed.emit()
 	return true
 
@@ -56,6 +58,8 @@ func unequip(slot: String) -> void:
 			"Non puoi cambiare equipaggiamento in questa forma."))
 		return
 	GameState.equipped[slot] = ""
+	# [balance B3] vedi equip(): ricalcolo derivate per hp/mp/attributi da item.
+	GameState.recalculate_derived_stats()
 	EventBus.equipment_changed.emit()
 
 
@@ -96,6 +100,19 @@ func get_defense_bonus() -> int:
 			continue
 		bonus += int(get_stats(item_id).get("defense_bonus", 0))
 	return bonus
+
+
+# [balance B3] Somma GENERICA di una stat su tutto l'equipaggiato (magic_bonus,
+# hp_bonus, mp_bonus, crit_bonus, fire/ice/lightning/poison_damage,
+# str/dex/int/vit/wil_bonus, ...). Rende VIVE le stat che prima erano solo tooltip.
+func get_stat_total(key: String) -> int:
+	var total: int = 0
+	for slot: String in GameState.equipped:
+		var item_id: String = str(GameState.equipped[slot])
+		if item_id == "":
+			continue
+		total += int(get_stats(item_id).get(key, 0))
+	return total
 
 
 func get_attack_bonus_breakdown() -> Array:

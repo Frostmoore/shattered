@@ -1,0 +1,28 @@
+{
+  "id": "della_furia_iii",
+  "type": "suffix",
+  "name_m": "della Furia III",
+  "name_f": "della Furia III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 6,
+  "bonuses": {
+    "attack_bonus": 7
+  }
+}

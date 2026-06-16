@@ -12,12 +12,31 @@
   "desc": "Vangata in pieno volto: ATK ×2.5 e stordisce per 3 turni.",
   "category": "CTRL",
   "target": "enemy",
-  "cost": { "stamina": 5 },
-  "cooldown": { "type": "per_combat", "value": 1 },
-  "range": { "formula": "1" },
+  "cost": {
+    "stamina": 10
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "range": {
+    "formula": "1"
+  },
   "effects": [
-    { "type": "damage", "formula": "attack * 2.5", "damage_type": "physical" },
-    { "type": "status_apply", "id": "stun", "duration": 3, "stacking": "refresh", "data": {} }
+    {
+      "type": "damage",
+      "formula": "attack * 2.5",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {}
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

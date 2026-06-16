@@ -1,0 +1,32 @@
+{
+  "id": "benedetto_ii",
+  "type": "prefix",
+  "name_m": "Benedetto II",
+  "name_f": "Benedetta II",
+  "affix_category": "defensive",
+  "allowed_item_types": [
+    "armatura_leggera",
+    "armatura_media",
+    "armatura_pesante",
+    "veste",
+    "elmo",
+    "stivali",
+    "bracciali",
+    "scudo",
+    "anello",
+    "amuleto",
+    "accessorio"
+  ],
+  "min_level": 20,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 5,
+  "bonuses": {
+    "defense_bonus": 1,
+    "hp_bonus": 12
+  }
+}

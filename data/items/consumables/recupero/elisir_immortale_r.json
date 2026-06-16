@@ -7,8 +7,10 @@
   "item_subtype": "recupero",
   "consumable_role": "healing",
   "effect": {
-    "restore_hp": 200
+    "restore_hp": 40,
+    "restore_hp_pct": 45
   },
   "stackable": true,
-  "loot_weight": 10
+  "loot_weight": 10,
+  "min_level": 35
 }

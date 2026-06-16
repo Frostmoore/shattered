@@ -74,12 +74,22 @@ func _apply_runtime_stats(data: Dictionary) -> void:
 	var enemy_level: int = clampi(GameState.level + floor_bonus + (tier - 3), zone_min, zone_max)
 	level = enemy_level
 
-	var lf:      float = BalanceCombat.level_factor(enemy_level)
-	var lf_base: float = BalanceCombat.level_factor(1)
+	# [balance B2] Stat DERIVATE dai target (BalanceTargets.enemy_stats): TTK/TTD
+	# in banda by-construction a ogni livello della zona. Il JSON dà l'IDENTITÀ
+	# (ruolo, zona, tier, jitter per-id); hp_base/atk_base/def_growth non guidano
+	# più i numeri (restano come riferimento storico).
+	var role: String = str(template.get("role", "soldier"))
+	var gen: Dictionary = BalanceTargets.enemy_stats(role, enemy_level, enemy_data_id)
+	var base_hp:  int = int(gen["hp"])
+	var base_atk: int = int(gen["atk"])
+	var base_def: int = int(gen["def"])
+	dex = int(gen["dex"])   # [B2] la dex ora SCALA col livello (fix evasion degenere)
 
-	var base_hp:  int = roundi(float(int(template["hp_base"])) * lf / lf_base)
-	var base_atk: int = int(template["atk_base"]) + floori(float(enemy_level - 1) * float(template.get("atk_growth", 0.15)))
-	var base_def: int = maxi(0, int(template["def_base"]) + floori(float(enemy_level - 1) * float(template.get("def_growth", 0.05))))
+	# [balance B5] XP scalato col livello EFFETTIVO del nemico: lo stesso goblin
+	# a fondo zona paga proporzionalmente di più (prima era flat per id → il
+	# pacing dipendeva solo dal tier incontrato).
+	var lf_zone: float = BalanceCombat.level_factor(zone_min)
+	xp_reward = roundi(float(xp_reward) * BalanceCombat.level_factor(enemy_level) / maxf(1.0, lf_zone))
 
 	# Affix multipliers (applied before boss multipliers so boss stacks on top)
 	var affix_ids: Array  = data.get("affixes", []) as Array

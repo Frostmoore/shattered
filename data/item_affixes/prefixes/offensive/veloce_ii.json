@@ -1,0 +1,31 @@
+{
+  "id": "veloce_ii",
+  "type": "prefix",
+  "name_m": "Veloce II",
+  "name_f": "Veloce II",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia",
+    "arco",
+    "balestra"
+  ],
+  "min_level": 20,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "magico",
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 9,
+  "bonuses": {
+    "attack_bonus": 4
+  }
+}

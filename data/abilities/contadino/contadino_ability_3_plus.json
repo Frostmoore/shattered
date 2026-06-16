@@ -12,12 +12,32 @@
   "desc": "Sgambetto deciso: ATK ×1.2 e stordisce il nemico per 1 turno.",
   "category": "CTRL",
   "target": "direction",
-  "cost": { "stamina": 4 },
-  "cooldown": { "type": "turns", "value": 4, "tick_policy": "danger_only" },
-  "range": { "formula": "2" },
+  "cost": {
+    "stamina": 9
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "range": {
+    "formula": "2"
+  },
   "effects": [
-    { "type": "damage", "formula": "attack * 1.2", "damage_type": "physical" },
-    { "type": "status_apply", "id": "stun", "duration": 1, "stacking": "refresh", "data": {} }
+    {
+      "type": "damage",
+      "formula": "attack * 1.2",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 1,
+      "stacking": "refresh",
+      "data": {}
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

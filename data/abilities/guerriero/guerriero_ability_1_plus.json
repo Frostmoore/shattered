@@ -12,11 +12,25 @@
   "desc": "Affondo affilato: range 2, ATK ×1.6, cooldown ridotto.",
   "category": "DMG",
   "target": "direction",
-  "cost": { "stamina": 3 },
-  "cooldown": { "type": "turns", "value": 1, "tick_policy": "danger_only" },
-  "range": { "formula": "2" },
+  "cost": {
+    "stamina": 11
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 1,
+    "tick_policy": "danger_only"
+  },
+  "range": {
+    "formula": "2"
+  },
   "effects": [
-    { "type": "damage", "formula": "attack * 1.6", "damage_type": "physical" }
+    {
+      "type": "damage",
+      "formula": "attack * 1.33",
+      "damage_type": "physical"
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

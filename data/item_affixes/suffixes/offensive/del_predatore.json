@@ -32,7 +32,6 @@
   ],
   "weight": 14,
   "bonuses": {
-    "attack_bonus": 2,
-    "dex_bonus": 1
+    "attack_bonus": 1
   }
 }

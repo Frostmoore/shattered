@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "tile",
   "cost": {
-    "mp": 6
+    "mp": 37
   },
   "cooldown": {
     "type": "turns",

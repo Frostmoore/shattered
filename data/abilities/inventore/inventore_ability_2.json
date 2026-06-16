@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "tile",
   "cost": {
-    "stamina": 5
+    "stamina": 10
   },
   "cooldown": {
     "type": "turns",

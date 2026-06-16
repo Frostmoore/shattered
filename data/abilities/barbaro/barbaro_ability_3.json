@@ -13,7 +13,7 @@
   "category": "MOB",
   "target": "direction",
   "cost": {
-    "stamina": 4
+    "stamina": 10
   },
   "cooldown": {
     "type": "turns",
@@ -28,7 +28,7 @@
     },
     {
       "type": "damage",
-      "formula": "attack * 1.4",
+      "formula": "attack * 1.14",
       "damage_type": "physical"
     }
   ],

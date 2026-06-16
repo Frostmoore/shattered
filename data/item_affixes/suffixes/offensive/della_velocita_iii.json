@@ -1,0 +1,27 @@
+{
+  "id": "della_velocita_iii",
+  "type": "suffix",
+  "name_m": "della Velocità III",
+  "name_f": "della Velocità III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "pugnale",
+    "ascia",
+    "arco",
+    "balestra",
+    "lancia",
+    "stivali"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 10,
+  "bonuses": {
+    "attack_bonus": 7
+  }
+}

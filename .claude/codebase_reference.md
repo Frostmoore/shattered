@@ -11,7 +11,8 @@ Godot 4.4 · GDScript · roguelike turn-based (sprite 16px + fallback ASCII) · 
 - **Overworld v2**: 400×400 tile (`OverworldConstants.WORLD_SIZE_TILES=400`, 160k celle), `WorldGenerator.generate(seed)` async con LoadingScreen (~8s); siti: 4 città + 36 settlement + 33 dungeon + 40 wild (~113). **Terreno su SHADER GPU** (blend biomi domain-warp + dither, zero bake CPU — il vecchio bake CPU è stato RIMOSSO 2026-06) + luce radiale che SCIVOLA col player. Vedi §Rendering.
 - **Dungeon/local**: sprite 16px (autotile + entità + **NEMICI con varianti palette** per affisso/boss), FOV a gradiente con **glide fluido** (la pozza di luce segue la posizione visiva del player, LOS mantenuto). Pavimenti = atlante bakeato a load; esperimento floor-shader DISATTIVATO (`_FLOOR_SHADER_ON=false`, codice inerte).
 - **Movimento player**: glide esponenziale visivo (`Player.MOVE_FOLLOW_SPEED=10`; griglia/turni istantanei), repeat `HOLD_REPEAT_DELAY=0.14s`.
-- **Sistema abilità v5**: 60/60 classi con effetti reali (manca solo balance numerico).
+- **Sistema abilità v5**: 60/60 classi con effetti reali.
+- **BALANCE 1-60 COMPLETO (fasi B0-B6 ✅, 2026-06 — piano: `memory/balance_plan.md`)**: difesa a mitigazione saturante `K/(K+def)` (BalanceCombat.mitigation, K_DEF=25); stat nemiche DERIVATE dai target per (ruolo, livello, id) via `BalanceTargets.enemy_stats` (i JSON danno identità, non numeri); stat item TUTTE vive (magic/hp/mp/crit/elementali/attributi via `Equipment.get_stat_total`); affissi a fasce I/II/III; cure ibride flat+%; 480 abilità dentro budget (danno + costi ~10% pool); XP scalato `lf(L)/lf(zmin)` + curva LevelSystem ricalibrata; **rigenerazione FUORI combat** (2% hp/turno, `Player._regen_out_of_combat`); falò dungeon 50%; 2 cure garantite/piano (ContentPlacer). **Test**: `tools/balance_test.tscn` (T1 TTK/TTD sweep, T3 budget abilità, T4 Monte Carlo completabilità, T5 XP pacing, T6 golden `--golden-check`; gate `--strict`/`--strict-all`), `tools/combat_matrix_test.tscn` (combattimenti reali classi×livelli×nemici×equip), validator `tools/validate_balance_items.py`, plugin editor `addons/balance_tool/` (Progetto→Strumenti→Balance Tool…). Golden in `tools/balance_report/golden/`.
 - **Sprite**: `assets/sprites/dungeon|local|overworld|enemies/` (+ `enemies/variants/`); config `sprite_map.json` per dir.
 - **Fix 2026-06**: rimossi da `project.godot` gli autoload morti `NeedsManager`/`DiseaseRegistry` (file eliminati in Fase 4, entry rimaste per svista).
 
@@ -1328,18 +1329,15 @@ instant_kill:      bool    # porta HP a 0 ignorando tutto
 final_damage:      int     # valorizzato da pipeline, usato poi da take_damage
 ```
 
-### Formula danno (`DamagePipeline`)
+### Formula danno (`DamagePipeline`) — [balance B1] mitigazione saturante
 
 ```
 lf       = BalanceCombat.level_factor(attacker.level)   # = 2*level/5 + 2.0
-out_mult = BalanceCombat.output_multiplier(attacker.level)
-
-eff_def  = max(1.0, defender.defense + ctx.defense_bonus)
-raw      = lf * (base_damage + flat_bonus) * attack_multiplier * target_multiplier / eff_def / DAMAGE_K
+M        = BalanceCombat.mitigation(def_eff)            # = K_DEF/(K_DEF+def), K_DEF=25
+raw      = lf * (base_damage + flat_bonus) * attack_multiplier * target_multiplier * M / DAMAGE_K
 final    = max(DAMAGE_MIN, floor(raw * out_mult))
 ```
-
-**Nota critica**: `max(1, eff_def)` — `defense=0` e `defense=1` producono lo stesso danno. Tenere `def_base` ≤ 2 nei nemici e usare `def_growth` per la progressione.
+M(0)=1.0, M(25)=0.5, M(75)=0.25 — niente immunità per stacking, def 0≠1. Player attacca: +elementali equip su flat_bonus, crit% da `crit_bonus` equip (×1.5). **Stat nemiche**: NON più da hp_base/atk_growth dei JSON — derivate da `BalanceTargets.enemy_stats(role, level, id)` (TTK/TTD in banda by-construction); `xp_reward` scalato `lf(L)/lf(zone_min)`.
 
 ### `_calc_hit()` — accuratezza (`CombatManager`)
 

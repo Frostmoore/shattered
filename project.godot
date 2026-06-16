@@ -33,6 +33,8 @@ GameState="*res://scripts/core/GameState.gd"
 EventBus="*res://scripts/core/EventBus.gd"
 TimeManager="*res://scripts/core/TimeManager.gd"
 WeatherManager="*res://scripts/core/WeatherManager.gd"
+DiseaseRegistry="*res://scripts/core/DiseaseRegistry.gd"
+NeedsManager="*res://scripts/core/NeedsManager.gd"
 WorldManager="*res://scripts/core/WorldManager.gd"
 LocationRegistry="*res://scripts/world/LocationRegistry.gd"
 WorldSaveManager="*res://scripts/core/WorldSaveManager.gd"
@@ -93,7 +95,7 @@ window/size/window_height_override=720
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/city_builder/plugin.cfg")
+enabled=PackedStringArray("res://addons/balance_tool/plugin.cfg", "res://addons/city_builder/plugin.cfg")
 
 [input]
 

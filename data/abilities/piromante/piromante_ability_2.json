@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "self",
   "cost": {
-    "mp": 4
+    "mp": 38
   },
   "cooldown": {
     "type": "turns",

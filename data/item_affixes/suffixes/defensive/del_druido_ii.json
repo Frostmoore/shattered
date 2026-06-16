@@ -1,0 +1,28 @@
+{
+  "id": "del_druido_ii",
+  "type": "suffix",
+  "name_m": "del Druido II",
+  "name_f": "del Druido II",
+  "affix_category": "defensive",
+  "allowed_item_types": [
+    "armatura_leggera",
+    "armatura_media",
+    "armatura_pesante",
+    "veste",
+    "anello",
+    "amuleto",
+    "accessorio"
+  ],
+  "min_level": 20,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "magico",
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 6,
+  "bonuses": {
+    "magic_bonus": 4
+  }
+}

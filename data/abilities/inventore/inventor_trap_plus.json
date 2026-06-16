@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "tile",
   "cost": {
-    "stamina": 6
+    "stamina": 14
   },
   "cooldown": {
     "type": "per_combat",

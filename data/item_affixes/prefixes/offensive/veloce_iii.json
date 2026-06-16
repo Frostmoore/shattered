@@ -1,0 +1,30 @@
+{
+  "id": "veloce_iii",
+  "type": "prefix",
+  "name_m": "Veloce III",
+  "name_f": "Veloce III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia",
+    "arco",
+    "balestra"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 9,
+  "bonuses": {
+    "attack_bonus": 7
+  }
+}

@@ -13,7 +13,7 @@
   "category": "MOB",
   "target": "self",
   "cost": {
-    "mp": 8
+    "mp": 33
   },
   "cooldown": {
     "type": "per_combat",

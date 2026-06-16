@@ -70,6 +70,19 @@ func execute(ctx: Object) -> void:
 
 	# [redesign-v2 Fase 4] needs_modifiers atk_mult/dmg_taken_mult rimossi
 
+	# [balance B3] Danni ELEMENTALI dagli item equipaggiati (fire/ice/lightning/
+	# poison_damage): v1 = rider flat sommato al danno (stesso trattamento di
+	# attack_bonus). v2 futura: resistenze nemiche per famiglia.
+	if player_attacks:
+		var eq: Node = get_node_or_null("/root/Equipment")
+		if eq != null:
+			var elem: int = int(eq.call("get_stat_total", "fire_damage")) \
+					+ int(eq.call("get_stat_total", "ice_damage")) \
+					+ int(eq.call("get_stat_total", "lightning_damage")) \
+					+ int(eq.call("get_stat_total", "poison_damage"))
+			if elem != 0:
+				ctx.set("flat_bonus", int(ctx.get("flat_bonus")) + elem)
+
 	if bool(ctx.get("instant_kill")):
 		ctx.set("final_damage", ctx.defender.max_hp)
 	else:
@@ -82,10 +95,21 @@ func execute(ctx: Object) -> void:
 		if bool(ctx.get("ignore_defense")):
 			raw = lf * base / GameBalance.DAMAGE_K
 		else:
-			var eff_def: float = maxf(1.0, float(ctx.defender.defense + int(ctx.get("defense_bonus"))))
-			raw = lf * base / eff_def / GameBalance.DAMAGE_K
+			# [balance B1] mitigazione saturante (era `/max(1,def)`: iperbolico/degenere).
+			var eff_def: float = float(ctx.defender.defense + int(ctx.get("defense_bonus")))
+			raw = lf * base * BalanceCombat.mitigation(eff_def) / GameBalance.DAMAGE_K
 		raw *= out_mult
 		ctx.set("final_damage", maxi(GameBalance.DAMAGE_MIN, floori(raw)))
+
+	# [balance B3] COLPO CRITICO dal crit_bonus degli item: crit% = somma
+	# crit_bonus equip; sul proc danno ×1.5 (prima era una stat placebo).
+	if player_attacks and not bool(ctx.get("instant_kill")):
+		var eq_c: Node = get_node_or_null("/root/Equipment")
+		if eq_c != null:
+			var crit_pct: int = int(eq_c.call("get_stat_total", "crit_bonus"))
+			if crit_pct > 0 and randf() * 100.0 < float(crit_pct):
+				ctx.set("final_damage", roundi(float(int(ctx.get("final_damage"))) * 1.5))
+				EventBus.combat_log.emit("Colpo critico!")
 
 	# Divinità: override a 1 DOPO tutti i moltiplicatori, solo quando attacca
 	if player_attacks and GameState.current_class == "divinita":

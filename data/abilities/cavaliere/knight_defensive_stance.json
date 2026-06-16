@@ -13,7 +13,7 @@
   "category": "MOB",
   "target": "direction",
   "cost": {
-    "stamina": 6
+    "stamina": 21
   },
   "cooldown": {
     "type": "per_combat",

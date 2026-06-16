@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "tile",
   "cost": {
-    "mp": 6
+    "mp": 59
   },
   "cooldown": {
     "type": "turns",
@@ -23,7 +23,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "intelligence * 2.2",
+      "formula": "intelligence * 0.88",
       "damage_type": "magic",
       "aoe": {
         "radius": 2

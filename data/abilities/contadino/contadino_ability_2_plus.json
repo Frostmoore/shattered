@@ -12,10 +12,23 @@
   "desc": "Sforzo prolungato: +30% ATK per 4 turni.",
   "category": "DMG",
   "target": "self",
-  "cost": { "stamina": 3 },
-  "cooldown": { "type": "turns", "value": 5, "tick_policy": "danger_only" },
+  "cost": {
+    "stamina": 9
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
   "effects": [
-    { "type": "buff_self", "stat": "atk", "mult": 1.3, "duration": 4 }
+    {
+      "type": "buff_self",
+      "stat": "atk",
+      "mult": 1.3,
+      "duration": 4
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

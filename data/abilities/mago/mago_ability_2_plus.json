@@ -12,10 +12,26 @@
   "desc": "Barriera stellare: -55% danni subiti per 4 turni.",
   "category": "SUS",
   "target": "self",
-  "cost": { "mp": 4 },
-  "cooldown": { "type": "turns", "value": 5, "tick_policy": "danger_only" },
+  "cost": {
+    "mp": 15
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
   "effects": [
-    { "type": "status_apply", "id": "defend", "duration": 4, "stacking": "refresh", "data": { "dmg_taken_mult": 0.45 } }
+    {
+      "type": "status_apply",
+      "id": "defend",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 0.45
+      }
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

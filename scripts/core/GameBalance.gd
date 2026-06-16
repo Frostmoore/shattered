@@ -50,7 +50,7 @@ const FLOOR_SEED_STRIDE:          int   = _Dungeon.FLOOR_SEED_STRIDE
 
 # ─── Loot ─────────────────────────────────────────────────────────────────────
 const CHEST_COUNT_WEIGHTS: Array = _Loot.CHEST_COUNT_WEIGHTS
-const CHEST_LOOT_TABLE:    Array = _Loot.CHEST_LOOT_TABLE
+# [balance B0] CHEST_LOOT_TABLE rimossa: legacy mai usata (il loot reale è data/loot/ + LootTableDB).
 
 static func roll_chest_count(rng: RandomNumberGenerator, player_level: int) -> int:
 	var lv: Array = [1, 4, 6, 9, 11, 14, 17, 19, 22, 24, 27, 30, 32, 35, 37, 40, 43, 45, 48, 50]

@@ -1,0 +1,28 @@
+{
+  "id": "della_velocita_ii",
+  "type": "suffix",
+  "name_m": "della Velocità II",
+  "name_f": "della Velocità II",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "pugnale",
+    "ascia",
+    "arco",
+    "balestra",
+    "lancia",
+    "stivali"
+  ],
+  "min_level": 20,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "magico",
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 10,
+  "bonuses": {
+    "attack_bonus": 4
+  }
+}

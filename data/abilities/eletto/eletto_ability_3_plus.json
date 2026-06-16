@@ -13,7 +13,7 @@
   "category": "CTRL",
   "target": "direction",
   "cost": {
-    "stamina": 4
+    "stamina": 48
   },
   "cooldown": {
     "type": "turns",
@@ -23,7 +23,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "attack * 2.1",
+      "formula": "attack * 1.33",
       "damage_type": "physical"
     },
     {

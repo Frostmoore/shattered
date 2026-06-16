@@ -1,0 +1,25 @@
+{
+  "id": "dell_assassino_ii",
+  "type": "suffix",
+  "name_m": "dell'Assassino II",
+  "name_f": "dell'Assassina II",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "pugnale",
+    "spada",
+    "arco",
+    "balestra"
+  ],
+  "min_level": 20,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "magico",
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 6,
+  "bonuses": {
+    "attack_bonus": 2
+  }
+}

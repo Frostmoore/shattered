@@ -10,7 +10,7 @@
   "min_level": 3,
   "max_level": 8,
   "base_stats": {
-    "defense_bonus": 4
+    "defense_bonus": 3
   },
   "requirements": {
     "str": 1

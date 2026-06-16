@@ -12,12 +12,32 @@
   "desc": "Carica con la spalla: ATK ×1.3 e stordisce per 1 turno.",
   "category": "CTRL",
   "target": "direction",
-  "cost": { "stamina": 4 },
-  "cooldown": { "type": "turns", "value": 4, "tick_policy": "danger_only" },
-  "range": { "formula": "1" },
+  "cost": {
+    "stamina": 10
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 4,
+    "tick_policy": "danger_only"
+  },
+  "range": {
+    "formula": "1"
+  },
   "effects": [
-    { "type": "damage", "formula": "attack * 1.3", "damage_type": "physical" },
-    { "type": "status_apply", "id": "stun", "duration": 1, "stacking": "refresh", "data": {} }
+    {
+      "type": "damage",
+      "formula": "attack * 1.3",
+      "damage_type": "physical"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 1,
+      "stacking": "refresh",
+      "data": {}
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

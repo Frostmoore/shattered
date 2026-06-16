@@ -12,11 +12,25 @@
   "desc": "Scarica di energia su un nemico a distanza: INT ×1.5.",
   "category": "DMG",
   "target": "enemy",
-  "cost": { "mp": 4 },
-  "cooldown": { "type": "turns", "value": 2, "tick_policy": "danger_only" },
-  "range": { "formula": "5" },
+  "cost": {
+    "mp": 10
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "range": {
+    "formula": "5"
+  },
   "effects": [
-    { "type": "damage", "formula": "intelligence * 1.5", "damage_type": "magic" }
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.5",
+      "damage_type": "magic"
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

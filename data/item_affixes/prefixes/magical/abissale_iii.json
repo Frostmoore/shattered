@@ -1,0 +1,26 @@
+{
+  "id": "abissale_iii",
+  "type": "prefix",
+  "name_m": "Abissale III",
+  "name_f": "Abissale III",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone",
+    "veste"
+  ],
+  "min_level": 40,
+  "min_quality": "epico",
+  "allowed_tiers": [
+    "epico",
+    "leggendario"
+  ],
+  "weight": 3,
+  "bonuses": {
+    "magic_bonus": 7
+  }
+}

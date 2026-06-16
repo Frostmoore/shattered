@@ -1,0 +1,37 @@
+{
+  "id": "runato_p_iii",
+  "type": "prefix",
+  "name_m": "Runato III",
+  "name_f": "Runata III",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia",
+    "arco",
+    "balestra",
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone"
+  ],
+  "min_level": 40,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 5,
+  "bonuses": {
+    "magic_bonus": 5,
+    "attack_bonus": 2
+  }
+}

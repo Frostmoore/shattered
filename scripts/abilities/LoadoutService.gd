@@ -227,11 +227,12 @@ func get_equipped_ability_ids() -> Array[String]:
 # ── Internals ─────────────────────────────────────────────────────
 
 func _is_combat_active() -> bool:
+	# [balance B6 fix] is_active è true per TUTTO il dungeon → il loadout era
+	# bloccato sempre. Il blocco vero è l'INGAGGIO: nemico vivo entro 8 tile.
 	var tm: Node = get_node_or_null("/root/TurnManager")
 	if tm == null:
 		return false
-	var v: Variant = tm.get("is_active")
-	return bool(v) if v != null else false
+	return bool(tm.call("is_player_engaged", 8))
 
 
 func _validate_ability(ability_id: String, expected_slot_type: String) -> bool:

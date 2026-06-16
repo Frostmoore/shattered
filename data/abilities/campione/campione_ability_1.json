@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "direction",
   "cost": {
-    "stamina": 3
+    "stamina": 26
   },
   "cooldown": {
     "type": "turns",
@@ -23,7 +23,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "attack * 1.7",
+      "formula": "attack * 1.33",
       "damage_type": "physical"
     }
   ],

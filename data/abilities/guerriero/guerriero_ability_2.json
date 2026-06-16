@@ -12,10 +12,26 @@
   "desc": "Stringe la guardia: -40% danni subiti per 3 turni.",
   "category": "SUS",
   "target": "self",
-  "cost": { "stamina": 3 },
-  "cooldown": { "type": "turns", "value": 5, "tick_policy": "danger_only" },
+  "cost": {
+    "stamina": 8
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 5,
+    "tick_policy": "danger_only"
+  },
   "effects": [
-    { "type": "status_apply", "id": "defend", "duration": 3, "stacking": "refresh", "data": { "dmg_taken_mult": 0.6 } }
+    {
+      "type": "status_apply",
+      "id": "defend",
+      "duration": 3,
+      "stacking": "refresh",
+      "data": {
+        "dmg_taken_mult": 0.6
+      }
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

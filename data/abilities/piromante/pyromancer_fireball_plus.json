@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "tile",
   "cost": {
-    "mp": 8
+    "mp": 48
   },
   "cooldown": {
     "type": "per_combat",
@@ -22,7 +22,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "intelligence * 3.1",
+      "formula": "intelligence * 2.43",
       "damage_type": "magic",
       "aoe": {
         "radius": 3
@@ -34,7 +34,7 @@
       "duration": 5,
       "stacking": "refresh",
       "data": {
-        "dmg_per_turn_formula": "max(1, intelligence)"
+        "dmg_per_turn_formula": "(max(1, intelligence)) * 0.291"
       }
     }
   ],

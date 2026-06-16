@@ -1,0 +1,23 @@
+{
+  "id": "rinforzato_iii",
+  "type": "prefix",
+  "name_m": "Rinforzato III",
+  "name_f": "Rinforzata III",
+  "affix_category": "defensive",
+  "allowed_item_types": [
+    "armatura_media",
+    "armatura_pesante",
+    "scudo"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 7,
+  "bonuses": {
+    "defense_bonus": 7
+  }
+}

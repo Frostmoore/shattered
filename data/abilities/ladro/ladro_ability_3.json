@@ -13,7 +13,7 @@
   "category": "CTRL",
   "target": "direction",
   "cost": {
-    "stamina": 4
+    "stamina": 10
   },
   "cooldown": {
     "type": "turns",

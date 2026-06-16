@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "tile",
   "cost": {
-    "mp": 8
+    "mp": 13
   },
   "cooldown": {
     "type": "per_combat",

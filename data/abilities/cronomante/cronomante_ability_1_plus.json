@@ -13,7 +13,7 @@
   "category": "CTRL",
   "target": "enemy",
   "cost": {
-    "mp": 4
+    "mp": 30
   },
   "cooldown": {
     "type": "turns",
@@ -23,7 +23,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "intelligence * 1.8",
+      "formula": "intelligence * 1.38",
       "damage_type": "magic"
     },
     {

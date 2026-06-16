@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "direction",
   "cost": {
-    "stamina": 6
+    "stamina": 49
   },
   "cooldown": {
     "type": "per_combat",
@@ -22,7 +22,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "attack * 4.1",
+      "formula": "attack * 2.38",
       "damage_type": "physical",
       "aoe": {
         "radius": 2

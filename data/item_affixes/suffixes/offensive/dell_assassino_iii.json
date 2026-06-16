@@ -1,0 +1,25 @@
+{
+  "id": "dell_assassino_iii",
+  "type": "suffix",
+  "name_m": "dell'Assassino III",
+  "name_f": "dell'Assassina III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "pugnale",
+    "spada",
+    "arco",
+    "balestra"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 6,
+  "bonuses": {
+    "attack_bonus": 3,
+    "dex_bonus": 3
+  }
+}

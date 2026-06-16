@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "self",
   "cost": {
-    "stamina": 4
+    "stamina": 22
   },
   "cooldown": {
     "type": "turns",

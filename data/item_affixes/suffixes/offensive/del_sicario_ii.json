@@ -1,0 +1,22 @@
+{
+  "id": "del_sicario_ii",
+  "type": "suffix",
+  "name_m": "del Sicario II",
+  "name_f": "del Sicario II",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "pugnale"
+  ],
+  "min_level": 20,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "magico",
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 8,
+  "bonuses": {
+    "attack_bonus": 4
+  }
+}

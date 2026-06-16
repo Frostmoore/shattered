@@ -21,7 +21,7 @@
   ],
   "weight": 5,
   "bonuses": {
-    "magic_bonus": 7,
-    "mp_bonus": 40
+    "magic_bonus": 4,
+    "mp_bonus": 21
   }
 }

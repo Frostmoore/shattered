@@ -1,0 +1,28 @@
+{
+  "id": "letale_ii",
+  "type": "prefix",
+  "name_m": "Letale II",
+  "name_f": "Letale II",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia"
+  ],
+  "min_level": 20,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 4,
+  "bonuses": {
+    "crit_bonus": 3
+  }
+}

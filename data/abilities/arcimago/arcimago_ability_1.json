@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "enemy",
   "cost": {
-    "mp": 4
+    "mp": 49
   },
   "cooldown": {
     "type": "turns",
@@ -23,7 +23,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "intelligence * 1.8",
+      "formula": "intelligence * 1.37",
       "damage_type": "magic"
     }
   ],

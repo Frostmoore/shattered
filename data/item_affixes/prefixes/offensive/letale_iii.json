@@ -1,0 +1,29 @@
+{
+  "id": "letale_iii",
+  "type": "prefix",
+  "name_m": "Letale III",
+  "name_f": "Letale III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia"
+  ],
+  "min_level": 40,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 4,
+  "bonuses": {
+    "crit_bonus": 5,
+    "attack_bonus": 5
+  }
+}

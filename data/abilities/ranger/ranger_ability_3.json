@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "tile",
   "cost": {
-    "stamina": 4
+    "stamina": 10
   },
   "cooldown": {
     "type": "turns",
@@ -23,7 +23,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "attack * 1.2",
+      "formula": "attack * 0.93",
       "damage_type": "physical",
       "aoe": {
         "radius": 1

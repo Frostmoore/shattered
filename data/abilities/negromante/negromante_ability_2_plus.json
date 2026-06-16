@@ -13,7 +13,7 @@
   "category": "MOB",
   "target": "self",
   "cost": {
-    "mp": 5
+    "mp": 28
   },
   "cooldown": {
     "type": "turns",

@@ -1,0 +1,28 @@
+{
+  "id": "affilato_ii",
+  "type": "prefix",
+  "name_m": "Affilato II",
+  "name_f": "Affilata II",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra"
+  ],
+  "min_level": 20,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "magico",
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 12,
+  "bonuses": {
+    "attack_bonus": 4
+  }
+}

@@ -1,12 +1,17 @@
 {
-	"id": "pozione_piccola",
-	"name": "Pozione Piccola",
-	"gender": "f",
-	"icon": "!",
-	"item_category": "consumable",
-	"item_subtype": "recupero",
-	"consumable_role": "healing",
-	"effect": { "restore_hp": 20, "heal": 20 },
-	"stackable": true,
-	"loot_weight": 30
+  "id": "pozione_piccola",
+  "name": "Pozione Piccola",
+  "gender": "f",
+  "icon": "!",
+  "item_category": "consumable",
+  "item_subtype": "recupero",
+  "consumable_role": "healing",
+  "effect": {
+    "restore_hp": 10,
+    "heal": 20,
+    "restore_hp_pct": 10
+  },
+  "stackable": true,
+  "loot_weight": 30,
+  "min_level": 4
 }

@@ -13,7 +13,7 @@
   "category": "CTRL",
   "target": "enemy",
   "cost": {
-    "stamina": 3
+    "stamina": 10
   },
   "cooldown": {
     "type": "turns",

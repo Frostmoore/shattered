@@ -97,6 +97,36 @@ static func place(
 			)
 			data.add_entity("chest", "chest_f%d_%d" % [floor_num, room_idx], chest_pos, {})
 
+	# ── [balance B6] Quota MINIMA di cure per piano: 2 consumabili curativi a
+	# terra (raccoglibili), di fascia adeguata al livello — il budget di
+	# sostenibilità (T4) può contarci sempre, indipendentemente dal roll chest.
+	var heal_id: String = _floor_heal_id(player_level)
+	var heal_rooms: Array[int] = []
+	for i: int in range(rooms.size()):
+		if i != entrance_idx and i != boss_idx:
+			heal_rooms.append(i)
+	for h: int in range(2):
+		if heal_rooms.is_empty():
+			break
+		var hr: Rect2i = rooms[heal_rooms[rng.randi_range(0, heal_rooms.size() - 1)]]
+		var hpos: Vector2i = _free_tile_in_room(hr, _occupied(data))
+		if hpos != Vector2i(-1, -1):
+			data.add_entity("item", "heal_f%d_%d" % [floor_num, h], hpos, {"item_id": heal_id, "qty": 1})
+
+
+## [balance B6] Cura garantita di fascia: l'id segue il gating min_level delle
+## cure ibride (B3) così l'item è sempre rilevante al livello del piano.
+static func _floor_heal_id(player_level: int) -> String:
+	if player_level >= 35:
+		return "elisir_immortale_r"
+	if player_level >= 20:
+		return "distillato_vitalita"
+	if player_level >= 10:
+		return "elisir_vitale"
+	if player_level >= 4:
+		return "benda_rinforzata"
+	return "benda_pulita"
+
 
 ## Insieme delle celle occupate (scale + entità già piazzate).
 static func _occupied(data: MapData) -> Dictionary:

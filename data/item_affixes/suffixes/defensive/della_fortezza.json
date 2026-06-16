@@ -24,7 +24,6 @@
   ],
   "weight": 12,
   "bonuses": {
-    "defense_bonus": 2,
-    "hp_bonus": 25
+    "defense_bonus": 1
   }
 }

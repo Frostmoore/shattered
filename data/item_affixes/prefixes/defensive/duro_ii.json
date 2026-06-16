@@ -1,0 +1,21 @@
+{
+  "id": "duro_ii",
+  "type": "prefix",
+  "name_m": "Duro II",
+  "name_f": "Dura II",
+  "affix_category": "defensive",
+  "allowed_item_types": [
+    "armatura_pesante"
+  ],
+  "min_level": 20,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 5,
+  "bonuses": {
+    "defense_bonus": 4
+  }
+}

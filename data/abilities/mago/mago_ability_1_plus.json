@@ -12,11 +12,25 @@
   "desc": "Saetta più carica e a gittata maggiore: INT ×1.9, range 6.",
   "category": "DMG",
   "target": "enemy",
-  "cost": { "mp": 4 },
-  "cooldown": { "type": "turns", "value": 2, "tick_policy": "danger_only" },
-  "range": { "formula": "6" },
+  "cost": {
+    "mp": 14
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "range": {
+    "formula": "6"
+  },
   "effects": [
-    { "type": "damage", "formula": "intelligence * 1.9", "damage_type": "magic" }
+    {
+      "type": "damage",
+      "formula": "intelligence * 1.9",
+      "damage_type": "magic"
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

@@ -30,9 +30,9 @@ static func simulate_combat(profile_id: String, enemy_data: Dictionary, level: i
 	var p_dex: int = int(p["dex"])
 	var p_hp:  int = int(p["hp"])
 
-	# Player damage per hit
+	# Player damage per hit — [balance B1] allineato alla mitigazione saturante
 	var p_dmg: int = maxi(BalanceCombat.DAMAGE_MIN,
-		floori(lf * float(p_atk) / maxf(1.0, float(e_def)) / BalanceCombat.DAMAGE_K))
+		floori(lf * float(p_atk) * BalanceCombat.mitigation(float(e_def)) / BalanceCombat.DAMAGE_K))
 
 	# Player hit stat and hit chance
 	var ct: String = str(p.get("combat_type", "melee"))
@@ -46,8 +46,10 @@ static func simulate_combat(profile_id: String, enemy_data: Dictionary, level: i
 	var ttk: int = ceili(float(e_hp) / effective_p_dmg)
 
 	# Enemy damage per hit — enemy.level defaults to GameState.level, so uses same lf
+	# [balance B1] allineato alla mitigazione; NB: questo simulator legacy usa ancora
+	# p_atk nel hit_stat (approssimazione) — l'harness di verità è tools/BalanceTest.gd.
 	var e_dmg: int = maxi(BalanceCombat.DAMAGE_MIN,
-		floori(lf * float(e_atk) / maxf(1.0, float(p_def)) / BalanceCombat.DAMAGE_K))
+		floori(lf * float(e_atk) * BalanceCombat.mitigation(float(p_def)) / BalanceCombat.DAMAGE_K))
 
 	# Enemy hit chance (enemies are treated as melee unless tagged ranged — conservative)
 	var e_hit_stat: int = floori((e_atk + e_dex) / 2.0)

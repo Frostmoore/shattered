@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "self",
   "cost": {
-    "stamina": 3
+    "stamina": 8
   },
   "cooldown": {
     "type": "turns",
@@ -32,7 +32,9 @@
       "id": "stealth",
       "duration": 3,
       "stacking": "refresh",
-      "data": { "detection_cap": 2 }
+      "data": {
+        "detection_cap": 2
+      }
     }
   ],
   "implementation": {

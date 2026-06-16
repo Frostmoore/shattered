@@ -134,18 +134,23 @@ func use_item(item_id: String) -> void:
 	var mult: float = float(br.call("get_multiplier", "consumable_effect_multiplier")) if br else 1.0
 
 	# Legacy effects (also processed for hybrid items like ambrosia)
-	var hp_val: int = int(ceil(float(int(effect.get("restore_hp", effect.get("heal", 0)))) * mult))
+	# [balance B3] Cure IBRIDE flat + percentuale: restore = flat + pct·max
+	# (la benda resta utile a lv1 senza diventare ridicola a lv60).
+	var hp_val: int = int(ceil((float(int(effect.get("restore_hp", effect.get("heal", 0)))) \
+			+ float(effect.get("restore_hp_pct", 0)) * 0.01 * float(int(GameState.player_stats["max_hp"]))) * mult))
 	if hp_val > 0:
 		GameState.heal_player(hp_val)
 		consumed = true
-	var mp_val: int = int(ceil(float(int(effect.get("restore_mp", 0))) * mult))
+	var mp_val: int = int(ceil((float(int(effect.get("restore_mp", 0))) \
+			+ float(effect.get("restore_mp_pct", 0)) * 0.01 * float(int(GameState.player_stats["max_mp"]))) * mult))
 	if mp_val > 0:
 		GameState.player_stats["mp"] = mini(
 			int(GameState.player_stats["mp"]) + mp_val,
 			int(GameState.player_stats["max_mp"]))
 		EventBus.player_stats_changed.emit()
 		consumed = true
-	var st_val: int = int(ceil(float(int(effect.get("restore_stamina", 0))) * mult))
+	var st_val: int = int(ceil((float(int(effect.get("restore_stamina", 0))) \
+			+ float(effect.get("restore_stamina_pct", 0)) * 0.01 * float(int(GameState.player_stats["max_stamina"]))) * mult))
 	if st_val > 0:
 		GameState.player_stats["stamina"] = mini(
 			int(GameState.player_stats["stamina"]) + st_val,

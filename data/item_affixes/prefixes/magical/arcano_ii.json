@@ -1,0 +1,27 @@
+{
+  "id": "arcano_ii",
+  "type": "prefix",
+  "name_m": "Arcano II",
+  "name_f": "Arcana II",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone"
+  ],
+  "min_level": 20,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "magico",
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 9,
+  "bonuses": {
+    "magic_bonus": 4
+  }
+}

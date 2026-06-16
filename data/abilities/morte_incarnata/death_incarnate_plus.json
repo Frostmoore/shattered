@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "enemy",
   "cost": {
-    "stamina": 6
+    "stamina": 95
   },
   "cooldown": {
     "type": "per_combat",
@@ -22,7 +22,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "attack * 4.6",
+      "formula": "attack * 1.59",
       "damage_type": "physical"
     }
   ],

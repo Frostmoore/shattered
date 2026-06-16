@@ -22,7 +22,7 @@
   ],
   "weight": 5,
   "bonuses": {
-    "crit_bonus": 10,
-    "attack_bonus": 7
+    "crit_bonus": 5,
+    "attack_bonus": 3
   }
 }

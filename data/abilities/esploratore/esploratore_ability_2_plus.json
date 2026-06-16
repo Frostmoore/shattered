@@ -13,7 +13,7 @@
   "category": "UTIL",
   "target": "self",
   "cost": {
-    "stamina": 3
+    "stamina": 17
   },
   "cooldown": {
     "type": "turns",

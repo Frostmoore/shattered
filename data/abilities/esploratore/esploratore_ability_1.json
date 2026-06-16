@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "enemy",
   "cost": {
-    "stamina": 3
+    "stamina": 14
   },
   "cooldown": {
     "type": "turns",

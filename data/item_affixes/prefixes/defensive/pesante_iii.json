@@ -1,0 +1,23 @@
+{
+  "id": "pesante_iii",
+  "type": "prefix",
+  "name_m": "Pesante III",
+  "name_f": "Pesante III",
+  "affix_category": "defensive",
+  "allowed_item_types": [
+    "armatura_leggera",
+    "armatura_media",
+    "armatura_pesante",
+    "scudo"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico"
+  ],
+  "weight": 11,
+  "bonuses": {
+    "defense_bonus": 7
+  }
+}

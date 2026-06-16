@@ -13,7 +13,7 @@
   "category": "CTRL",
   "target": "tile",
   "cost": {
-    "mp": 8
+    "mp": 49
   },
   "cooldown": {
     "type": "per_combat",
@@ -22,7 +22,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "intelligence * 3.8",
+      "formula": "intelligence * 3.55",
       "damage_type": "magic",
       "aoe": {
         "radius": 3

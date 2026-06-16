@@ -1,0 +1,36 @@
+{
+  "id": "infuocato_iii",
+  "type": "prefix",
+  "name_m": "Infuocato III",
+  "name_f": "Infuocata III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia",
+    "arco",
+    "balestra",
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 7,
+  "bonuses": {
+    "fire_damage": 7
+  }
+}

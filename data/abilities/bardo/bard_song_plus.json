@@ -13,7 +13,7 @@
   "category": "SUS",
   "target": "self",
   "cost": {
-    "stamina": 6
+    "stamina": 10
   },
   "cooldown": {
     "type": "per_combat",

@@ -25,6 +25,27 @@ func register_enemy(enemy: Node) -> void:
 		_enemies.append(enemy)
 
 
+# [balance B6] "Ingaggiato" ≠ is_active: nei dungeon is_active è true per TUTTA
+# la mappa (i nemici devono muoversi a ogni turno), ma il player è IN PERICOLO
+# solo se un nemico vivo è VICINO. Usato da regen fuori-combat e blocco loadout.
+func is_player_engaged(radius: int = 8) -> bool:
+	if not is_active:
+		return false
+	var pp: Vector2i = GameState.player_position
+	for e: Variant in _enemies:
+		var en: Node = e as Node
+		if en == null or not is_instance_valid(en):
+			continue
+		if bool(en.get("is_dead")):
+			continue
+		var gp: Variant = en.get("grid_position")
+		if gp is Vector2i:
+			var d: Vector2i = (gp as Vector2i) - pp
+			if maxi(absi(d.x), absi(d.y)) <= radius:
+				return true
+	return false
+
+
 func unregister_enemy(enemy: Node) -> void:
 	_enemies.erase(enemy)
 	if _enemies.is_empty() and is_active:

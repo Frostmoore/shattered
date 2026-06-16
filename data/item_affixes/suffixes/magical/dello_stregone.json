@@ -22,7 +22,7 @@
   ],
   "weight": 8,
   "bonuses": {
-    "magic_bonus": 5,
+    "magic_bonus": 3,
     "defense_bonus": 1
   }
 }

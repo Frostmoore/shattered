@@ -30,6 +30,7 @@ const VAR_ALIASES := {
 const WHITELISTED_VARS := [
 	"char_level", "class_level",
 	"attack", "defense",
+	"magic",   # [balance B3] potere magico: int/2 + magic_bonus equip (per le formule B4+)
 	"strength", "dexterity", "intelligence", "willpower", "vitality",
 	"max_hp", "current_hp", "missing_hp", "hp_percent",
 	"max_mp", "current_mp", "missing_mp", "mp_percent",
@@ -180,6 +181,11 @@ func make_ctx_from_gamestate(target: Dictionary = {}) -> Dictionary:
 		ctx["intelligence"] = int(attrs.get("int", 0))
 		ctx["willpower"]    = int(attrs.get("wil", 0))
 		ctx["vitality"]     = int(attrs.get("vit", 0))
+		# [balance B3] potere magico = int/2 + magic_bonus dall'equip (parallelo di
+		# attack = 2+str/2+arma). Usato dalle formule abilità da B4 in poi.
+		var eq: Node = get_node_or_null("/root/Equipment")
+		var mb: int = int(eq.call("get_stat_total", "magic_bonus")) if eq != null else 0
+		ctx["magic"] = int(float(int(attrs.get("int", 0))) * 0.5) + mb
 
 	if not target.is_empty():
 		ctx["target_hp"]      = int(target.get("hp", 0))

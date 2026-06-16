@@ -13,7 +13,7 @@
   "category": "SUS",
   "target": "self",
   "cost": {
-    "mp": 8
+    "mp": 14
   },
   "cooldown": {
     "type": "per_combat",

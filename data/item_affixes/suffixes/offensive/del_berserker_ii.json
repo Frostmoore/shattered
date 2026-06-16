@@ -1,0 +1,25 @@
+{
+  "id": "del_berserker_ii",
+  "type": "suffix",
+  "name_m": "del Berserker II",
+  "name_f": "del Berserker II",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia"
+  ],
+  "min_level": 20,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 4,
+  "bonuses": {
+    "str_bonus": 1,
+    "attack_bonus": 2
+  }
+}

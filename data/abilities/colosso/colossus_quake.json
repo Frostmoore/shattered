@@ -13,7 +13,7 @@
   "category": "CTRL",
   "target": "direction",
   "cost": {
-    "stamina": 6
+    "stamina": 28
   },
   "cooldown": {
     "type": "per_combat",
@@ -22,7 +22,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "attack * 2.6",
+      "formula": "attack * 1.93",
       "damage_type": "physical",
       "aoe": {
         "radius": 1

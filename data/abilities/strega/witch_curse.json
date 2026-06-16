@@ -13,7 +13,7 @@
   "category": "CTRL",
   "target": "tile",
   "cost": {
-    "mp": 8
+    "mp": 22
   },
   "cooldown": {
     "type": "per_combat",

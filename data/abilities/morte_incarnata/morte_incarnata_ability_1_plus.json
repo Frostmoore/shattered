@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "direction",
   "cost": {
-    "stamina": 3
+    "stamina": 90
   },
   "cooldown": {
     "type": "turns",
@@ -23,7 +23,7 @@
   "effects": [
     {
       "type": "damage",
-      "formula": "attack * 2.3",
+      "formula": "attack * 0.9",
       "damage_type": "physical"
     },
     {
@@ -32,7 +32,7 @@
       "duration": 4,
       "stacking": "refresh",
       "data": {
-        "dmg_per_turn_formula": "max(1, attack / 3)"
+        "dmg_per_turn_formula": "max(1, attack / 4.2)"
       }
     }
   ],

@@ -1,0 +1,24 @@
+{
+  "id": "brutale_iii",
+  "type": "prefix",
+  "name_m": "Brutale III",
+  "name_f": "Brutale III",
+  "affix_category": "offensive",
+  "allowed_item_types": [
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 6,
+  "bonuses": {
+    "attack_bonus": 7
+  }
+}

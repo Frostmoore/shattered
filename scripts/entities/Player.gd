@@ -374,9 +374,19 @@ func _use_save_point() -> void:
 				ally_mgr.call("clear_temp_allies")
 			map.respawn_non_boss_enemies()
 			LocationRegistry.respawn_non_boss_enemies_in_unloaded_floors(GameState.current_map_id)
-			GameState.player_stats["hp"]      = int(GameState.player_stats["max_hp"])
-			GameState.player_stats["mp"]      = int(GameState.player_stats["max_mp"])
-			GameState.player_stats["stamina"] = int(GameState.player_stats["max_stamina"])
+			# [balance B6] Il FALÒ del dungeon cura il 50% (risorsa CALCOLABILE nel
+			# budget di sostenibilità, non più reset gratuito); fuori dungeon resta full.
+			if map.map_type == "dungeon":
+				var half_hp: int = int(float(int(GameState.player_stats["max_hp"])) * 0.5)
+				var half_mp: int = int(float(int(GameState.player_stats["max_mp"])) * 0.5)
+				var half_st: int = int(float(int(GameState.player_stats["max_stamina"])) * 0.5)
+				GameState.player_stats["hp"]      = mini(int(GameState.player_stats["max_hp"]), int(GameState.player_stats["hp"]) + half_hp)
+				GameState.player_stats["mp"]      = mini(int(GameState.player_stats["max_mp"]), int(GameState.player_stats["mp"]) + half_mp)
+				GameState.player_stats["stamina"] = mini(int(GameState.player_stats["max_stamina"]), int(GameState.player_stats["stamina"]) + half_st)
+			else:
+				GameState.player_stats["hp"]      = int(GameState.player_stats["max_hp"])
+				GameState.player_stats["mp"]      = int(GameState.player_stats["max_mp"])
+				GameState.player_stats["stamina"] = int(GameState.player_stats["max_stamina"])
 			EventBus.player_stats_changed.emit()
 			# [redesign-v2 Fase 4] NeedsManager.rest() rimosso
 			FactionEconomy.on_rest()
@@ -395,8 +405,52 @@ func _action_done(override_cost: int = -1) -> void:
 		var cost: int = override_cost if override_cost >= 0 \
 			else TimeManager.get_action_cost(map.map_type, _last_action)
 		TimeManager.advance(cost)
+	_regen_out_of_combat()
 	EventBus.turn_ended.emit(self)
 	TurnManager.on_player_action_done()
+
+
+# [balance B6] Rigenerazione FUORI combat (SPD-style): il tempo converte in
+# risorse; in combat zero (le pozioni coprono le emergenze). Accumulatori float
+# perché a basso livello l'1.5% di 25 hp è frazionario.
+var _regen_acc: Vector3 = Vector3.ZERO   # x=hp, y=mp, z=stamina
+
+func _regen_out_of_combat() -> void:
+	# [fix] is_active è true per TUTTO il dungeon (i nemici si muovono a ogni
+	# turno) → il criterio giusto è la PROSSIMITÀ: nessun nemico vivo vicino.
+	if is_dead or TurnManager.is_player_engaged(BalanceTargets.REGEN_DANGER_RADIUS):
+		return
+	_regen_acc.x += BalanceTargets.REGEN_HP_PCT_TURN * float(int(GameState.player_stats["max_hp"]))
+	_regen_acc.y += BalanceTargets.REGEN_MP_PCT_TURN * float(int(GameState.player_stats["max_mp"]))
+	_regen_acc.z += BalanceTargets.REGEN_ST_PCT_TURN * float(int(GameState.player_stats["max_stamina"]))
+	var changed: bool = false
+	if _regen_acc.x >= 1.0:
+		var add_hp: int = int(_regen_acc.x)
+		_regen_acc.x -= float(add_hp)
+		var cur: int = int(GameState.player_stats["hp"])
+		var mx: int = int(GameState.player_stats["max_hp"])
+		if cur < mx:
+			GameState.player_stats["hp"] = mini(mx, cur + add_hp)
+			changed = true
+	if _regen_acc.y >= 1.0:
+		var add_mp: int = int(_regen_acc.y)
+		_regen_acc.y -= float(add_mp)
+		var curm: int = int(GameState.player_stats["mp"])
+		var mxm: int = int(GameState.player_stats["max_mp"])
+		if curm < mxm:
+			GameState.player_stats["mp"] = mini(mxm, curm + add_mp)
+			changed = true
+	if _regen_acc.z >= 1.0:
+		var add_st: int = int(_regen_acc.z)
+		_regen_acc.z -= float(add_st)
+		var curs: int = int(GameState.player_stats["stamina"])
+		var mxs: int = int(GameState.player_stats["max_stamina"])
+		if curs < mxs:
+			GameState.player_stats["stamina"] = mini(mxs, curs + add_st)
+			changed = true
+	if changed:
+		hp = int(GameState.player_stats["hp"])
+		EventBus.player_stats_changed.emit()
 
 
 func _refresh_stats() -> void:
@@ -406,6 +460,13 @@ func _refresh_stats() -> void:
 	max_hp  = GameState.player_stats["max_hp"]
 	attack  = GameState.player_stats["attack"] + Equipment.get_attack_bonus()
 	defense = GameState.player_stats["defense"] + Equipment.get_defense_bonus()
+	# [balance B3] Per i caster il magic_bonus dell'arma (bacchette/bastoni/focus)
+	# si somma all'attacco: attack_bonus+magic_bonus = potere totale dell'arma
+	# (le bacchette hanno attack basso + magic alto; per i non-caster il magic
+	# resta inerte → un guerriero con la bacchetta colpisce male, com'è giusto).
+	var cdata: Dictionary = ClassRegistry.get_class_data(GameState.current_class)
+	if str(cdata.get("combat_type", "")) == "magic":
+		attack += Equipment.get_stat_total("magic_bonus")
 	# mp and stamina live in GameState only — no Entity field needed
 
 

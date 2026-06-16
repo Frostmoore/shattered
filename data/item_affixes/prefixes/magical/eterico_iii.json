@@ -1,0 +1,30 @@
+{
+  "id": "eterico_iii",
+  "type": "prefix",
+  "name_m": "Eterico III",
+  "name_f": "Eterica III",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone",
+    "anello",
+    "amuleto",
+    "accessorio"
+  ],
+  "min_level": 40,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 4,
+  "bonuses": {
+    "magic_bonus": 4,
+    "mp_bonus": 20
+  }
+}

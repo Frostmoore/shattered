@@ -1,0 +1,30 @@
+{
+  "id": "spirituale_iii",
+  "type": "prefix",
+  "name_m": "Spirituale III",
+  "name_f": "Spirituale III",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone",
+    "anello",
+    "amuleto",
+    "accessorio"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 6,
+  "bonuses": {
+    "magic_bonus": 4,
+    "mp_bonus": 23
+  }
+}

@@ -126,6 +126,14 @@ func recalculate_effective_attributes() -> void:
 			var add: int = int(br.call("get_additive", attr + "_add"))
 			if add != 0:
 				effective_attributes[attr] = int(effective_attributes[attr]) + add
+	# [balance B3] Bonus attributo dagli ITEM equipaggiati (str/dex/int/vit/wil_bonus):
+	# prima erano solo tooltip, ora confluiscono in effective_attributes.
+	var eq: Node = get_node_or_null("/root/Equipment")
+	if eq != null:
+		for attr: String in base_attributes:
+			var iadd: int = int(eq.call("get_stat_total", attr + "_bonus"))
+			if iadd != 0:
+				effective_attributes[attr] = int(effective_attributes[attr]) + iadd
 
 
 func recalculate_derived_stats() -> void:
@@ -152,6 +160,12 @@ func recalculate_derived_stats() -> void:
 		player_stats["max_stamina"] = int(player_stats["max_stamina"]) + int(br.call("get_additive", "max_stamina_add"))
 		player_stats["attack"]      = int(player_stats["attack"])      + int(br.call("get_additive", "attack_add"))
 		player_stats["defense"]     = int(player_stats["defense"])     + int(br.call("get_additive", "defense_add"))
+
+	# [balance B3] hp_bonus / mp_bonus dagli ITEM equipaggiati (prima solo tooltip).
+	var eq: Node = get_node_or_null("/root/Equipment")
+	if eq != null:
+		player_stats["max_hp"] = int(player_stats["max_hp"]) + int(eq.call("get_stat_total", "hp_bonus"))
+		player_stats["max_mp"] = int(player_stats["max_mp"]) + int(eq.call("get_stat_total", "mp_bonus"))
 
 	player_stats["hp"]      = mini(int(player_stats["hp"]),      int(player_stats["max_hp"]))
 	player_stats["mp"]      = mini(int(player_stats["mp"]),      int(player_stats["max_mp"]))

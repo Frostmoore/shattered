@@ -12,11 +12,25 @@
   "desc": "Un fendente d'urgenza con l'attrezzo da lavoro. ATK ×1.2.",
   "category": "DMG",
   "target": "direction",
-  "cost": { "stamina": 3 },
-  "cooldown": { "type": "turns", "value": 2, "tick_policy": "danger_only" },
-  "range": { "formula": "1" },
+  "cost": {
+    "stamina": 6
+  },
+  "cooldown": {
+    "type": "turns",
+    "value": 2,
+    "tick_policy": "danger_only"
+  },
+  "range": {
+    "formula": "1"
+  },
   "effects": [
-    { "type": "damage", "formula": "attack * 1.2", "damage_type": "physical" }
+    {
+      "type": "damage",
+      "formula": "attack * 1.2",
+      "damage_type": "physical"
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

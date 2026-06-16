@@ -1,0 +1,26 @@
+{
+  "id": "della_guarigione_iii",
+  "type": "suffix",
+  "name_m": "della Guarigione III",
+  "name_f": "della Guarigione III",
+  "affix_category": "defensive",
+  "allowed_item_types": [
+    "anello",
+    "amuleto",
+    "accessorio",
+    "armatura_leggera",
+    "armatura_media",
+    "armatura_pesante"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 9,
+  "bonuses": {
+    "defense_bonus": 7
+  }
+}

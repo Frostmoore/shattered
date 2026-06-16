@@ -1,0 +1,28 @@
+{
+  "id": "dello_stregone_iii",
+  "type": "suffix",
+  "name_m": "dello Stregone III",
+  "name_f": "della Strega III",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone",
+    "veste"
+  ],
+  "min_level": 40,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 4,
+  "bonuses": {
+    "magic_bonus": 5,
+    "defense_bonus": 2
+  }
+}

@@ -13,7 +13,7 @@
   "category": "DMG",
   "target": "enemy",
   "cost": {
-    "stamina": 6
+    "stamina": 16
   },
   "cooldown": {
     "type": "per_combat",

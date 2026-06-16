@@ -19,7 +19,7 @@
   ],
   "weight": 10,
   "bonuses": {
-    "magic_bonus": 2,
-    "int_bonus": 2
+    "magic_bonus": 1,
+    "int_bonus": 1
   }
 }

@@ -1,0 +1,37 @@
+{
+  "id": "runato_p_ii",
+  "type": "prefix",
+  "name_m": "Runato II",
+  "name_f": "Runata II",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "spada",
+    "ascia",
+    "mazza",
+    "pugnale",
+    "spadone",
+    "ascia_bipenne",
+    "martello_guerra",
+    "lancia",
+    "arco",
+    "balestra",
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone"
+  ],
+  "min_level": 20,
+  "min_quality": "raro",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 5,
+  "bonuses": {
+    "magic_bonus": 3,
+    "attack_bonus": 1
+  }
+}

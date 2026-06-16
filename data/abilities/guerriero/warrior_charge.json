@@ -12,13 +12,37 @@
   "desc": "Dash fino a 3 tile e travolge il bersaglio: ATK ×1.5 e stordisce 1 turno.",
   "category": "MOB",
   "target": "direction",
-  "cost": { "stamina": 6 },
-  "cooldown": { "type": "per_combat", "value": 1 },
-  "range": { "formula": "3" },
+  "cost": {
+    "stamina": 10
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "range": {
+    "formula": "3"
+  },
   "effects": [
-    { "type": "dash", "max_distance": 3, "direction": "input" },
-    { "type": "damage", "formula": "attack * 1.5", "damage_type": "physical", "trigger": "on_collision" },
-    { "type": "status_apply", "id": "stun", "duration": 1, "stacking": "refresh", "data": {} }
+    {
+      "type": "dash",
+      "max_distance": 3,
+      "direction": "input"
+    },
+    {
+      "type": "damage",
+      "formula": "attack * 1.5",
+      "damage_type": "physical",
+      "trigger": "on_collision"
+    },
+    {
+      "type": "status_apply",
+      "id": "stun",
+      "duration": 1,
+      "stacking": "refresh",
+      "data": {}
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

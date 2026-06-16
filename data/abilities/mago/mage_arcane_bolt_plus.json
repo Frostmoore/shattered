@@ -12,12 +12,33 @@
   "desc": "Cataclisma arcano: INT ×4 e incendia pesantemente per 4 turni.",
   "category": "DMG",
   "target": "enemy",
-  "cost": { "mp": 8 },
-  "cooldown": { "type": "per_combat", "value": 1 },
-  "range": { "formula": "6" },
+  "cost": {
+    "mp": 17
+  },
+  "cooldown": {
+    "type": "per_combat",
+    "value": 1
+  },
+  "range": {
+    "formula": "6"
+  },
   "effects": [
-    { "type": "damage", "formula": "intelligence * 4", "damage_type": "magic" },
-    { "type": "status_apply", "id": "burn", "duration": 4, "stacking": "refresh", "data": { "dmg_per_turn_formula": "max(1, intelligence)" } }
+    {
+      "type": "damage",
+      "formula": "intelligence * 3.51",
+      "damage_type": "magic"
+    },
+    {
+      "type": "status_apply",
+      "id": "burn",
+      "duration": 4,
+      "stacking": "refresh",
+      "data": {
+        "dmg_per_turn_formula": "(max(1, intelligence)) * 0.527"
+      }
+    }
   ],
-  "implementation": { "status": "implemented" }
+  "implementation": {
+    "status": "implemented"
+  }
 }

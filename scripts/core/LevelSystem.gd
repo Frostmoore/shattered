@@ -3,13 +3,15 @@ extends Node
 # [M4.1] Cap allineato al piano v5: 6 tier × 10 class_level = 60.
 const MAX_LEVEL: int = 60
 
-# [M4] Curva XP piecewise per bracket-tier (10 livelli ciascuno). Ogni tier
-# ha un costo base + incremento per livello, calibrato sui reward dei nemici
-# del tier corrispondente (T1~10, T2~22, T3~44, T4~75, T5~135, T6~250 XP).
-# Pacing atteso: ~75-130 kill per tier ai bassi livelli, ~280-350 agli alti.
+# [balance B5] Curva XP piecewise per bracket-tier (10 livelli ciascuno),
+# RICALIBRATA sui reward scalati (xp = xp_base·lf(L)/lf(zone_min), vedi Enemy)
+# e sulla densità mostri reale dei dungeon (C-refine ×2.5): target ~2.8 livelli
+# per dungeon di fascia ai tier bassi → ~1.4 a T6 (endgame più lento), ~110-180
+# kill per tier. Curva MONOTONA (fine tier ≤ inizio tier successivo).
+# Misurata da tools/balance_test.tscn (T5). Cumulativo a 60 ≈ 166k XP.
 #   tier_base[t] = XP del primo livello del tier; tier_step[t] = incremento/lv.
-const _TIER_BASE: Array[int] = [   30,  150,  450, 1100, 2600, 6000]
-const _TIER_STEP: Array[int] = [   10,   30,   60,  120,  250,  600]
+const _TIER_BASE: Array[int] = [  250,  680, 1450, 2300, 2700, 6000]
+const _TIER_STEP: Array[int] = [   18,   80,   90,   40,  240,  600]
 
 
 func add_xp(amount: int, context: String = "") -> void:

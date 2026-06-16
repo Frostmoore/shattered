@@ -1,0 +1,33 @@
+{
+  "id": "mistico_iii",
+  "type": "prefix",
+  "name_m": "Mistico III",
+  "name_f": "Mistica III",
+  "affix_category": "magical",
+  "allowed_item_types": [
+    "bacchetta",
+    "sfera",
+    "simbolo_sacro",
+    "totem",
+    "libro_arcano",
+    "bastone",
+    "armatura_leggera",
+    "armatura_media",
+    "armatura_pesante",
+    "veste",
+    "anello",
+    "amuleto",
+    "accessorio"
+  ],
+  "min_level": 40,
+  "min_quality": "magico",
+  "allowed_tiers": [
+    "raro",
+    "epico",
+    "leggendario"
+  ],
+  "weight": 7,
+  "bonuses": {
+    "magic_bonus": 7
+  }
+}

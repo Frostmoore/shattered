@@ -13,7 +13,7 @@
   "category": "SUS",
   "target": "self",
   "cost": {
-    "stamina": 3
+    "stamina": 18
   },
   "cooldown": {
     "type": "turns",
